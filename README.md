@@ -9,7 +9,7 @@
 <br>
 
 <p align="center">
-  <a href="https://liate.dev"><img src="https://img.shields.io/badge/Docs_Powered_by-Mintlify_(liate.dev)-white?logo=mintlify&logoColor=18E299&labelColor=black&style=flat-square" alt="Docs Powered by Mintlify"></a>
+  <a href="https://docs.openliate.tech"><img src="https://img.shields.io/badge/Docs_Powered_by-Mintlify_(docs.openliate.tech)-white?logo=mintlify&logoColor=18E299&labelColor=black&style=flat-square" alt="Docs Powered by Mintlify"></a>
   <a href="https://github.com/OpenLiate/Liate/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-white?labelColor=black&style=flat-square" alt="License: MIT"></a>
   <a href="https://sarvam.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/sarvam-badge.svg" alt="Powered by Sarvam AI Startup Program"></a>
   <a href="https://exa.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/exa-badge.svg" alt="Powered by Exa.ai Startup Program"></a>
@@ -59,12 +59,12 @@
 
 ```powershell
 # Windows (PowerShell)
-powershell -c "irm https://liate.dev/install.ps1 | iex"
+powershell -c "irm https://openliate.tech/install.ps1 | iex"
 ```
 
 ```bash
 # macOS / Linux (Bash)
-curl -fsSL https://liate.dev/install.sh | bash
+curl -fsSL https://openliate.tech/install.sh | bash
 ```
 
 ```bash
