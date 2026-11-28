@@ -2,10 +2,18 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "OpenLiate",
+  "appearance": {
+    "default": "dark",
+    "strict": false
+  },
   "colors": {
-    "primary": "#0D9371",
-    "light": "#18E299",
-    "dark": "#0D9371"
+    "primary": "#18181B",
+    "light": "#FFFFFF",
+    "dark": "#18181B"
+  },
+  "background": {
+    "light": "#FFFFFF",
+    "dark": "#0A0A0A"
   },
   "favicon": "/favicon.png",
   "logo": {
