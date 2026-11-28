@@ -9,10 +9,11 @@
 <br>
 
 <p align="center">
-  <a href="https://liate.dev"><img src="https://img.shields.io/badge/docs-liate.dev-white?labelColor=black&style=flat-square" alt="Docs"></a>
+  <a href="https://liate.dev"><img src="https://img.shields.io/badge/Docs_Powered_by-Mintlify_(liate.dev)-white?logo=mintlify&logoColor=18E299&labelColor=black&style=flat-square" alt="Docs Powered by Mintlify"></a>
   <a href="https://github.com/OpenLiate/Liate/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-white?labelColor=black&style=flat-square" alt="License: MIT"></a>
   <a href="https://sarvam.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/sarvam-badge.svg" alt="Powered by Sarvam AI Startup Program"></a>
   <a href="https://exa.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/exa-badge.svg" alt="Powered by Exa.ai Startup Program"></a>
+  <a href="https://mintlify.com"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/mintlify-badge.svg" alt="Powered by Mintlify OSS Program"></a>
   <a href="https://codespaces.new/OpenLiate/Liate"><img src="https://img.shields.io/badge/Codespaces-1--Click_Run-white?logo=github&logoColor=white&labelColor=black&style=flat-square" alt="Open in GitHub Codespaces"></a>
   <a href="https://pypi.org/project/openliate/"><img src="https://img.shields.io/badge/pypi-v0.3.5-white?logo=pypi&logoColor=FFD43B&labelColor=black&style=flat-square" alt="PyPI: v0.3.5"></a>
   <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fvinodhatti%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fdownloads.json&style=flat-square&labelColor=black" alt="Total Downloads">
@@ -34,12 +35,13 @@
 <br>
 
 > **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Sovereign Indic AI Infrastructure  
-> **#2 Selected for Exa.ai Startup Program (YC S21)** — \$2,500 Search API Credits  
+> **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 > **#3 Architecture Validation (NVIDIA Keynote 2026)** — 1-to-1 Mapping to Jensen Huang's 5 Elements of an Agent  
+> **#4 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify  
 > Built by **[OpenLiate](https://github.com/OpenLiate/Liate)** — Open Source Backend Layer for AI Agents
 
 > *"If Stripe did payments in 7 lines of code, why not AI Agents in 5 lines of code?*  
-> **Class is an Agent. Agent is a Function. Function is an API.**  
+> **A Class IS an Agent.**  
 > *Don't build AI agents. Integrate by parts."*
 
 </div>

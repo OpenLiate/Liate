@@ -9,10 +9,11 @@
 <br>
 
 <p align="center">
-  <a href="https://liate.dev"><img src="https://img.shields.io/badge/docs-liate.dev-white?labelColor=black&style=flat-square" alt="Docs"></a>
+  <a href="https://liate.dev"><img src="https://img.shields.io/badge/Docs_Powered_by-Mintlify_(liate.dev)-white?logo=mintlify&logoColor=18E299&labelColor=black&style=flat-square" alt="Docs Powered by Mintlify"></a>
   <a href="https://github.com/OpenLiate/Liate/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-white?labelColor=black&style=flat-square" alt="License: MIT"></a>
   <a href="https://sarvam.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/sarvam-badge.svg" alt="Powered by Sarvam AI Startup Program"></a>
   <a href="https://exa.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/exa-badge.svg" alt="Powered by Exa.ai Startup Program"></a>
+  <a href="https://mintlify.com"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/mintlify-badge.svg" alt="Powered by Mintlify OSS Program"></a>
   <a href="https://codespaces.new/OpenLiate/Liate"><img src="https://img.shields.io/badge/Codespaces-1--Click_Run-white?logo=github&logoColor=white&labelColor=black&style=flat-square" alt="Open in GitHub Codespaces"></a>
   <a href="https://github.com/OpenLiate/Liate/releases"><img src="https://img.shields.io/badge/version-v0.3.5-white?labelColor=black&style=flat-square" alt="v0.3.5"></a>
   <img src="https://img.shields.io/badge/Bun-Supported-white?logo=bun&logoColor=white&labelColor=black&style=flat-square" alt="Bun">
@@ -40,8 +41,9 @@
 <br>
 
 > **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Sovereign Indic AI Infrastructure  
-> **#2 Selected for Exa.ai Startup Program (YC S21)** — \$2,500 Search API Credits  
+> **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 > **#3 Architecture Validation (NVIDIA Keynote 2026)** — 1-to-1 Mapping to Jensen Huang's 5 Elements of an Agent  
+> **#4 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify  
 > Built by **[OpenLiate](https://github.com/OpenLiate/Liate)** — Open Source Backend Layer for AI Agents
 
 <br>
@@ -111,7 +113,7 @@ liate serve --port 7071
   "A": { 
     "name": "agentyaan", 
     "version": "0.3.5",                                                               // [A] Agent: Identity, Version & ReAct Reasoning Loop
-    "intent": "Frontier Sovereign AI Agent · Built on Liate · Selected for Sarvam AI Startup Program 2026 · Exa.ai Startup Program (YC S21)", 
+    "intent": "Frontier Sovereign AI Agent · Built on Liate · Selected for Sarvam AI Startup Program 2026 · Exa.ai Startup Program", 
     "maxSteps": 5 
   },
   "T": {                                                                              // [T] Tools: Model Context Protocol (Anthropic MCP v2 Stdio & Remote SSE)
@@ -194,12 +196,12 @@ Verified multi-registry telemetry across npm and official PyPI statistics (`pypi
 
 <div align="center">
 
-### Sovereign AI Agent Execution: Function is an Agent.
+### A Class IS an Agent in the AI world.
 #### *Run Locally or Deploy Anywhere — Free Forever.*
 
 <br>
 
-## **Class is an Agent. Agent is a Function. Function is an API.**
+## **Open Source OOP Framework for AI Agents**
 
 #### *Agent Protocol Interface (Liate API) Architecture*
 
@@ -237,7 +239,7 @@ export class FrontierAgent extends liate {
   A = { 
     name: "agentyaan", 
     version: "0.3.5", 
-    intent: "Frontier Sovereign AI Agent · Built on Liate · Selected for Sarvam AI Startup Program 2026 · Exa.ai Startup Program (YC S21)", 
+    intent: "Frontier Sovereign AI Agent · Built on Liate · Selected for Sarvam AI Startup Program 2026 · Exa.ai Startup Program", 
     maxSteps: 5 
   };
 
@@ -310,7 +312,7 @@ class FrontierAgent(liate):
     A = {
         "name": "agentyaan",
         "version": "0.3.5",
-        "intent": "Frontier Sovereign AI Agent · Built on Liate · Selected for Sarvam AI Startup Program 2026 · Exa.ai Startup Program (YC S21)",
+        "intent": "Frontier Sovereign AI Agent · Built on Liate · Selected for Sarvam AI Startup Program 2026 · Exa.ai Startup Program",
         "maxSteps": 5
     }
 
