@@ -9,7 +9,7 @@
 <br>
 
 <p align="center">
-  <a href="https://liate.dev"><img src="https://img.shields.io/badge/Docs_Powered_by-Mintlify_(liate.dev)-white?logo=mintlify&logoColor=18E299&labelColor=black&style=flat-square" alt="Docs Powered by Mintlify"></a>
+  <a href="https://docs.openliate.tech"><img src="https://img.shields.io/badge/Docs_Powered_by-Mintlify_(docs.openliate.tech)-white?logo=mintlify&logoColor=18E299&labelColor=black&style=flat-square" alt="Docs Powered by Mintlify"></a>
   <a href="https://github.com/OpenLiate/Liate/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-white?labelColor=black&style=flat-square" alt="License: MIT"></a>
   <a href="https://sarvam.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/sarvam-badge.svg" alt="Powered by Sarvam AI Startup Program"></a>
   <a href="https://exa.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/exa-badge.svg" alt="Powered by Exa.ai Startup Program"></a>
@@ -168,7 +168,7 @@ OpenLiate maps 1-to-1 to this 5-element architecture:
 
 ## [4] Links & Ecosystem
 
-* **Website & Documentation:** [https://liate.dev](https://liate.dev)
+* **Website & Documentation:** [https://openliate.tech](https://openliate.tech) · [https://docs.openliate.tech](https://docs.openliate.tech)
 * **GitHub Repository:** [https://github.com/OpenLiate/Liate](https://github.com/OpenLiate/Liate)
 * **Developer Community:** [OpenLiate Community](https://github.com/OpenLiate/Liate/discussions)
 
