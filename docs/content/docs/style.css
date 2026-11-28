@@ -1,0 +1,17 @@
+/* Smooth scrolling with hidden scrollbars */
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body,
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0px;
+  height: 0px;
+}
