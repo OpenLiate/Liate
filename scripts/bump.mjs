@@ -55,13 +55,13 @@ updateFile('sdk/python/pyproject.openliate.toml', /version = ".*?"/, `version = 
 updateFile('sdk/python/pyproject.toml', /version = ".*?"/, `version = "${targetVersion}"`);
 
 // 4. Badges in READMEs
-updateFile('README.md', /badge\/version-v\d+\.\d+\.\d+/g, `badge/version-v${targetVersion}`);
+updateFile('README.md', /badge\/(version|liate|openliate)-v\d+\.\d+\.\d+/g, `badge/$1-v${targetVersion}`);
 updateFile('README.md', /alt="v\d+\.\d+\.\d+"/g, `alt="v${targetVersion}"`);
 
-updateFile('README.npm.md', /badge\/npm-v\d+\.\d+\.\d+/g, `badge/npm-v${targetVersion}`);
-updateFile('README.npm.md', /alt="npm: v\d+\.\d+\.\d+"/g, `alt="npm: v${targetVersion}"`);
+updateFile('README.npm.md', /badge\/(npm|pypi)-v\d+\.\d+\.\d+/g, `badge/$1-v${targetVersion}`);
+updateFile('README.npm.md', /alt="(npm|PyPI): v\d+\.\d+\.\d+"/g, `alt="$1: v${targetVersion}"`);
 
-updateFile('sdk/python/README.md', /badge\/pypi-v\d+\.\d+\.\d+/g, `badge/pypi-v${targetVersion}`);
+updateFile('sdk/python/README.md', /badge\/(pypi|liate|openliate)-v\d+\.\d+\.\d+/g, `badge/$1-v${targetVersion}`);
 updateFile('sdk/python/README.md', /alt="PyPI: v\d+\.\d+\.\d+"/g, `alt="PyPI: v${targetVersion}"`);
 
 console.log(`\n[✓] Successfully synchronized all files to v${targetVersion}!\n`);
