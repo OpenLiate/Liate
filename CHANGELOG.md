@@ -4,6 +4,19 @@ All notable changes to Liate: Open Source Backend Layer for AI Agents — From I
 
 ---
 
+## Sprint 8: OpenLiate Ecosystem & Mintlify Pro Docs — OOP Headline, URL Unification & Docs Maturity (v0.4.0)
+
+### v0.4.0 (Sprint 8 — Ecosystem Docs, Mintlify 2026 & OOP Branding)
+- **Mintlify 2026 Native Migration**: Migrated full documentation to native Mintlify 2026 engine (`docs.json`), replacing legacy Fumadocs. Applied monochrome neutral dark theme (`almond`), 238-dot matrix SVG logos, smooth scrolling, and hidden scrollbars for a production-grade docs experience.
+- **Mintlify OSS Program**: OpenLiate selected for the **Mintlify OSS Program** — READMEs and MDX docs fully aligned to reflect the selection with updated badges and branding.
+- **OOP Headline Standardization**: Standardized *"A Class is an Agent"* and *"Let's Try Liate"* as the canonical headlines across all surfaces — npm, PyPI, README.md, MDX docs, and all hub agents.
+- **Ecosystem URL Unification**: All ecosystem URLs unified to `openliate.tech` (homepage) and `docs.openliate.tech` (documentation) across every README, docs page, and package manifest.
+- **Sprint 7 MDX Documentation**: Fully documented all Sprint 7 runtime features — Durable Workflows, CronScheduler, A2A v1.0, HITL Checkpointing, and all 21 verified Hub Agents — in MDX for the new Mintlify docs portal.
+- **npm & PyPI Branding Alignment**: Standardized frontier header copy and OOP positioning across both npm (`openliate`, `@openliate/liate`) and PyPI (`liate`, `openliate`) package descriptions.
+- **Traction Milestone**: Surpassed **~7K+ direct (`14.5K+` incl. PyPI mirrors) downloads** across npm (`4,170`) and PyPI (`2,817` direct / `10,420` incl. mirrors) in first 5 weeks since launch.
+
+---
+
 ## Sprint 7: A Class IS an Agent — Durable Workflows, Cron, A2A v1.0, FDE & Physical AI Agents (v0.3.5)
 
 ### v0.3.5 (Sprint 7 — Frontier Durable Runtime, FDE & Physical AI Agents)
