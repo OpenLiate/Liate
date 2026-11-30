@@ -1,0 +1,16 @@
+{
+  "name": "bench-liate",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "start": "bun run src/agent.ts"
+  },
+  "dependencies": {
+    "openliate": "latest"
+  },
+  "devDependencies": {
+    "typescript": "latest",
+    "@types/node": "latest"
+  }
+}

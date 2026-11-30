@@ -1,0 +1,19 @@
+{
+  "name": "bench-langchain",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "start": "bun run src/agent.ts"
+  },
+  "dependencies": {
+    "@langchain/langgraph": "latest",
+    "@langchain/core": "latest",
+    "@langchain/openai": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "typescript": "latest",
+    "@types/node": "latest"
+  }
+}
