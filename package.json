@@ -4,10 +4,10 @@
   "description": "LIATE — Open Source OOP Framework for AI Agents · A Class is an Agent",
   "type": "module",
   "main": "./dist/liate.js",
-  "types": "./src/liate.ts",
+  "types": "./dist/types/liate.d.ts",
   "exports": {
     ".": {
-      "types": "./src/liate.ts",
+      "types": "./dist/types/liate.d.ts",
       "import": "./dist/liate.js"
     }
   },
@@ -18,12 +18,14 @@
     "dist/bin.js",
     "dist/liate.js",
     "dist/runtime",
+    "dist/types",
     "src",
     "hub"
   ],
   "scripts": {
     "test": "bun test",
-    "build": "bun run build:bin && bun run build:cli && bun run build:runtime && bun run build:hono && bun run build:sdk",
+    "build": "bun run build:bin && bun run build:cli && bun run build:runtime && bun run build:hono && bun run build:sdk && bun run build:types",
+    "build:types": "node scripts/build-types.mjs",
     "build:bin": "bun build ./src/cli/index.ts --target node --format esm --outfile dist/bin.js",
     "build:cli": "bun build ./src/cli/index.ts --compile --outfile dist/cli/liate",
     "build:runtime": "bun build ./src/runtime/hono.ts --target node --format esm --outfile dist/runtime/index.js",
