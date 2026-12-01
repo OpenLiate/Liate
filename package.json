@@ -1,6 +1,6 @@
 {
   "name": "@openliate/liate",
-  "version": "0.4.0",
+  "version": "0.4.5",
   "description": "LIATE — Open Source OOP Framework for AI Agents · A Class is an Agent",
   "type": "module",
   "main": "./dist/liate.js",
