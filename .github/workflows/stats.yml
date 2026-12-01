@@ -1,9 +1,15 @@
 name: Auto-Update Telemetry & Download Badges
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/update-stats.mjs'
+      - '.github/workflows/stats.yml'
   schedule:
-    # Runs every 6 hours
-    - cron: '0 */6 * * *'
+    # Runs once daily at 04:00 UTC (after npm's daily download aggregation completes)
+    - cron: '0 4 * * *'
   workflow_dispatch:
 
 jobs:

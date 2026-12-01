@@ -17,15 +17,13 @@ function fetchJson(url) {
   });
 }
 
-function updateGist(gistId, token, content) {
+function updateGist(gistId, token, filesMap) {
   return new Promise((resolve, reject) => {
-    const payload = JSON.stringify({
-      files: {
-        'downloads.json': {
-          content: JSON.stringify(content)
-        }
-      }
-    });
+    const files = {};
+    for (const [filename, content] of Object.entries(filesMap)) {
+      files[filename] = { content: JSON.stringify(content) };
+    }
+    const payload = JSON.stringify({ files });
 
     const req = https.request(`https://api.github.com/gists/${gistId}`, {
       method: 'PATCH',
@@ -53,9 +51,11 @@ async function main() {
 
   const today = new Date().toISOString().split('T')[0];
 
-  // 1. npm metrics
+  // 1. npm metrics (cumulative + weekly, fetched once daily to avoid rate limits)
   let npmOpenliate = 0;
   let npmScoped = 0;
+  let weekOpenliate = 0;
+  let weekScoped = 0;
 
   try {
     const npm1 = await fetchJson(`https://api.npmjs.org/downloads/point/2026-11-01:${today}/openliate`);
@@ -69,6 +69,20 @@ async function main() {
     npmScoped = npm2.downloads || 0;
   } catch (err) {
     console.warn('Failed to fetch npm @openliate/liate:', err.message);
+  }
+
+  try {
+    const w1 = await fetchJson('https://api.npmjs.org/downloads/point/last-week/openliate');
+    weekOpenliate = w1.downloads || 0;
+  } catch (err) {
+    console.warn('Failed to fetch weekly npm openliate:', err.message);
+  }
+
+  try {
+    const w2 = await fetchJson('https://api.npmjs.org/downloads/point/last-week/@openliate/liate');
+    weekScoped = w2.downloads || 0;
+  } catch (err) {
+    console.warn('Failed to fetch weekly npm @openliate/liate:', err.message);
   }
 
   // 2. PyPI metrics
@@ -97,8 +111,8 @@ async function main() {
   const formattedTotal = grandTotal.toLocaleString('en-US') + '+';
 
   console.log('\n--- Live Telemetry ---');
-  console.log(`npm openliate:         ${npmOpenliate}`);
-  console.log(`npm @openliate/liate:  ${npmScoped}`);
+  console.log(`npm openliate:         ${npmOpenliate} (${weekOpenliate}/week)`);
+  console.log(`npm @openliate/liate:  ${npmScoped} (${weekScoped}/week)`);
   console.log(`PyPI openliate:        ${pypiOpenliate} (without_mirrors)`);
   console.log(`PyPI liate:            ${pypiLiate} (without_mirrors)`);
   console.log(`GRAND TOTAL:           ${formattedTotal}`);
@@ -108,13 +122,34 @@ async function main() {
 
   if (token) {
     console.log(`\n[*] Updating Gist ${gistId}...`);
-    const badgePayload = {
-      schemaVersion: 1,
-      label: 'Total Downloads',
-      message: formattedTotal,
-      color: 'brightgreen'
+    const filesToUpdate = {
+      'downloads.json': {
+        schemaVersion: 1,
+        label: 'Total Downloads',
+        message: formattedTotal,
+        color: 'brightgreen',
+        cacheSeconds: 86400
+      }
     };
-    const res = await updateGist(gistId, token, badgePayload);
+    if (weekOpenliate > 0) {
+      filesToUpdate['npm-openliate.json'] = {
+        schemaVersion: 1,
+        label: 'openliate',
+        message: `${weekOpenliate.toLocaleString('en-US')}/week`,
+        color: 'white',
+        cacheSeconds: 86400
+      };
+    }
+    if (weekScoped > 0) {
+      filesToUpdate['npm-scoped.json'] = {
+        schemaVersion: 1,
+        label: '@openliate/liate',
+        message: `${weekScoped.toLocaleString('en-US')}/week`,
+        color: 'white',
+        cacheSeconds: 86400
+      };
+    }
+    const res = await updateGist(gistId, token, filesToUpdate);
     console.log(`[+] Gist updated successfully! (Status: ${res.status})`);
   } else {
     console.log('\n[!] GIST_TOKEN not set; skipping Gist update.');
