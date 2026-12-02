@@ -68,13 +68,14 @@ h1,
   background-color: #7882f1 !important;
   color: #ffffff !important;
   font-weight: 500 !important;
-  box-shadow: 0 1px 10px rgba(120, 130, 241, 0.25) !important;
+  box-shadow: none !important;
 }
 
 #sidebar-content li[data-active="true"] > a svg,
 [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg,
 .dark #sidebar-content li[data-active="true"] > a svg,
 .dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg {
+  background-color: #ffffff !important;
   color: #ffffff !important;
 }
 
