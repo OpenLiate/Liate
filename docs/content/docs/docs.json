@@ -12,8 +12,10 @@
     "dark": "#4C56D2"
   },
   "background": {
-    "light": "#FFFFFF",
-    "dark": "#16171C"
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#16171C"
+    }
   },
   "fonts": {
     "family": "General Sans"

@@ -3,6 +3,9 @@
 
 /* OpenLiate Brand System (Matte Obsidian #16171C + Electric Periwinkle #7882F1) */
 :root {
+  --primary: 120 130 241;
+  --primary-light: 158 166 248;
+  --primary-dark: 76 86 210;
   --liate-brand-primary: #7882f1;
   --liate-brand-light: #9ea6f8;
   --liate-brand-tint: #d5d8fc;
@@ -33,14 +36,99 @@ body,
   color: #16171c;
 }
 
-/* Signature OpenLiate Serif Display Accent on Hero/Page H1 Titles */
-.dark body,
-html.dark {
-  background-color: #16171c;
+/* Matte Obsidian (#16171C) Canvas Override */
+html.dark,
+html.dark body,
+html.dark #almond-background-color,
+html.dark #background-color {
+  background-color: #16171c !important;
 }
 
+/* Signature OpenLiate Serif Display Accent on Main Page Titles */
 h1,
 #page-title {
-  font-family: "Averia Serif Libre", ui-serif, Georgia, Cambria, serif;
+  font-family: "Averia Serif Libre", ui-serif, Georgia, Cambria, serif !important;
   letter-spacing: -0.02em;
+}
+
+/* Left Sidebar Active Pill & Group Icons (Electric Periwinkle) */
+.dark #sidebar-content li[data-active="true"] > a,
+.dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
+  background-color: rgba(120, 130, 241, 0.14) !important;
+  color: #9ea6f8 !important;
+  box-shadow: inset 0 0 0 1px rgba(120, 130, 241, 0.35) !important;
+}
+
+.dark #sidebar-content li[data-active="true"] > a svg,
+.dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg {
+  color: #7882f1 !important;
+}
+
+#sidebar-content li[data-active="true"] > a,
+[data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
+  background-color: rgba(120, 130, 241, 0.12) !important;
+  color: #4c56d2 !important;
+}
+
+/* Right-Side Table of Contents Scroll Rail & Active Heading Indicator */
+.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item-link"],
+.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"] {
+  border-left-color: rgba(120, 130, 241, 0.16);
+}
+
+.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
+.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
+.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"] {
+  border-color: #7882f1 !important;
+  color: #9ea6f8 !important;
+}
+
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active] {
+  border-color: #7882f1 !important;
+  color: #4c56d2 !important;
+}
+
+.dark [data-layout-item="toc-content"][data-marker="dot"] [data-layout-item="toc-indicator"],
+.dark [data-layout-item="toc-content"][data-marker="arrow"] [data-layout-item="toc-item"][data-active]::before {
+  background-color: #7882f1 !important;
+}
+
+/* Top Navbar Tabs & Primary CTA Button */
+.dark .nav-tabs-item[data-active],
+.dark .nav-tabs-item[aria-current="page"] {
+  color: #9ea6f8 !important;
+}
+
+.dark #topbar-cta-button a,
+.dark #topbar-cta-button button {
+  background-color: #7882f1 !important;
+  color: #ffffff !important;
+  border-color: rgba(158, 166, 248, 0.4) !important;
+}
+
+.dark #topbar-cta-button a:hover,
+.dark #topbar-cta-button button:hover {
+  background-color: #6a74e6 !important;
+}
+
+/* Obsidian Elevated Surfaces on Cards, Callouts & Code Blocks */
+.dark .callout,
+.dark .card,
+.dark .code-block,
+.dark .code-group {
+  background-color: #181a25 !important;
+  border-color: rgba(120, 130, 241, 0.26) !important;
+}
+
+.dark .callout svg,
+.dark [data-component-part="card-icon"] {
+  color: #7882f1 !important;
+}
+
+/* Subtle Electric Periwinkle Inline Prose Links & Hairlines */
+.dark .prose a:not([class*="not-prose"]),
+.dark #content-area .eyebrow {
+  color: #9ea6f8 !important;
+  border-bottom-color: #7882f1 !important;
 }
