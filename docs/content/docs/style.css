@@ -51,23 +51,31 @@ h1,
   letter-spacing: -0.02em;
 }
 
-/* Left Sidebar Active Pill & Group Icons (Electric Periwinkle) */
-.dark #sidebar-content li[data-active="true"] > a,
-.dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
-  background-color: rgba(120, 130, 241, 0.14) !important;
-  color: #9ea6f8 !important;
-  box-shadow: inset 0 0 0 1px rgba(120, 130, 241, 0.35) !important;
-}
-
-.dark #sidebar-content li[data-active="true"] > a svg,
-.dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg {
-  color: #7882f1 !important;
+/* Left Sidebar Compact Roundfull Filled Active Pill (Electric Periwinkle) */
+#sidebar-content li > a,
+[data-layout-item="sidebar"] li > a {
+  border-radius: 9999px !important;
+  padding-top: 0.3rem !important;
+  padding-bottom: 0.3rem !important;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
 }
 
 #sidebar-content li[data-active="true"] > a,
-[data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
-  background-color: rgba(120, 130, 241, 0.12) !important;
-  color: #4c56d2 !important;
+[data-layout-item="sidebar"] li[data-active-nav-item="true"] > a,
+.dark #sidebar-content li[data-active="true"] > a,
+.dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
+  background-color: #7882f1 !important;
+  color: #ffffff !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 10px rgba(120, 130, 241, 0.25) !important;
+}
+
+#sidebar-content li[data-active="true"] > a svg,
+[data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg,
+.dark #sidebar-content li[data-active="true"] > a svg,
+.dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg {
+  color: #ffffff !important;
 }
 
 /* Right-Side Table of Contents Scroll Rail & Active Heading Indicator */
@@ -112,13 +120,26 @@ h1,
   background-color: #6a74e6 !important;
 }
 
-/* Obsidian Elevated Surfaces on Cards, Callouts & Code Blocks */
-.dark .callout,
+/* Neutral Obsidian Glass for Cards & Code Blocks; Brand Accent on Hover & Callouts */
 .dark .card,
 .dark .code-block,
 .dark .code-group {
-  background-color: #181a25 !important;
-  border-color: rgba(120, 130, 241, 0.26) !important;
+  background-color: rgba(255, 255, 255, 0.025) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark .card {
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.dark .card:hover {
+  background-color: rgba(120, 130, 241, 0.06) !important;
+  border-color: rgba(120, 130, 241, 0.42) !important;
+}
+
+.dark .callout {
+  background-color: rgba(120, 130, 241, 0.08) !important;
+  border-color: rgba(120, 130, 241, 0.24) !important;
 }
 
 .dark .callout svg,
