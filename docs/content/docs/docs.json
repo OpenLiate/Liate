@@ -7,18 +7,22 @@
     "strict": false
   },
   "colors": {
-    "primary": "#18181B",
-    "light": "#FFFFFF",
-    "dark": "#18181B"
+    "primary": "#7882F1",
+    "light": "#9EA6F8",
+    "dark": "#4C56D2"
   },
   "background": {
     "light": "#FFFFFF",
-    "dark": "#0A0A0A"
+    "dark": "#16171C"
   },
-  "favicon": "/favicon.png",
+  "fonts": {
+    "family": "General Sans"
+  },
+  "favicon": "/favicon.svg",
   "logo": {
     "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "dark": "/logo/dark.svg",
+    "href": "https://openliate.tech"
   },
   "icons": {
     "library": "lucide"
@@ -35,6 +39,10 @@
   },
   "navbar": {
     "links": [
+      {
+        "label": "Platform",
+        "href": "https://liate.dev"
+      },
       {
         "label": "GitHub",
         "href": "https://github.com/OpenLiate/Liate"

@@ -1,4 +1,16 @@
-/* Smooth scrolling with hidden scrollbars */
+@import url("https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&display=swap");
+@import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap");
+
+/* OpenLiate Brand System (Matte Obsidian #16171C + Electric Periwinkle #7882F1) */
+:root {
+  --liate-brand-primary: #7882f1;
+  --liate-brand-light: #9ea6f8;
+  --liate-brand-tint: #d5d8fc;
+  --liate-brand-deep: #4c56d2;
+  --liate-brand-obsidian: #16171c;
+  --liate-brand-surface: #181a25;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -12,6 +24,23 @@ body,
 
 *::-webkit-scrollbar {
   display: none !important;
-  width: 0px;
-  height: 0px;
+  width: 0px !important;
+  height: 0px !important;
+}
+
+::selection {
+  background-color: #d5d8fc;
+  color: #16171c;
+}
+
+/* Signature OpenLiate Serif Display Accent on Hero/Page H1 Titles */
+.dark body,
+html.dark {
+  background-color: #16171c;
+}
+
+h1,
+#page-title {
+  font-family: "Averia Serif Libre", ui-serif, Georgia, Cambria, serif;
+  letter-spacing: -0.02em;
 }
