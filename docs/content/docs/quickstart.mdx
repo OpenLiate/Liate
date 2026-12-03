@@ -6,12 +6,16 @@ icon: "bolt"
 
 ## Prerequisites
 
-OpenLiate is powered by [Bun](https://bun.sh) for ultra-fast startup and native TypeScript execution.
+The `liate` CLI runs on [Bun](https://bun.sh), [Node.js](https://nodejs.org) or [Deno](https://deno.com). Bun runs TypeScript natively and is the default.
 
 ```bash
-# Verify Bun is installed
+# Check which runtime you have
 bun --version
+node --version
+deno --version
 ```
+
+You don't need to install a runtime first if you use the 1-click installer. It uses the first runtime it finds, in the order Bun, Node.js, Deno. If it finds none, it installs Bun and then installs OpenLiate with it.
 
 ---
 
@@ -34,6 +38,10 @@ npm install -g openliate
 bun add -g openliate
 ```
 
+```bash Deno (Global)
+deno install -g -A -n liate npm:openliate
+```
+
 ```bash Python (PyPI)
 pip install liate
 ```
@@ -44,6 +52,8 @@ cd Liate
 bun install
 ```
 </CodeGroup>
+
+On macOS and Linux, the 1-click installer adds the CLI's directory to your `PATH` in `~/.zshrc`, `~/.bashrc` or `~/.profile`. Open a new terminal, or `source` that file, before you run `liate --version`.
 
 ---
 
