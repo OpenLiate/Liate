@@ -44,6 +44,12 @@ OpenLiate **never hardcodes silent model defaults** — you explicitly declare y
 * **Format:** `gnani/<model>` (`prisma-v3` STT, `timbre-v3` TTS)
 * **Env:** `GNANI_API_KEY`
 
+### 7. Deepgram AI (Voice, STT, TTS & India Data Residency)
+* **Format:** `deepgram/<model>` or regional `deepgram-in/<model>` (e.g. `deepgram-in/aura-2-thalia-en`)
+* **Env:** `DEEPGRAM_API_KEY`, `DEEPGRAM_REGION` (`global`, `in`, `eu`, `us`)
+* **Endpoints:** `api.in.deepgram.com` (India data residency) or `api.deepgram.com`
+* **Hub Agent:** `liate run deepgram-agent "Hello!"`
+
 ---
 
 ## Multi-Model Layer `[L]` (`MultiModelMap`)

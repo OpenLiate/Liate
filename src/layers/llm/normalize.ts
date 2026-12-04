@@ -29,7 +29,7 @@ export function extractModelName(modelInput: string): string {
  */
 export function normalizeModelConfig(input?: string | SingleModelConfig): NormalizedModel {
   if (!input) {
-    throw new Error("Missing required Layer [L] model definition. Specify model string (e.g. 'sarvam/sarvam-105b', 'neon/gpt-5-4-nano', or 'gnani/prisma-v3.0').");
+    throw new Error("Missing required Layer [L] model definition. Specify model string (e.g. 'sarvam/sarvam-105b', 'neon/gpt-5-4-nano', 'gnani/prisma-v3.0', or 'deepgram/nova-3').");
   }
 
   if (typeof input === "string") {

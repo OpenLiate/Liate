@@ -83,6 +83,7 @@ export function toHubLLMDefinition(provider: ProviderDefinition): HubLLMDefiniti
   if (provider.ttsEndpoint) def.tts_endpoint = provider.ttsEndpoint();
   if (provider.sttEndpoint) def.stt_endpoint = provider.sttEndpoint();
   if (provider.systemOneEndpoint) def.systemone_endpoint = provider.systemOneEndpoint();
+  if (provider.voiceAgentEndpoint) def.voice_agent_endpoint = provider.voiceAgentEndpoint();
 
   return def;
 }

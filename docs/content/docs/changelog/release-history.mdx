@@ -4,6 +4,15 @@ description: "Changelog and version milestones for OpenLiate"
 icon: "history"
 ---
 
+## v0.4.5 (Dec 4, 2026) - Open-Source Vector DBs (`pinecone-local` & `pg_pinecone`), Deepgram India Residency & 2026 Agent Discovery
+
+* **Keyless `pinecone-local` & Open-Source `pg_pinecone` Vector RAG:** Extended `PineconeSource` (`pinecone-local` targeting `http://127.0.0.1:5081` with zero API key needed) and `PgVectorSource` (`pg_pinecone` / `pg_pinecone://` with `CREATE EXTENSION IF NOT EXISTS pg_pinecone`, `USING pinecone`, and `pineconeMode: "local" | "remote"`), verified against live Docker containers.
+* **Deepgram Regional Residency Provider (`deepgram/` & `deepgram-in/`):** Added `src/layers/llm/providers/deepgram.ts` and `hub/agents/deepgram-agent/agent.json` supporting Aura-2 TTS, Nova-3 STT, and India data residency (`api.in.deepgram.com` via `DEEPGRAM_REGION`).
+* **2026 AI Agent Discovery (`agentskills.io` & `llmstxt.org`):** Added `skills/liate/SKILL.md`, root `llms.txt`, `AGENTS.md`, and `CLAUDE.md`, and updated `local.ts` (`resolveLocalSkill`) to resolve skill directories and YAML frontmatter `name:` fields directly.
+* **Verified Test Suite:** Expanded `bun test` to **58 passing tests (316 assertions across 6 test files)** plus `tsc --noEmit` and full package/CLI build.
+
+---
+
 ## v0.3.5 (Nov 27, 2026) - Sprint 7: A Class IS an Agent — Durable Workflows, Cron, A2A v1.0, FDE & Physical AI Agents
 
 * **A2A v1.0 Protocol:** Added compliant Agent Card discovery (`/.well-known/agent-card.json`, `/.well-known/agent.json`), JSON-RPC `POST /a2a` server, and `A2AClient` peer orchestration.

@@ -1,0 +1,22 @@
+# OpenLiate (`Liate`)
+
+> Open Source OOP Runtime & Framework for AI Agents (`A Class is an Agent`), unifying Layer [L] LLMs, [I] Integration & Memory, [A] Agent Loops & Workflows, [T] Tools & MCP, and [E] Environment Sandboxes via AUM (Agent Unified Module) and OM (Orchestration Module).
+
+Zero hardcoded model defaults — developers declare `L`, `I`, `A`, `T`, `E` explicitly on standard TypeScript (`class extends liate`), Python (`class MyAgent(liate)`), or JSON modules.
+
+## Agent Skill & Core Documentation
+- [OpenLiate Agent Skill (SKILL.md)](https://raw.githubusercontent.com/OpenLiate/Liate/main/skills/liate/SKILL.md): Portable `agentskills.io` skill (`npx skills add OpenLiate/Liate` or `liate skills add OpenLiate/Liate`) for Claude Code, Cursor, Codex, and Antigravity
+- [Repository Overview (README.md)](https://github.com/OpenLiate/Liate/blob/main/README.md): Quickstart, 1-click CLI installers, OOP benchmarks, and multi-registry SDKs (`openliate`, `@openliate/liate`, `liate`)
+- [Contributor & Coding Agent Guide (AGENTS.md)](https://github.com/OpenLiate/Liate/blob/main/AGENTS.md): Repository engineering constraints and build/test commands
+- [Online Documentation Index (docs.openliate.tech/llms.txt)](https://docs.openliate.tech/llms.txt): Full Mintlify Markdown endpoint index
+
+## Core Architecture & Runtimes
+- [The 5 Layers Overview](https://docs.openliate.tech/layers/overview.md): `L·I·A·T·E` architectural separation
+- [Layer L — Large Models](https://docs.openliate.tech/layers/large-models.md): Multi-provider routing (`sarvam/*`, `groq/*`, `ollama/*`, `openrouter/*`, `deepgram/*`, `gnani/*`, `neon/*`) and `MultiModelMap` tags
+- [Layer I — Integration & Memory](https://docs.openliate.tech/layers/integration-memory.md): SQLite/Postgres/Neon/Supabase sessions plus `pgvector`, `pg_pinecone`, `pinecone-local`, and `pinecone` RAG
+- [Layer A — Agent Loops, Workflows & Cron](https://docs.openliate.tech/runtime/workflows-cron.md): Crash-safe `DurableRunStore`, `WorkflowRunner`, and `CronScheduler`
+- [A2A v1.0 Protocol](https://docs.openliate.tech/runtime/a2a.md): `/.well-known/agent-card.json` and `POST /a2a` peer orchestration
+
+## Optional
+- [OpenLiate Website](https://openliate.tech): Open-source org homepage and 1-click installers (`install.sh` / `install.ps1`)
+- [Liate Platform (`liate.dev`)](https://liate.dev): Developer workspaces (`liate.dev/@username`), BYOC OAuth 2.1, and Enterprise (`SWAGAT`)

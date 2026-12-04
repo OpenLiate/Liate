@@ -21,6 +21,8 @@ export interface LlmChatOptions {
   provider?: string;
   baseUrl?: string;
   endpoint?: string;
+  region?: string;
+  mipOptOut?: boolean;
   temperature?: number;
   maxTokens?: number;
   reasoningEffort?: "none" | "low" | "high" | "max";
@@ -53,8 +55,16 @@ export type SarvamChatResponse = LlmChatResponse;
 export interface LlmTtsOptions {
   text: string;
   model?: string;
+  provider?: string;
   voice?: string;
   language?: string;
+  encoding?: string;
+  sampleRate?: number;
+  container?: string;
+  region?: string;
+  mipOptOut?: boolean;
+  baseUrl?: string;
+  endpoint?: string;
   apiKey?: string;
 }
 
@@ -64,6 +74,68 @@ export interface LlmTtsResponse {
   model: string;
   voice: string;
   byteLength: number;
+}
+
+export interface LlmSttOptions {
+  audio?: Buffer | Uint8Array;
+  url?: string;
+  contentType?: string;
+  model?: string;
+  provider?: string;
+  language?: string;
+  smartFormat?: boolean;
+  diarize?: boolean;
+  punctuate?: boolean;
+  detectLanguage?: boolean;
+  encoding?: string;
+  sampleRate?: number;
+  region?: string;
+  mipOptOut?: boolean;
+  baseUrl?: string;
+  endpoint?: string;
+  apiKey?: string;
+}
+
+export interface LlmSttResponse {
+  transcript: string;
+  confidence?: number;
+  words?: any[];
+  metadata?: any;
+  model: string;
+  detectedLanguage?: string;
+}
+
+export interface LlmVoiceAgentOptions {
+  provider?: string;
+  region?: string;
+  endpoint?: string;
+  apiKey?: string;
+  listenModel?: string;
+  speakModel?: string;
+  thinkProvider?: string;
+  thinkModel?: string;
+  prompt?: string;
+  greeting?: string;
+  inputEncoding?: string;
+  inputSampleRate?: number;
+  outputEncoding?: string;
+  outputSampleRate?: number;
+  outputContainer?: string;
+  settings?: Record<string, any>;
+  onEvent?: (event: any) => void;
+  onAudio?: (chunk: Uint8Array) => void;
+  onError?: (error: any) => void;
+  onClose?: (event: any) => void;
+}
+
+export interface LlmVoiceAgentSession {
+  endpoint: string;
+  requestId?: string;
+  sendAudio: (audio: Buffer | Uint8Array | ArrayBuffer) => void;
+  sendMessage: (content: string) => void;
+  sendKeepAlive: () => void;
+  close: () => void;
+  rawSocket: WebSocket;
 }
 
 export interface LLMExecutionResult {
@@ -90,6 +162,7 @@ export interface HubLLMDefinition {
   stt_endpoint?: string;
   models_endpoint?: string;
   systemone_endpoint?: string;
+  voice_agent_endpoint?: string;
   headers: Record<string, string>;
   features: {
     tool_calling: boolean;
@@ -101,6 +174,7 @@ export interface HubLLMDefinition {
 
 export interface DiscoveredModel {
   id: string;
+  kind?: "chat" | "stt" | "tts";
   object?: string;
   created?: number;
   owned_by?: string;
@@ -142,6 +216,8 @@ export interface ProviderDefinition {
   sttEndpoint?: () => string;
   /** Optional System-One decision endpoint */
   systemOneEndpoint?: () => string;
+  /** Optional Voice Agent WebSocket endpoint */
+  voiceAgentEndpoint?: () => string;
   /** Ordered environment variable names checked for this provider's API key */
   envKeys: string[];
   /** Builds static/placeholder headers for HubLLMDefinition inspection */

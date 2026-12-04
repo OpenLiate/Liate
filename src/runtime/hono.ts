@@ -96,7 +96,7 @@ app.get("/health", (c) => {
 
 /**
  * GET /models, /v1/models, /api/v1/models
- * Live dynamic model discovery from Sarvam AI, Neon AI Gateway, and Gnani AI.
+ * Live dynamic model discovery from Sarvam AI, Neon AI Gateway, Gnani AI, and Deepgram.
  * Zero hardcoded models.
  */
 const handleGetModels = async (c: any) => {

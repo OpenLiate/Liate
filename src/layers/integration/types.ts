@@ -69,15 +69,21 @@ export interface KnowledgeContext {
 }
 
 export interface VectorKnowledgeConfig {
-  /** "pgvector" | "neon" | "supabase" | "postgresql://..." | "pinecone" */
+  /** "pgvector" | "pg_pinecone" | "neon" | "supabase" | "postgresql://..." | "pinecone" | "pinecone-local" */
   vector: string;
   /** Explicit embedding model slug (e.g. "sarvam/embeddinggemma-2", "ollama/nomic-embed-text") */
   embedModel: string;
   embedApiKey?: string;
+  /** Optional explicit OpenAI-compatible embeddings base URL (or $VAR) */
+  embedBaseUrl?: string;
   table?: string;
   topK?: number;
-  /** Pinecone index host or $PINECONE_INDEX_HOST */
+  /** Pinecone Cloud host, http://localhost:5081 (Pinecone Local), or $PINECONE_INDEX_HOST */
   indexHost?: string;
+  /** Optional explicit PostgreSQL URI (useful with vector: "pg_pinecone" or "pgvector") */
+  databaseUrl?: string;
+  /** Open-source pg_pinecone engine mode inside PostgreSQL */
+  pineconeMode?: "local" | "remote";
   namespace?: string;
   apiKey?: string;
 }

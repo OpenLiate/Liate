@@ -1,5 +1,5 @@
 import type { KnowledgeDoc, VectorKnowledgeConfig } from "@/layers/integration/types";
-import { embedTexts } from "@/layers/integration/knowledge/embeddings";
+import { embedTexts, resolveKnowledgeRef } from "@/layers/integration/knowledge/embeddings";
 
 export interface VectorSearchHit {
   id: string;
@@ -9,11 +9,33 @@ export interface VectorSearchHit {
   metadata?: Record<string, any>;
 }
 
+export function isPgPineconeTarget(vectorTarget: string): boolean {
+  const lower = vectorTarget.trim().toLowerCase();
+  return (
+    lower === "pg_pinecone" ||
+    lower === "pg-pinecone" ||
+    lower.startsWith("pg_pinecone://") ||
+    lower.startsWith("pg-pinecone://")
+  );
+}
+
 /**
- * Resolves a pgvector connection string for local Postgres, Neon, or Supabase.
+ * Resolves a PostgreSQL vector connection string for pgvector, open-source pg_pinecone, Neon, or Supabase.
  */
-export function resolvePgVectorUrl(vectorTarget: string): string {
-  const lower = vectorTarget.toLowerCase();
+export function resolvePgVectorUrl(vectorTarget: string, databaseUrl?: string): string {
+  const explicit = resolveKnowledgeRef(databaseUrl);
+  if (explicit) {
+    return explicit;
+  }
+  const lower = vectorTarget.trim().toLowerCase();
+  if (lower.startsWith("pg_pinecone://") || lower.startsWith("pg-pinecone://")) {
+    const rest = vectorTarget.trim().replace(/^pg[-_]pinecone:\/\//i, "");
+    if (/^postgres(ql)?:\/\//i.test(rest)) return rest;
+    return `postgresql://${rest}`;
+  }
+  if (lower === "pg_pinecone" || lower === "pg-pinecone") {
+    return process.env.PINECONE_POSTGRES_URL?.trim() || process.env.DATABASE_URL?.trim() || "";
+  }
   if (lower === "neon" || lower.startsWith("neon://")) {
     return process.env.NEON_DATABASE_URL?.trim() || process.env.DATABASE_URL?.trim() || "";
   }
@@ -38,36 +60,41 @@ function sanitizeIdentifier(name: string): string {
 }
 
 /**
- * Layer [I] pgvector Knowledge Source (2026 HNSW + Cosine Distance <=>)
- * Works identically on Local Docker pgvector, Cloud Neon pgvector, and Cloud Supabase pgvector via Bun.SQL.
+ * Layer [I] PostgreSQL Vector Knowledge Source (pgvector HNSW + open-source pg_pinecone).
+ * Works on Local Docker pgvector / pg_pinecone, Cloud Neon, and Supabase via native Bun.SQL.
  */
 export class PgVectorSource {
   private sqlClient: any = null;
   private initialized = false;
   private readonly tableName: string;
   private readonly connectionUrl: string;
+  public readonly usePgPinecone: boolean;
 
   constructor(private config: VectorKnowledgeConfig) {
     this.tableName = sanitizeIdentifier(config.table || "liate_knowledge");
-    this.connectionUrl = resolvePgVectorUrl(config.vector);
+    this.usePgPinecone = isPgPineconeTarget(config.vector);
+    this.connectionUrl = resolvePgVectorUrl(config.vector, config.databaseUrl);
   }
 
   private async getSql(dimensions?: number) {
     if (!this.connectionUrl) {
       throw new Error(
-        "[Liate Knowledge Error]: Missing pgvector connection URL. Set DATABASE_URL, NEON_DATABASE_URL, or SUPABASE_DB_URL, or pass a postgresql:// URI."
+        "[Liate Knowledge Error]: Missing Postgres vector connection URL. Set DATABASE_URL, PINECONE_POSTGRES_URL, NEON_DATABASE_URL, or SUPABASE_DB_URL, or pass a postgresql:// URI."
       );
     }
     if (!this.sqlClient) {
       const BunSQL = (globalThis as any).Bun?.SQL;
       if (!BunSQL) {
-        throw new Error("[Liate Knowledge Error]: Native Bun.SQL is required for pgvector.");
+        throw new Error("[Liate Knowledge Error]: Native Bun.SQL is required for pgvector / pg_pinecone.");
       }
       this.sqlClient = new BunSQL(this.connectionUrl);
     }
     if (!this.initialized) {
       const dimClause = dimensions ? `(${dimensions})` : "";
       await this.sqlClient.unsafe(`CREATE EXTENSION IF NOT EXISTS vector`);
+      if (this.usePgPinecone) {
+        await this.sqlClient.unsafe(`CREATE EXTENSION IF NOT EXISTS pg_pinecone`);
+      }
       await this.sqlClient.unsafe(`
         CREATE TABLE IF NOT EXISTS ${this.tableName} (
           id TEXT PRIMARY KEY,
@@ -78,11 +105,23 @@ export class PgVectorSource {
         )
       `);
       if (dimensions) {
-        await this.sqlClient.unsafe(`
-          CREATE INDEX IF NOT EXISTS ${this.tableName}_cosine_hnsw_idx
-          ON ${this.tableName}
-          USING hnsw (embedding vector_cosine_ops)
-        `);
+        if (this.usePgPinecone) {
+          const modeClause =
+            this.config.pineconeMode === "local" || this.config.pineconeMode === "remote"
+              ? ` WITH (mode = '${this.config.pineconeMode}')`
+              : "";
+          await this.sqlClient.unsafe(`
+            CREATE INDEX IF NOT EXISTS ${this.tableName}_pinecone_cosine_idx
+            ON ${this.tableName}
+            USING pinecone (embedding vector_cosine_ops)${modeClause}
+          `);
+        } else {
+          await this.sqlClient.unsafe(`
+            CREATE INDEX IF NOT EXISTS ${this.tableName}_cosine_hnsw_idx
+            ON ${this.tableName}
+            USING hnsw (embedding vector_cosine_ops)
+          `);
+        }
       }
       this.initialized = true;
     }
@@ -94,7 +133,7 @@ export class PgVectorSource {
     const vectors = precomputedVectors ?? await embedTexts(
       docs.map((d) => d.content),
       this.config.embedModel,
-      { apiKey: this.config.embedApiKey }
+      { apiKey: this.config.embedApiKey, baseUrl: this.config.embedBaseUrl }
     );
     const dims = vectors[0]?.length;
     const sql = await this.getSql(dims);
@@ -119,7 +158,8 @@ export class PgVectorSource {
 
   public async query(queryText: string, queryVector?: number[]): Promise<VectorSearchHit[]> {
     const vector = queryVector ?? (await embedTexts([queryText], this.config.embedModel, {
-      apiKey: this.config.embedApiKey
+      apiKey: this.config.embedApiKey,
+      baseUrl: this.config.embedBaseUrl
     }))[0];
     if (!vector) return [];
 

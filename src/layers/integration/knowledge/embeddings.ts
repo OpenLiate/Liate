@@ -3,6 +3,15 @@ import { HubResolver, getProvider } from "@/layers/llm/providers/registry";
 import { buildProviderHeaders, resolveProviderApiKey } from "@/layers/llm/providers/openai-compat";
 import { resilientFetch } from "@/layers/llm/transport/fetch";
 
+/** Resolves an inline value or `$ENV_VAR` reference for Layer [I] knowledge configs. */
+export function resolveKnowledgeRef(val?: string): string | undefined {
+  if (!val) return undefined;
+  if (val.startsWith("$")) {
+    return process.env[val.slice(1)]?.trim();
+  }
+  return val.trim();
+}
+
 /**
  * Layer [I] Dynamic Embeddings Client
  * Calls any OpenAI-compatible /embeddings endpoint using an explicit Layer [L] model slug.
@@ -25,7 +34,8 @@ export async function embedTexts(
   const model = normalized.model;
 
   const providerDef = getProvider(provider);
-  const key = resolveProviderApiKey(providerDef ?? provider, options?.apiKey);
+  const resolvedKeyOpt = resolveKnowledgeRef(options?.apiKey);
+  const key = resolveProviderApiKey(providerDef ?? provider, resolvedKeyOpt);
   const headers = providerDef
     ? buildProviderHeaders(providerDef, key)
     : {
@@ -33,8 +43,9 @@ export async function embedTexts(
         ...(key ? { Authorization: `Bearer ${key}` } : {})
       };
 
-  const baseUrl = options?.baseUrl
-    ? options.baseUrl.replace(/\/+$/, "")
+  const resolvedBaseUrl = resolveKnowledgeRef(options?.baseUrl);
+  const baseUrl = resolvedBaseUrl
+    ? resolvedBaseUrl.replace(/\/+$/, "")
     : HubResolver.loadLLM(provider).base_url.replace(/\/+$/, "");
   const url = `${baseUrl}/embeddings`;
 
