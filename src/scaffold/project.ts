@@ -1,11 +1,17 @@
 // src/scaffold/project.ts
-// Liate v0.1.2 — Project Scaffolder (TypeScript & Python L·I·A·T·E Agent Templates)
+// Liate — Project Scaffolder (TypeScript & Python L·I·A·T·E Agent Templates)
+// Zero hardcoded models: always resolves Layer [L] and Layer [E] from caller or live provider discovery.
 
 import fs from "node:fs";
 import path from "node:path";
+import { normalizeModelConfig } from "@/layers/llm/normalize";
+import { getProvider, listProviders } from "@/layers/llm/providers/registry";
 
 export interface ScaffoldOptions {
   name: string;
+  model?: string;
+  provider?: string;
+  availableModels?: string[];
   targetDir?: string;
   lang?: "ts" | "py";
   skills?: string[];
@@ -14,6 +20,8 @@ export interface ScaffoldOptions {
 export interface ScaffoldResult {
   projectName: string;
   className: string;
+  model: string;
+  provider: string;
   lang: "ts" | "py";
   projectDir: string;
   files: string[];
@@ -27,11 +35,48 @@ function toPascalCase(str: string): string {
     .join("");
 }
 
+function buildEnvConfig(providerId: string): { envObj: Record<string, string>; envExample: string } {
+  const providerDef = getProvider(providerId);
+  const keys = providerDef?.envKeys?.length
+    ? providerDef.envKeys
+    : providerId === "ollama"
+      ? []
+      : [`${providerId.replace(/[^a-z0-9]/gi, "_").toUpperCase()}_API_KEY`];
+
+  const envObj: Record<string, string> = {};
+  const lines: string[] = [];
+
+  for (const key of keys) {
+    envObj[key] = `$${key}`;
+    lines.push(`${key}=your_${key.toLowerCase()}_here`);
+  }
+
+  if (providerId === "deepgram-in") {
+    envObj.DEEPGRAM_REGION = "$DEEPGRAM_REGION";
+    lines.push("DEEPGRAM_REGION=in");
+  }
+
+  return {
+    envObj,
+    envExample: lines.length ? lines.join("\n") + "\n" : "# No API key required\n"
+  };
+}
+
 export function scaffoldProject(options: ScaffoldOptions): ScaffoldResult {
   const rawName = options.name.trim();
   if (!rawName) {
     throw new Error("Agent project name is required.");
   }
+
+  if (!options.model || !options.model.trim()) {
+    throw new Error(
+      "Missing required Layer [L] model for scaffoldProject. Pass '--model <provider/model>' or configure a provider key for dynamic discovery."
+    );
+  }
+
+  const normalized = normalizeModelConfig(options.model);
+  const provider = (options.provider || normalized.provider).toLowerCase();
+  const modelRef = `${provider}/${normalized.model}`;
 
   const cleanName = rawName
     .toLowerCase()
@@ -51,6 +96,11 @@ export function scaffoldProject(options: ScaffoldOptions): ScaffoldResult {
     : path.resolve(process.cwd(), cleanName);
   const lang: "ts" | "py" = options.lang === "py" ? "py" : "ts";
   const skills = options.skills?.length ? options.skills : ["vercel-labs/skills/find-skills"];
+  const { envObj, envExample } = buildEnvConfig(provider);
+  const availableProviders = [...listProviders().map((p) => p.id), "deepgram-in", "deepgram-eu"].join(", ");
+  const liveModelsComment = options.availableModels?.length
+    ? `Live models discovered from ${provider}: ${options.availableModels.slice(0, 8).join(", ")}`
+    : `Discover live models dynamically: await LiateLlmClient.fetchModels("${provider}") or GET /models?provider=${provider}`;
 
   if (fs.existsSync(targetDir)) {
     const existing = fs.readdirSync(targetDir);
@@ -74,6 +124,10 @@ dependencies = [
 ]
 `;
 
+    const pyEnvEntries = Object.keys(envObj)
+      .map((k) => `        "${k}": os.environ.get("${k}", "$${k}"),`)
+      .join("\n");
+
     const agentPyContent = `import os
 import sys
 from liate import liate
@@ -81,7 +135,10 @@ from liate import liate
 class ${className}(liate):
     """${className} — Sovereign AI Agent (L · I · A · T · E)"""
 
-    L = "sarvam/sarvam-105b-conversations"
+    # Layer [L] Model format: "<provider>/<model>" or MultiModelMap {"default": "<provider>/<model>", ...}
+    # Registered providers: ${availableProviders}
+    # ${liveModelsComment}
+    L = "${modelRef}"
     I = { "memory": "sessions/${cleanName}" }
     A = {
         "name": "${cleanName}",
@@ -90,7 +147,9 @@ class ${className}(liate):
         "skills": ${JSON.stringify(skills)},
     }
     T = {}
-    E = { "SARVAM_API_KEY": os.environ.get("SARVAM_API_KEY", "$SARVAM_API_KEY") }
+    E = {
+${pyEnvEntries || '        # Configure provider environment variables'}
+    }
 
 def main():
     agent = ${className}()
@@ -105,8 +164,8 @@ if __name__ == "__main__":
     filesToWrite = {
       "pyproject.toml": pyprojectContent,
       "agent.py": agentPyContent,
-      ".env.example": "SARVAM_API_KEY=your_sarvam_api_key_here\n",
-      "README.md": `# ${cleanName}\n\nAI Agent scaffolded with **Liate**.\n\n\`\`\`bash\npython agent.py "Hello!"\n\`\`\`\n`,
+      ".env.example": envExample,
+      "README.md": `# ${cleanName}\n\nAI Agent scaffolded with **Liate** (${modelRef}).\n\n\`\`\`bash\npython agent.py "Hello!"\n\`\`\`\n`,
     };
   } else {
     const pkgJson = {
@@ -124,7 +183,7 @@ if __name__ == "__main__":
     };
 
     const agentJson = {
-      L: "sarvam/sarvam-105b-conversations",
+      L: modelRef,
       I: { memory: `sessions/${cleanName}` },
       A: {
         name: cleanName,
@@ -133,13 +192,22 @@ if __name__ == "__main__":
         skills,
       },
       T: {},
-      E: { SARVAM_API_KEY: "$SARVAM_API_KEY" },
+      E: envObj,
     };
+
+    const tsEnvLiteral = JSON.stringify(envObj, null, 2)
+      .split("\n")
+      .map((line, idx) => (idx === 0 ? line : `  ${line}`))
+      .join("\n");
 
     const agentTsContent = `import { liate } from "@openliate/liate";
 
 export class ${className} extends liate {
-  L = "sarvam/sarvam-105b-conversations";
+  // Layer [L] accepts "<provider>/<model>" or a MultiModelMap ({ default: "<provider>/<model>", fast: "..." })
+  // Registered providers: ${availableProviders}
+  // ${liveModelsComment}
+  // Discover live models dynamically: await LiateLlmClient.fetchModels("${provider}") or GET /models?provider=${provider}
+  L = "${modelRef}";
   I = { memory: "sessions/${cleanName}" };
   A = {
     name: "${cleanName}",
@@ -148,7 +216,7 @@ export class ${className} extends liate {
     skills: ${JSON.stringify(skills)},
   };
   T = {};
-  E = { SARVAM_API_KEY: "$SARVAM_API_KEY" };
+  E = ${tsEnvLiteral};
 }
 
 if (import.meta.main) {
@@ -164,8 +232,8 @@ if (import.meta.main) {
       "package.json": JSON.stringify(pkgJson, null, 2) + "\n",
       "agent.json": JSON.stringify(agentJson, null, 2) + "\n",
       "agent.ts": agentTsContent,
-      ".env.example": "SARVAM_API_KEY=your_sarvam_api_key_here\n",
-      "README.md": `# ${cleanName}\n\nAI Agent scaffolded with **Liate**.\n\n\`\`\`bash\nliate run agent.json "Hello!"\n\`\`\`\n`,
+      ".env.example": envExample,
+      "README.md": `# ${cleanName}\n\nAI Agent scaffolded with **Liate**.\n\n## Layer [L] Model Configuration\n\nSet \`L\` in \`agent.json\` / \`agent.ts\` using \`"<provider>/<model>"\` or a \`MultiModelMap\`.\n\n- **Registered providers**: \`${availableProviders}\`\n- **Dynamic discovery**: \`await LiateLlmClient.fetchModels("${provider}")\` or \`GET /models?provider=${provider}\`\n\n\`\`\`bash\nliate run agent.json "Hello!"\n\`\`\`\n`,
     };
   }
 
@@ -180,9 +248,10 @@ if (import.meta.main) {
   return {
     projectName: cleanName,
     className,
+    model: modelRef,
+    provider,
     lang,
     projectDir: targetDir,
     files: createdFiles,
   };
 }
-

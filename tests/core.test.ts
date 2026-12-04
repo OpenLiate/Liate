@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { AUM, liate, Agent, LiateLlmClient } from "@/liate";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { AUM, liate, Agent, LiateLlmClient, scaffoldProject } from "@/liate";
 
 describe("Core: AUM & OM (class extends liate)", () => {
   test("AUM.parse normalizes shorthand L·I·A·T·E", () => {
@@ -97,11 +100,65 @@ describe("Core: AUM & OM (class extends liate)", () => {
     await expect(client.chat([{ role: "user", content: "hi" }])).rejects.toThrow(
       "Missing required Layer [L] model definition"
     );
+    await expect(client.tts({ text: "hi" })).rejects.toThrow(
+      "Missing required Layer [L] model definition"
+    );
+    await expect(client.stt({ url: "https://example.com/a.wav" })).rejects.toThrow(
+      "Missing required Layer [L] model definition"
+    );
+    await expect(client.decide({ x: 1 }, { q: {} })).rejects.toThrow(
+      "Missing required Layer [L] model definition"
+    );
+    await expect(client.voiceAgent({ apiKey: "k" })).rejects.toThrow(
+      "Missing required Voice Agent think configuration"
+    );
+    expect(() => scaffoldProject({ name: "no-model-agent" })).toThrow(
+      "Missing required Layer [L] model for scaffoldProject"
+    );
 
     class MissingL extends liate {
       A = { name: "MissingL" };
     }
     const inst = new MissingL();
     expect(() => inst.toModule()).toThrow("Invalid AUM Module");
+  });
+
+  test("scaffoldProject resolves provider env keys dynamically with zero hardcoded model", () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "liate-scaffold-"));
+    try {
+      const tsRes = scaffoldProject({
+        name: "dg-voice",
+        model: "deepgram-in/aura-2-thalia-en",
+        availableModels: ["deepgram-in/aura-2-thalia-en", "deepgram-in/nova-3"],
+        targetDir: path.join(tmpRoot, "dg-ts"),
+        lang: "ts"
+      });
+      expect(tsRes.provider).toBe("deepgram-in");
+      expect(tsRes.model).toBe("deepgram-in/aura-2-thalia-en");
+      const agentTs = fs.readFileSync(path.join(tsRes.projectDir, "agent.ts"), "utf-8");
+      expect(agentTs).toContain("// Registered providers:");
+      expect(agentTs).toContain("Live models discovered from deepgram-in: deepgram-in/aura-2-thalia-en, deepgram-in/nova-3");
+      const agentJson = JSON.parse(fs.readFileSync(path.join(tsRes.projectDir, "agent.json"), "utf-8"));
+      expect(agentJson.L).toBe("deepgram-in/aura-2-thalia-en");
+      expect(agentJson.E).toEqual({
+        DEEPGRAM_API_KEY: "$DEEPGRAM_API_KEY",
+        DEEPGRAM_REGION: "$DEEPGRAM_REGION"
+      });
+      const envExample = fs.readFileSync(path.join(tsRes.projectDir, ".env.example"), "utf-8");
+      expect(envExample).toContain("DEEPGRAM_API_KEY=");
+      expect(envExample).toContain("DEEPGRAM_REGION=in");
+
+      const pyRes = scaffoldProject({
+        name: "groq-py",
+        model: "groq/llama-3.3-70b-versatile",
+        targetDir: path.join(tmpRoot, "groq-py"),
+        lang: "py"
+      });
+      const agentPy = fs.readFileSync(path.join(pyRes.projectDir, "agent.py"), "utf-8");
+      expect(agentPy).toContain('L = "groq/llama-3.3-70b-versatile"');
+      expect(agentPy).toContain('"GROQ_API_KEY"');
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 });

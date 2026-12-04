@@ -43,6 +43,27 @@ I = {
   }
 };
 
+// Open-source pg_pinecone (PostgreSQL extension: CREATE EXTENSION pg_pinecone + USING pinecone)
+I = {
+  knowledge: {
+    vector: "pg_pinecone", // reads $PINECONE_POSTGRES_URL or $DATABASE_URL
+    pineconeMode: "local", // "local" (open-source PG vector index) | "remote"
+    embedModel: "ollama/nomic-embed-text",
+    table: "liate_knowledge",
+    topK: 5
+  }
+};
+
+// Keyless Pinecone Local Docker (ghcr.io/pinecone-io/pinecone-index -> http://127.0.0.1:5081)
+I = {
+  knowledge: {
+    vector: "pinecone-local", // no API key required for local Docker HTTP
+    indexHost: "http://127.0.0.1:5081",
+    embedModel: "ollama/nomic-embed-text",
+    topK: 5
+  }
+};
+
 // Cloud Pinecone (2026-07 REST API with X-Pinecone-Api-Version)
 I = {
   knowledge: {

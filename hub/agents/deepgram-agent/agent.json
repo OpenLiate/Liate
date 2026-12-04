@@ -1,0 +1,17 @@
+{
+  "L": "deepgram-in/aura-2-thalia-en",
+  "I": {
+    "memory": "sessions/deepgram-agent"
+  },
+  "A": {
+    "name": "deepgram-agent",
+    "version": "1.0.0",
+    "intent": "Real-time Voice AI Agent powered by Deepgram Aura-2 TTS and Nova-3 STT with India data residency (api.in.deepgram.com) via Liate.",
+    "maxSteps": 3
+  },
+  "T": [],
+  "E": {
+    "DEEPGRAM_API_KEY": "$DEEPGRAM_API_KEY",
+    "DEEPGRAM_REGION": "$DEEPGRAM_REGION"
+  }
+}

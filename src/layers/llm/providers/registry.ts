@@ -9,6 +9,11 @@ import { gnaniProvider } from "@/layers/llm/providers/gnani";
 import { ollamaProvider } from "@/layers/llm/providers/ollama";
 import { openrouterProvider } from "@/layers/llm/providers/openrouter";
 import { groqProvider } from "@/layers/llm/providers/groq";
+import {
+  deepgramProvider,
+  deepgramIndiaProvider,
+  deepgramEuProvider
+} from "@/layers/llm/providers/deepgram";
 
 /**
  * Built-in Layer [L] Providers.
@@ -20,11 +25,15 @@ export const BUILTIN_PROVIDERS: ProviderDefinition[] = [
   gnaniProvider,
   ollamaProvider,
   openrouterProvider,
-  groqProvider
+  groqProvider,
+  deepgramProvider
 ];
 
 const PROVIDER_MAP = new Map<string, ProviderDefinition>(
-  BUILTIN_PROVIDERS.map((p) => [p.id.toLowerCase(), p])
+  [...BUILTIN_PROVIDERS, deepgramIndiaProvider, deepgramEuProvider].map((p) => [
+    p.id.toLowerCase(),
+    p
+  ])
 );
 
 export function getProvider(providerName: string): ProviderDefinition | undefined {

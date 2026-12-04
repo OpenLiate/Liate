@@ -23,7 +23,7 @@ Commands:
   run [file] <prompt>    Execute an agent with a single prompt
   chat [file]            Start an interactive multi-turn REPL chat session
   serve [file] [--port]  Start the Hono edge runtime server (default: 7071)
-  create <name> [--py]   Create a new Liate agent project (aliases: init, new)
+  create <name> [opts]   Create a new Liate agent project (--model <p/m>, --provider <p>, --py)
   skills <cmd> [arg]     Manage skills.sh skills (find, add, update)
   env <set|list|rm>      Manage local .env.local secrets safely
   hub                    List available local hub agent templates
@@ -218,14 +218,74 @@ async function main(): Promise<void> {
   if (command === "create" || command === "init" || command === "new") {
     const rest = args.slice(1);
     const isPy = rest.includes("--py") || rest.includes("--python");
-    const name = rest.find((a) => !a.startsWith("-"));
+
+    const readFlag = (names: string[]): string | undefined => {
+      for (let i = 0; i < rest.length; i++) {
+        if (names.includes(rest[i]) && rest[i + 1]) return rest[i + 1];
+        const eq = rest.find((a) => names.some((n) => a.startsWith(`${n}=`)));
+        if (eq) return eq.split("=").slice(1).join("=");
+      }
+      return undefined;
+    };
+
+    const explicitModel = readFlag(["--model", "-m"]) || process.env.LIATE_MODEL;
+    const explicitProvider = readFlag(["--provider", "-p"]);
+
+    const skipValues = new Set<string>();
+    for (let i = 0; i < rest.length; i++) {
+      if (["--model", "-m", "--provider", "-p"].includes(rest[i]) && rest[i + 1]) {
+        skipValues.add(rest[i + 1]);
+      }
+    }
+    const name = rest.find((a) => !a.startsWith("-") && !skipValues.has(a));
     if (!name) {
-      console.error("Error: Missing agent name. Usage: liate create <name> [--py]");
+      console.error("Error: Missing agent name. Usage: liate create <name> [--model <provider/model>] [--provider <provider>] [--py]");
       process.exit(1);
     }
+
+    let resolvedModel = explicitModel;
+    let discoveredModelIds: string[] = [];
+    if (!resolvedModel) {
+      const { LiateLlmClient } = await import("@/layers/llm/client");
+      const { listProviders } = await import("@/layers/llm/providers/registry");
+      const candidates = explicitProvider
+        ? [explicitProvider]
+        : listProviders()
+            .filter((p) => p.envKeys.length === 0 || p.envKeys.some((k) => Boolean(process.env[k])))
+            .map((p) => p.id);
+
+      for (const prov of candidates) {
+        const models = await LiateLlmClient.fetchModels(prov);
+        if (models.length > 0) {
+          resolvedModel = models[0].id;
+          discoveredModelIds = models.map((m) => m.id);
+          console.log(`[Liate] Selected live model from ${prov}: ${resolvedModel}`);
+          break;
+        }
+      }
+    }
+
+    if (!resolvedModel) {
+      const { listProviders } = await import("@/layers/llm/providers/registry");
+      const providersList = listProviders().map((p) => p.id).join(", ");
+      console.error(
+        `Error: No model specified and no live models could be discovered from configured API keys.\n` +
+        `Pass '--model <provider/model>' or configure a provider key in .env.\n` +
+        `Built-in providers: ${providersList}`
+      );
+      process.exit(1);
+    }
+
     const { scaffoldProject } = await import("@/scaffold/project");
-    const result = scaffoldProject({ name, lang: isPy ? "py" : "ts" });
+    const result = scaffoldProject({
+      name,
+      model: resolvedModel,
+      provider: explicitProvider,
+      availableModels: discoveredModelIds,
+      lang: isPy ? "py" : "ts"
+    });
     console.log(`\n[Liate] Scaffolded ${result.lang.toUpperCase()} agent '${result.projectName}' (${result.className})`);
+    console.log(`Model:    ${result.model}`);
     console.log(`Location: ${result.projectDir}`);
     console.log(`Files:    ${result.files.join(", ")}\n`);
     return;

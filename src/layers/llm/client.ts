@@ -4,6 +4,10 @@ import type {
   LlmChatResponse,
   LlmTtsOptions,
   LlmTtsResponse,
+  LlmSttOptions,
+  LlmSttResponse,
+  LlmVoiceAgentOptions,
+  LlmVoiceAgentSession,
   DiscoveredModel
 } from "@/layers/llm/types";
 import { extractModelName, normalizeModelConfig } from "@/layers/llm/normalize";
@@ -11,6 +15,50 @@ import { resilientFetch } from "@/layers/llm/transport/fetch";
 import { parseSseStream, parseSseText } from "@/layers/llm/transport/sse";
 import { HubResolver, getProvider } from "@/layers/llm/providers/registry";
 import { resolveProviderApiKey, buildProviderHeaders } from "@/layers/llm/providers/openai-compat";
+import {
+  DEEPGRAM_VOICE_AGENT_WS,
+  resolveDeepgramBaseUrl,
+  resolveDeepgramVoiceAgentUrl
+} from "@/layers/llm/providers/deepgram";
+
+function isDeepgramProvider(provider: string): boolean {
+  return provider === "deepgram" || provider.startsWith("deepgram-");
+}
+
+function resolveMipOptOut(opt?: boolean, clientOpt?: boolean): boolean | undefined {
+  if (opt !== undefined) return opt;
+  if (clientOpt !== undefined) return clientOpt;
+  if (process.env.DEEPGRAM_MIP_OPT_OUT === "true") return true;
+  return undefined;
+}
+
+function resolveAudioEndpoint(
+  op: "listen" | "speak",
+  fallback: string,
+  options?: { endpoint?: string; baseUrl?: string; region?: string },
+  clientOptions?: { endpoint?: string; baseUrl?: string; region?: string },
+  isDeepgram?: boolean
+): string {
+  const endpoint = options?.endpoint || clientOptions?.endpoint;
+  if (endpoint) return endpoint;
+  const baseUrl = options?.baseUrl || clientOptions?.baseUrl;
+  if (baseUrl) return `${baseUrl.replace(/\/+$/, "")}/${op}`;
+  const region = options?.region || clientOptions?.region;
+  if (isDeepgram && region) {
+    return `${resolveDeepgramBaseUrl(region)}/${op}`;
+  }
+  return fallback;
+}
+
+function withQueryParams(rawUrl: string, params: Record<string, string | number | boolean | undefined>): string {
+  const url = new URL(rawUrl);
+  for (const [key, val] of Object.entries(params)) {
+    if (val !== undefined && val !== null && val !== "") {
+      url.searchParams.set(key, String(val));
+    }
+  }
+  return url.toString();
+}
 
 /**
  * Liate LLM Client
@@ -18,7 +66,16 @@ import { resolveProviderApiKey, buildProviderHeaders } from "@/layers/llm/provid
  * Zero hardcoded models.
  */
 export class LiateLlmClient {
-  constructor(private apiKey?: string, private options?: { endpoint?: string; baseUrl?: string; provider?: string }) {}
+  constructor(
+    private apiKey?: string,
+    private options?: {
+      endpoint?: string;
+      baseUrl?: string;
+      provider?: string;
+      region?: string;
+      mipOptOut?: boolean;
+    }
+  ) {}
 
   private resolveKeyAndHeaders(provider: string, explicitKey?: string): { key?: string; headers: Record<string, string> } {
     const providerDef = getProvider(provider);
@@ -30,6 +87,37 @@ export class LiateLlmClient {
           ...(key ? { Authorization: `Bearer ${key}` } : {})
         };
     return { key, headers };
+  }
+
+  private async resolveModelOrFetch(
+    explicitModel: string | undefined,
+    providerHint: string | undefined,
+    kind: "chat" | "stt" | "tts",
+    apiKey?: string
+  ): Promise<{ provider: string; model: string }> {
+    if (explicitModel) {
+      const normalized = normalizeModelConfig(explicitModel);
+      return {
+        provider: (providerHint || normalized.provider).toLowerCase(),
+        model: normalized.model
+      };
+    }
+
+    const provider = (providerHint || this.options?.provider)?.toLowerCase();
+    if (!provider) {
+      throw new Error("Missing required Layer [L] model definition. Specify a model or provider for live discovery.");
+    }
+
+    const discovered = await LiateLlmClient.fetchModels(provider, apiKey ?? this.apiKey);
+    const matched = discovered.find((m) => m.kind === kind) || discovered[0];
+    if (!matched) {
+      throw new Error(`No live ${kind.toUpperCase()} models discovered from provider '${provider}'. Specify a model explicitly.`);
+    }
+
+    return {
+      provider,
+      model: extractModelName(matched.id)
+    };
   }
 
   public async chat(messages: LlmMessage[], options?: LlmChatOptions): Promise<LlmChatResponse> {
@@ -59,6 +147,31 @@ export class LiateLlmClient {
     }
     if ((provider === "neon" || provider === "typesafe") && (model.toLowerCase().includes("jev") || model.toLowerCase().includes("openjev"))) {
       return this.decideJev(messages, options, key, model);
+    }
+    if (isDeepgramProvider(provider)) {
+      if (model.toLowerCase().startsWith("aura")) {
+        const lastUser = [...messages].reverse().find((m) => m.role === "user");
+        const text = (lastUser?.content ?? messages[messages.length - 1]?.content ?? "").trim();
+        const ttsRes = await this.tts({
+          text,
+          model: `${provider}/${model}`,
+          voice: (options as any)?.voice,
+          encoding: (options as any)?.encoding,
+          sampleRate: (options as any)?.sampleRate,
+          container: (options as any)?.container,
+          region: options?.region,
+          mipOptOut: options?.mipOptOut,
+          baseUrl: options?.baseUrl,
+          endpoint: options?.endpoint,
+          apiKey: options?.apiKey
+        });
+        return {
+          text: `[Audio generated via Deepgram (${ttsRes.model}, ${ttsRes.byteLength} bytes, ${ttsRes.contentType})]`,
+          model: ttsRes.model,
+          audioBase64: ttsRes.audioBuffer.toString("base64")
+        };
+      }
+      throw new Error(`Deepgram model '${model}' is Speech-to-Text; use llm.stt({ audio | url, model: "${provider}/${model}" }).`);
     }
 
     const payloadMessages = [...messages];
@@ -276,7 +389,7 @@ export class LiateLlmClient {
         ...(key ? { "api-subscription-key": key, Authorization: `Bearer ${key}` } : {})
       },
       body: JSON.stringify({
-        model: model || "sarvam-prism",
+        model,
         state: lastUserMsg,
         questions: {
           decision: {
@@ -303,7 +416,7 @@ export class LiateLlmClient {
 
     return {
       text: selected,
-      model: model || "sarvam-prism",
+      model: model || "",
       usage: data.usage
     };
   }
@@ -322,7 +435,7 @@ export class LiateLlmClient {
         ...(key ? { Authorization: `Bearer ${key}` } : {})
       },
       body: JSON.stringify({
-        model: model || "typesafeai-jev-1-14-0",
+        model,
         state: lastUserMsg,
         questions: {
           decision: {
@@ -349,33 +462,52 @@ export class LiateLlmClient {
 
     return {
       text: `[JEV SYSTEM-ONE DECISION]: ${selected}\nResult: ${JSON.stringify(ans || data, null, 2)}`,
-      model: model || "typesafeai-jev-1-14-0",
+      model: model || "",
       usage: data.usage
     };
   }
 
   public async tts(options: LlmTtsOptions): Promise<LlmTtsResponse> {
-    const rawModel = options.model || "gnani/timbre-v3.0";
-    const normalized = normalizeModelConfig(rawModel);
-    const provider = normalized.provider.toLowerCase();
-    const model = normalized.model;
+    const { provider, model } = await this.resolveModelOrFetch(
+      options.model,
+      options.provider,
+      "tts",
+      options.apiKey
+    );
 
     const hub = HubResolver.loadLLM(provider);
-    const ttsUrl = hub.tts_endpoint || hub.endpoint;
 
     const { key, headers } = this.resolveKeyAndHeaders(provider, options.apiKey);
     if (!key) {
       throw new Error(`Missing API key for TTS provider '${provider}'.`);
     }
 
+    const isDeepgram = isDeepgramProvider(provider);
+    const baseTtsUrl = resolveAudioEndpoint(
+      "speak",
+      hub.tts_endpoint || hub.endpoint,
+      options,
+      this.options,
+      isDeepgram
+    );
+    const ttsUrl = isDeepgram
+      ? withQueryParams(baseTtsUrl, {
+          model,
+          encoding: options.encoding,
+          sample_rate: options.sampleRate,
+          container: options.container,
+          mip_opt_out: resolveMipOptOut(options.mipOptOut, this.options?.mipOptOut)
+        })
+      : baseTtsUrl;
+
     const res = await resilientFetch(ttsUrl, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        ...options,
-        text: options.text,
-        model
-      })
+      body: JSON.stringify(
+        isDeepgram
+          ? { text: options.text }
+          : { ...options, text: options.text, model }
+      )
     });
 
     if (!res.ok) {
@@ -390,9 +522,223 @@ export class LiateLlmClient {
       audioBuffer: buffer,
       contentType: res.headers?.get?.("content-type") || "application/octet-stream",
       model,
-      voice: options.voice || "default",
+      voice: options.voice || (isDeepgram ? model : "default"),
       byteLength: buffer.length
     };
+  }
+
+  public async stt(options: LlmSttOptions): Promise<LlmSttResponse> {
+    if (!options.audio && !options.url) {
+      throw new Error("STT requires either 'audio' (Buffer/Uint8Array) or 'url'.");
+    }
+
+    const { provider, model } = await this.resolveModelOrFetch(
+      options.model,
+      options.provider,
+      "stt",
+      options.apiKey
+    );
+
+    const hub = HubResolver.loadLLM(provider);
+    const baseSttUrl = resolveAudioEndpoint(
+      "listen",
+      hub.stt_endpoint || hub.endpoint,
+      options,
+      this.options,
+      isDeepgramProvider(provider)
+    );
+
+    const { key, headers } = this.resolveKeyAndHeaders(provider, options.apiKey);
+    if (!key) {
+      throw new Error(`Missing API key for STT provider '${provider}'.`);
+    }
+
+    const sttUrl = withQueryParams(baseSttUrl, {
+      model,
+      language: options.language,
+      smart_format: options.smartFormat,
+      diarize: options.diarize,
+      punctuate: options.punctuate,
+      detect_language: options.detectLanguage,
+      encoding: options.encoding,
+      sample_rate: options.sampleRate,
+      mip_opt_out: resolveMipOptOut(options.mipOptOut, this.options?.mipOptOut)
+    });
+
+    const reqHeaders: Record<string, string> = { ...headers };
+    let body: BodyInit;
+    if (options.audio) {
+      reqHeaders["Content-Type"] = options.contentType || "application/octet-stream";
+      body = options.audio as unknown as BodyInit;
+    } else {
+      reqHeaders["Content-Type"] = "application/json";
+      body = JSON.stringify({ url: options.url });
+    }
+
+    const res = await resilientFetch(sttUrl, {
+      method: "POST",
+      headers: reqHeaders,
+      body
+    });
+
+    if (!res.ok) {
+      const err = await res.text().catch(() => "");
+      throw new Error(`STT error (${res.status}) [${provider.toUpperCase()}]: ${err}`);
+    }
+
+    const data: any = await res.json();
+    const channel = data?.results?.channels?.[0];
+    const alt = channel?.alternatives?.[0];
+
+    return {
+      transcript: alt?.transcript ?? data?.text ?? "",
+      confidence: alt?.confidence,
+      words: alt?.words,
+      metadata: data?.metadata,
+      model,
+      detectedLanguage: channel?.detected_language
+    };
+  }
+
+  /**
+   * Connects to Deepgram Voice Agent API v1 over WebSocket, completes the
+   * Welcome -> Settings -> SettingsApplied handshake, and returns a live session.
+   */
+  public async voiceAgent(options: LlmVoiceAgentOptions = {}): Promise<LlmVoiceAgentSession> {
+    const provider = (options.provider || this.options?.provider || "deepgram").toLowerCase();
+    const { key } = this.resolveKeyAndHeaders(provider, options.apiKey);
+    if (!key) {
+      throw new Error(`Missing API key for Voice Agent provider '${provider}'.`);
+    }
+
+    const region = options.region ?? this.options?.region;
+    const hub = HubResolver.loadLLM(provider);
+    const endpoint =
+      options.endpoint ||
+      (region ? resolveDeepgramVoiceAgentUrl(region) : hub.voice_agent_endpoint) ||
+      DEEPGRAM_VOICE_AGENT_WS;
+
+    let settingsPayload = options.settings;
+    if (!settingsPayload) {
+      if (!options.thinkProvider || !options.thinkModel) {
+        throw new Error(
+          "Missing required Voice Agent think configuration: pass thinkProvider and thinkModel (or full settings)."
+        );
+      }
+
+      const listenModel =
+        options.listenModel ||
+        (await this.resolveModelOrFetch(undefined, provider, "stt", key)).model;
+      const speakModel =
+        options.speakModel ||
+        (await this.resolveModelOrFetch(undefined, provider, "tts", key)).model;
+
+      settingsPayload = {
+        type: "Settings",
+        audio: {
+          input: {
+            encoding: options.inputEncoding || "linear16",
+            sample_rate: options.inputSampleRate ?? 16000
+          },
+          output: {
+            encoding: options.outputEncoding || "linear16",
+            sample_rate: options.outputSampleRate ?? 24000,
+            container: options.outputContainer || "none"
+          }
+        },
+        agent: {
+          listen: {
+            provider: {
+              type: "deepgram",
+              model: listenModel
+            }
+          },
+          think: {
+            provider: {
+              type: options.thinkProvider,
+              model: options.thinkModel
+            },
+            ...(options.prompt ? { prompt: options.prompt } : {})
+          },
+          speak: {
+            provider: {
+              type: "deepgram",
+              model: speakModel
+            }
+          },
+          ...(options.greeting ? { greeting: options.greeting } : {})
+        }
+      };
+    }
+
+    const ws = new WebSocket(endpoint, ["token", key]);
+
+    return await new Promise<LlmVoiceAgentSession>((resolve, reject) => {
+      let settled = false;
+      let requestId: string | undefined;
+
+      const failEarly = (err: Error) => {
+        if (!settled) {
+          settled = true;
+          try { ws.close(); } catch {}
+          reject(err);
+        }
+      };
+
+      ws.onmessage = async (event: MessageEvent) => {
+        if (typeof event.data === "string") {
+          let msg: any;
+          try {
+            msg = JSON.parse(event.data);
+          } catch {
+            return;
+          }
+
+          if (msg.type === "Welcome" && !settled) {
+            requestId = msg.request_id;
+            ws.send(JSON.stringify(settingsPayload));
+          } else if (msg.type === "SettingsApplied" && !settled) {
+            settled = true;
+            resolve({
+              endpoint,
+              requestId,
+              rawSocket: ws,
+              sendAudio: (audio) => ws.send(audio),
+              sendMessage: (content) =>
+                ws.send(JSON.stringify({ type: "InjectUserMessage", content })),
+              sendKeepAlive: () => ws.send(JSON.stringify({ type: "KeepAlive" })),
+              close: () => ws.close()
+            });
+          } else if (msg.type === "Error" && !settled) {
+            failEarly(new Error(`Voice Agent error: ${msg.description || msg.message || JSON.stringify(msg)}`));
+          }
+
+          options.onEvent?.(msg);
+          return;
+        }
+
+        if (event.data instanceof ArrayBuffer) {
+          options.onAudio?.(new Uint8Array(event.data));
+        } else if (ArrayBuffer.isView(event.data)) {
+          options.onAudio?.(new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength));
+        } else if (typeof Blob !== "undefined" && event.data instanceof Blob) {
+          const buf = await event.data.arrayBuffer();
+          options.onAudio?.(new Uint8Array(buf));
+        }
+      };
+
+      ws.onerror = (err) => {
+        options.onError?.(err);
+        failEarly(new Error(`Voice Agent WebSocket connection failed (${endpoint}).`));
+      };
+
+      ws.onclose = (ev) => {
+        options.onClose?.(ev);
+        if (!settled) {
+          failEarly(new Error(`Voice Agent closed before SettingsApplied (code ${ev.code}).`));
+        }
+      };
+    });
   }
 
   public async decide(
@@ -400,9 +746,13 @@ export class LiateLlmClient {
     questions: Record<string, any>,
     options?: { model?: string; apiKey?: string; provider?: string }
   ): Promise<any> {
-    const rawModel = options?.model || "sarvam-prism";
-    const isJev = rawModel.toLowerCase().includes("jev");
-    const provider = (options?.provider || (isJev ? "neon" : "sarvam")).toLowerCase();
+    if (!options?.model) {
+      throw new Error("Missing required Layer [L] model definition for decide().");
+    }
+    const normalized = normalizeModelConfig(options.model);
+    const provider = (options?.provider || normalized.provider).toLowerCase();
+    const model = normalized.model;
+    const isJev = model.toLowerCase().includes("jev");
 
     if (provider === "neon" || isJev) {
       const hub = HubResolver.loadLLM("neon");
@@ -414,7 +764,7 @@ export class LiateLlmClient {
         method: "POST",
         headers,
         body: JSON.stringify({
-          model: extractModelName(rawModel) || "typesafeai-jev-1-14-0",
+          model,
           state: typeof state === "string" ? state : JSON.stringify(state),
           questions
         })
@@ -432,7 +782,6 @@ export class LiateLlmClient {
       throw new Error("Missing SARVAM_API_KEY for Sarvam System-One API.");
     }
 
-    const model = extractModelName(rawModel);
     const payloadState = typeof state === "string" ? { input: state } : state;
     const hub = HubResolver.loadLLM("sarvam");
     const sysOneUrl = hub.systemone_endpoint || "https://api.sarvam.ai/v2/systemone";
@@ -470,10 +819,12 @@ export class LiateLlmClient {
     const providerDef = getProvider(providerId);
     const key = resolveProviderApiKey(providerDef ?? providerId, apiKey);
     const headers: Record<string, string> = {};
-    if (providerDef?.authHeaders) {
-      Object.assign(headers, providerDef.authHeaders(key));
-    } else if (key) {
-      headers["Authorization"] = `Bearer ${key}`;
+    if (key) {
+      if (providerDef?.authHeaders) {
+        Object.assign(headers, providerDef.authHeaders(key));
+      } else {
+        headers["Authorization"] = `Bearer ${key}`;
+      }
     }
 
     try {
@@ -484,19 +835,34 @@ export class LiateLlmClient {
       if (!res.ok) return [];
 
       const data: any = await res.json();
-      const rawList = Array.isArray(data) ? data : (data.data || data.models || []);
+      const rawEntries: Array<{ item: any; kind?: "chat" | "stt" | "tts" }> = Array.isArray(data)
+        ? data.map((item) => ({ item, kind: "chat" }))
+        : Array.isArray(data.data)
+          ? data.data.map((item: any) => ({ item, kind: "chat" }))
+          : Array.isArray(data.models)
+            ? data.models.map((item: any) => ({ item, kind: "chat" }))
+            : [
+                ...(Array.isArray(data.stt) ? data.stt.map((item: any) => ({ item, kind: "stt" as const })) : []),
+                ...(Array.isArray(data.tts) ? data.tts.map((item: any) => ({ item, kind: "tts" as const })) : [])
+              ];
 
-      return rawList.map((item: any) => {
-        const id = typeof item === "string" ? item : (item.id || item.name || "");
+      return rawEntries.map(({ item, kind }) => {
+        const id = typeof item === "string"
+          ? item
+          : (item.canonical_name || item.id || item.name || "");
         return {
           id: id.startsWith(`${providerId}/`) ? id : `${providerId}/${id}`,
+          kind: item.kind || kind,
           object: item.object || "model",
           created: item.created || Math.floor(Date.now() / 1000),
           owned_by: item.owned_by || providerId,
           provider: providerId,
-          description: item.description || `${providerId.toUpperCase()} Model (${id})`
+          description: item.description
+            || (item.canonical_name && item.name
+              ? `${item.name} (${item.architecture || providerId})`
+              : `${providerId.toUpperCase()} Model (${id})`)
         };
-      }).filter((m: DiscoveredModel) => Boolean(m.id));
+      }).filter((m: DiscoveredModel) => Boolean(m.id) && m.id !== `${providerId}/`);
     } catch {
       return [];
     }
@@ -508,4 +874,5 @@ export const LiateLlm = LiateLlmClient;
 export const SarvamClient = LiateLlmClient;
 export const NeonClient = LiateLlmClient;
 export const GnaniClient = LiateLlmClient;
+export const DeepgramClient = LiateLlmClient;
 export const OpenAiClient = LiateLlmClient;

@@ -17,6 +17,11 @@ export const BUILTIN_KNOWLEDGE_SOURCES: KnowledgeSourceDefinition[] = [
   localFilesKnowledgeSource
 ];
 
+export function isPineconeApiVector(vectorTarget: string): boolean {
+  const lower = vectorTarget.trim().toLowerCase();
+  return lower === "pinecone" || lower === "pinecone-local";
+}
+
 /**
  * Layer [I] Knowledge Manager
  * Resolves local documents, files, and inline facts into structured context for the agent.
@@ -71,14 +76,14 @@ export class Knowledge {
   }
 
   /**
-   * Ingests documents into a configured vector backend (pgvector / Neon / Supabase / Pinecone).
+   * Ingests documents into a configured vector backend (pgvector / pg_pinecone / Neon / Supabase / Pinecone Cloud & Local).
    */
   public static async ingest(
     docs: KnowledgeDoc[],
     vectorConfig: VectorKnowledgeConfig,
     precomputedVectors?: number[][]
   ): Promise<number> {
-    if (vectorConfig.vector.toLowerCase() === "pinecone") {
+    if (isPineconeApiVector(vectorConfig.vector)) {
       return new PineconeSource(vectorConfig).upsert(docs, precomputedVectors);
     }
     const pg = new PgVectorSource(vectorConfig);
@@ -108,8 +113,7 @@ export class Knowledge {
         if (!query) return "Empty query. Provide a search term.";
 
         if (context.vectorConfig) {
-          const isPinecone = context.vectorConfig.vector.toLowerCase() === "pinecone";
-          if (isPinecone) {
+          if (isPineconeApiVector(context.vectorConfig.vector)) {
             const hits = await new PineconeSource(context.vectorConfig).query(query);
             if (hits.length === 0) return "No matching vector documents found in Pinecone.";
             return hits

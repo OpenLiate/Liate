@@ -40,13 +40,19 @@ Sub-agents run in isolated `:memory:` sessions — either autonomously as `subag
 
 ## Skills (`A.skills` & `skills.sh`)
 
-Resolve, install, and inject `SKILL.md` instructions from local files, HTTPS URLs, GitHub, or the `skills.sh` ecosystem:
+Resolve, install, and inject `SKILL.md` instructions (`agentskills.io` folder & YAML frontmatter `name:` convention) from local files/directories (e.g. `./skills/liate`), HTTPS URLs, GitHub, or the `skills.sh` ecosystem:
 
 ```bash
+# Install OpenLiate's official agent skill in coding agents (Claude Code, Cursor, Codex)
+npx skills add OpenLiate/Liate
+
+# Or manage skills via Liate CLI
 liate skills find react-best-practices
 liate skills add vercel-labs/skills/find-skills
 liate skills update
 ```
+
+For LLM/agent documentation indexing, see `/llms.txt` in both the repository root and [docs.openliate.tech/llms.txt](https://docs.openliate.tech/llms.txt).
 
 ---
 
