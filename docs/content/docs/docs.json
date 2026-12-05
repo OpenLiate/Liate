@@ -45,9 +45,8 @@
   "navbar": {
     "links": [
       {
-        "label": "Platform",
-        "href": "https://liate.dev",
-        "icon": "globe"
+        "label": "Join Platform",
+        "href": "https://liate.dev"
       },
       {
         "label": "npm",
