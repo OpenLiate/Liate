@@ -149,6 +149,27 @@ h1,
   background-color: rgba(120, 130, 241, 0.14) !important;
 }
 
+#navbar nav li.navbar-link:has(a[href*="liate.dev"]),
+.dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]) {
+  border-style: solid !important;
+  border-width: 1px !important;
+  border-color: rgba(158, 166, 248, 0.45) !important;
+  background-color: #7882f1 !important;
+}
+
+#navbar nav li.navbar-link:has(a[href*="liate.dev"]):hover,
+.dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]):hover {
+  background-color: #6a74e6 !important;
+}
+
+#navbar nav li.navbar-link:has(a[href*="liate.dev"]) a,
+#navbar nav li.navbar-link:has(a[href*="liate.dev"]) a span,
+.dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]) a,
+.dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]) a span {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
 .dark #topbar-cta-button a,
 .dark #topbar-cta-button button {
   background-color: #7882f1 !important;
