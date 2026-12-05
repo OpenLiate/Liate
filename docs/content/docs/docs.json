@@ -43,17 +43,22 @@
     "links": [
       {
         "label": "Platform",
-        "href": "https://liate.dev"
+        "href": "https://liate.dev",
+        "icon": "globe"
       },
       {
-        "label": "GitHub",
-        "href": "https://github.com/OpenLiate/Liate"
+        "label": "npm",
+        "href": "https://www.npmjs.com/package/openliate",
+        "icon": {
+          "name": "npm",
+          "library": "fontawesome",
+          "style": "brands"
+        }
       }
     ],
     "primary": {
-      "type": "button",
-      "label": "npm",
-      "href": "https://www.npmjs.com/package/openliate"
+      "type": "github",
+      "href": "https://github.com/OpenLiate/Liate"
     }
   },
   "navigation": {
@@ -72,25 +77,44 @@
             ]
           },
           {
-            "group": "Architecture (L · I · A · T · E)",
+            "group": "Architecture",
             "pages": [
               "layers/overview",
               "layers/large-models",
               "layers/integration-memory",
               "layers/agent-loop",
               "layers/tools-mcp",
-              "layers/environment-sandbox"
+              "layers/environment-sandbox",
+              "architecture/liate-filesystem"
             ]
           },
           {
-            "group": "Runtime & Engine",
+            "group": "Runtime",
             "pages": [
               "runtime/module",
-              "runtime/workflows-cron",
-              "runtime/a2a",
+              "runtime/cli-console",
               "runtime/hub",
-              "runtime/api",
+              "runtime/edge-wasm",
               "runtime/docker"
+            ]
+          },
+          {
+            "group": "Framework",
+            "pages": [
+              "framework/multi-agent",
+              "runtime/workflows-cron",
+              "framework/sdk-observability",
+              "runtime/a2a"
+            ]
+          },
+          {
+            "group": "API",
+            "pages": [
+              "runtime/api",
+              "api-reference/introduction",
+              "api-reference/run",
+              "api-reference/agents",
+              "api-reference/health"
             ]
           }
         ]
@@ -129,7 +153,7 @@
           {
             "group": "Articles",
             "pages": [
-              "blog/announcing-openliate-sovereign-ai",
+              "blog/announcing-openliate",
               "blog/mathematical-agent-decomposition"
             ]
           }

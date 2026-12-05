@@ -1,39 +1,39 @@
 ---
 title: "The 5 Layers Overview"
-description: "The L · I · A · T · E Sovereign Architecture"
+description: "The 5-Layer Modular Architecture: llm · integration · agent · tools · environment"
 icon: "layers"
 ---
 
-## The LIATE Specification
+## The 5-Layer Agent Specification
 
-OpenLiate decomposes agent design into five isolated, modular layers. In `agent.json`, each layer corresponds to a top-level key:
+OpenLiate decomposes agent design into five isolated, modular layers. Every agent class and `agent.json` declares these 5 properties directly in lowercase using **`llm`**, **`integration`**, **`agent`**, **`tools`**, **`environment`** *(optional 1-letter `L · I · A · T · E` shorthand also works)*:
 
 ```json agent.json
 {
-  "L": "sarvam/sarvam-105b",
-  "I": { "memory": "sessions/agent-data" },
-  "A": { "name": "analyst", "maxSteps": 10 },
-  "T": [ "mcp:fetch", "verify_identity" ],
-  "E": { "SARVAM_API_KEY": "$SARVAM_API_KEY" }
+  "llm": "sarvam/sarvam-105b",
+  "integration": { "memory": "sessions/agent-data" },
+  "agent": { "name": "analyst", "maxSteps": 10 },
+  "tools": [ "mcp:fetch", "verify_identity" ],
+  "environment": { "SARVAM_API_KEY": "$SARVAM_API_KEY" }
 }
 ```
 
 ---
 
 <CardGroup cols={1}>
-  <Card title="[L] Large Models Layer" icon="brain" href="/layers/large-models">
-    Provider abstraction supporting Indian sovereign models (Sarvam AI), Ollama, Anthropic, and OpenAI.
+  <Card title="llm — Large Models Layer" icon="brain" href="/layers/large-models">
+    Provider abstraction supporting Indic models (Sarvam AI), Ollama, Anthropic, and OpenAI.
   </Card>
-  <Card title="[I] Integration & Memory Layer" icon="database" href="/layers/integration-memory">
+  <Card title="integration — Integration & Memory Layer" icon="database" href="/layers/integration-memory">
     Multi-tier session persistence: In-Memory, File-backed JSON, and Vector DB integration.
   </Card>
-  <Card title="[A] Agent Harness & Loop Layer" icon="repeat" href="/layers/agent-loop">
+  <Card title="agent — Agent Harness & Loop Layer" icon="repeat" href="/layers/agent-loop">
     Autonomous ReAct execution loop (Thought $\rightarrow$ Action $\rightarrow$ Observation $\rightarrow$ Answer) with loop guardrails.
   </Card>
-  <Card title="[T] Tools & MCP v2 Layer" icon="wrench" href="/layers/tools-mcp">
+  <Card title="tools — Tools & MCP v2 Layer" icon="wrench" href="/layers/tools-mcp">
     Built-in identity tools (Aadhaar & PAN) and Model Context Protocol (MCP) tool server dispatching.
   </Card>
-  <Card title="[E] Environment & Sandbox Layer" icon="lock" href="/layers/environment-sandbox">
+  <Card title="environment — Environment & Sandbox Layer" icon="lock" href="/layers/environment-sandbox">
     Secret masking (`sk-...`), safe `$VAR` expansion, domain whitelisting, and execution guardrails.
   </Card>
 </CardGroup>

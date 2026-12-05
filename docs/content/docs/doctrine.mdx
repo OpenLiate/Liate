@@ -21,18 +21,20 @@ OpenLiate is structured around four fundamental architectural principles:
 
 In classical OOP, a class encapsulates state, properties, and methods. In OpenLiate, an **Agent** is an instantiated class where:
 
-* **Properties:** Configuration defined by the **L · I · A · T · E** layers in `agent.json`.
+* **Properties:** Configuration defined by the 5 layers — **`llm`**, **`integration`**, **`agent`**, **`tools`**, **`environment`** *(identical to `agent.json`; 1-letter `L · I · A · T · E` shorthand also works)*.
 * **State:** Session history, scratchpad notes, observation memory, and step counters.
-* **Methods:** Execution loops (`run`), tool dispatchers (`executeTool`), and memory persistence.
+* **Methods:** Execution loops (`run`, `runWorkflow`, `runDAG`, `runGraph`, `plan`), tool dispatchers, and memory persistence.
 
 ```typescript
-// 1 Class = 5 Properties (L · I · A · T · E) = Same as agent.json
-class HelloAgent {
-  L; // Model
-  I; // Knowledge & Memory
-  A; // Harness & ReAct Loop
-  T; // Tools & MCP
-  E; // Environment & Sandbox
+import { liate } from "openliate";
+
+// 1 Class = 5 Properties (llm · integration · agent · tools · environment) = Same as agent.json
+class HelloAgent extends liate {
+  llm = "sarvam/sarvam-105b";
+  integration = { memory: "sessions/hello-agent" };
+  agent = { name: "hello_agent", intent: "Help builders get started.", maxSteps: 5 };
+  tools = ["builtin:datetime"];
+  environment = { SARVAM_API_KEY: "$SARVAM_API_KEY" };
 }
 ```
 
@@ -43,18 +45,12 @@ class HelloAgent {
 When invoked, the entire agent class collapses into a single, callable, pure function. It accepts an input prompt and optional session ID, executes the autonomous loop, and returns a structured output:
 
 ```typescript
-import { Agent } from "openliate";
+import { liate } from "openliate";
 
-const agent = new Agent({
-  module: "agent.json"
-});
+const agent = await liate.load("agent.json");
+const result = await agent.run("Verify taxpayer PAN AABCC1234D");
 
-const result = await agent.run({
-  prompt: "Verify taxpayer PAN AABCC1234D",
-  sessionId: "0192e3a1-7b82-7f91-8abc-123456789abc"
-});
-
-console.log(result.output);
+console.log(result.text);
 ```
 
 ---
@@ -63,7 +59,7 @@ console.log(result.output);
 
 Every agent function can be seamlessly exported as a network service without writing boilerplate router code. 
 
-By passing the agent to the Liate API server, the function is automatically mounted as an HTTP microservice with built-in CORS, error handling, and parameter validation.
+By passing the agent to the Liate API server, it is automatically exposed as an HTTP and SSE endpoint with built-in CORS, error handling, and schema validation.
 
 ---
 
@@ -72,6 +68,6 @@ By passing the agent to the Liate API server, the function is automatically moun
 The **Agent Protocol Interface (Liate API)** acts as the headless backend for modern AI applications. 
 
 Frontends (Next.js, React, mobile apps, or voice clients) interact directly with Liate API endpoints:
-* **`GET /health`** — Verify engine readiness and active doctrine.
-* **`GET /agents`** — Query the agent registry in the local Hub.
-* **`POST /run`** — Execute any agent dynamically with UUIDv7 monotonic session tracking.
+* **`GET /health`** — Verify engine readiness, `version`, `specVersion`, and active protocols.
+* **`GET /hub/agents`** — Query all 23 preconfigured Hub agents (plus `GET /schema` and `GET /openapi.json`).
+* **`POST /run` & `POST /stream`** — Execute agents, Multi-Agent teams, and SSE token/step streams.

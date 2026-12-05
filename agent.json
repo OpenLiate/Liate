@@ -1,15 +1,16 @@
 {
-  "L": "sarvam/sarvam-105b",
-  "I": {
+  "$schema": "./liate.schema.json",
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
     "memory": "sessions/agentyaan"
   },
-  "A": {
+  "agent": {
     "name": "agentyaan",
-    "version": "0.1.6",
-    "intent": "Frontier Sovereign AI Agent built on Liate and selected for India's Sarvam AI Startup Program. Executes real-world autonomous tasks across Indian languages and global tooling with zero framework overhead.",
+    "version": "0.5.0",
+    "intent": "OOP AI Agent built on Liate and selected for India's Sarvam AI Startup Program. Executes tasks across Indian languages and MCP tooling with low framework overhead.",
     "maxSteps": 5
   },
-  "T": {
+  "tools": {
     "sarvam_ai": {
       "command": "uvx",
       "args": [
@@ -29,7 +30,7 @@
       ]
     }
   },
-  "E": {
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY",
     "BOLNA_API_KEY": "$BOLNA_API_KEY"
   }

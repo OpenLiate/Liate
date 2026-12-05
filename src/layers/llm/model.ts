@@ -1,5 +1,5 @@
 /**
- * Liate — Layer [L]: Sovereign Large Models & AI Gateway
+ * Liate — Layer [L]: Large Models & AI Gateway
  *
  * Modular Architecture:
  * - providers/   : 1 file per provider (Sarvam, Neon, Gnani, Deepgram, Ollama, OpenRouter, Groq, custom OpenAI-compat)

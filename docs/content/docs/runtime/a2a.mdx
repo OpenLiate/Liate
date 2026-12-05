@@ -6,7 +6,7 @@ icon: "network"
 
 ## Overview
 
-Liate implements the **Agent-to-Agent (A2A) v1.0** protocol natively inside Layer `[A]` (`src/layers/agent/a2a/`), allowing any `class extends liate` or `agent.json` to advertise capabilities and collaborate with remote peer agents.
+Liate implements the **Agent-to-Agent (A2A) v1.0** protocol natively inside Layer `agent` (`src/layers/agent/a2a/`), allowing any `class extends liate` or `agent.json` to advertise capabilities and collaborate with remote peer agents.
 
 ---
 
@@ -22,14 +22,14 @@ Exposed automatically by the Hono Edge Runtime (`src/runtime/hono.ts`):
 
 ## Calling a Remote A2A Peer
 
-### 1. Declaratively via `A.subAgents[].a2aUrl`
+### 1. Declaratively via `agent.subAgents[].a2aUrl`
 
 ```typescript
 import { liate } from "@openliate/liate";
 
 class CoordinatorAgent extends liate {
-  L = "sarvam/sarvam-105b";
-  A = {
+  llm = "sarvam/sarvam-105b";
+  agent = {
     name: "coordinator",
     intent: "Delegate specialized tasks to remote A2A peer agents.",
     subAgents: [

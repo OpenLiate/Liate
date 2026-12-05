@@ -5,8 +5,8 @@
     <rect x="88" width="170" height="20" fill="white"/>
   </g>
   <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
-    <g transform="translate(6, 4) scale(0.5)">
-      <path fill="#ffffff" d="M2 2h16v3H6v5h10v3H6v5h12v3H2V2zm17 0h3.5l3.5 5.5L29.5 2H33l-5.2 8 5.4 8.5H29.6L26 12.8l-3.6 5.7H18.8l5.4-8.5L19 2z"/>
+    <g transform="translate(6, 3) scale(0.0265)">
+      <path fill="#ffffff" fill-rule="evenodd" d="M4,378 L26,440 L262,523 L291,523 L527,440 L549,379 L313,4 L240,4Z M108,404 L119,399 L271,346 L282,346 L442,402 L446,405 L446,416 L444,418 L283,474 L270,474 L112,419 L108,416Z M303,98 L310,96 L314,97 L471,346 L471,349 L463,358 L301,301 L301,100Z M250,98 L252,100 L252,301 L90,358 L82,349 L82,346 L239,97 L243,96Z"/>
     </g>
     <text x="560" y="140" textLength="600" transform="scale(.1)">Powered by</text>
     <text x="1730" y="140" textLength="1520" transform="scale(.1)" fill="#333">Exa.ai Startup Program</text>

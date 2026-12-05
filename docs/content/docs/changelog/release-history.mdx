@@ -4,12 +4,37 @@ description: "Changelog and version milestones for OpenLiate"
 icon: "history"
 ---
 
-## v0.4.5 (Dec 4, 2026) - Open-Source Vector DBs (`pinecone-local` & `pg_pinecone`), Deepgram India Residency & 2026 Agent Discovery
+## v0.5.0 (Dec 5, 2026) - Sprint 10: Canonical Lowercase Syntax, MultiAgent Teams, Acyclic `DAG`, System `.liate` FS & Cross-Runtime Parity
 
-* **Keyless `pinecone-local` & Open-Source `pg_pinecone` Vector RAG:** Extended `PineconeSource` (`pinecone-local` targeting `http://127.0.0.1:5081` with zero API key needed) and `PgVectorSource` (`pg_pinecone` / `pg_pinecone://` with `CREATE EXTENSION IF NOT EXISTS pg_pinecone`, `USING pinecone`, and `pineconeMode: "local" | "remote"`), verified against live Docker containers.
+* **Canonical Lowercase Alignment (`llm · integration · agent · tools · environment`):** Standardized self-explanatory lowercase properties across `liate create` scaffolding (`--short` available for 1-letter `L · I · A · T · E`), hub templates (`hub/agents/*`), CLI resolver/versioning (`listLocalHubAgents`, `liate run`, `AgentVersionControl`, `SkillResolver`), `README*`, Mintlify docs, and `skills/liate/SKILL.md` — while preserving 100% compatibility with `L/I/A/T/E` and `LLM/Integration/Agent/Tools/Environment`.
+* **Unified `.liate` System Filesystem (`src/core/fs.ts` & `fs.py`), Layer `[E]` Path Sandbox & Builtin `fs` Tool:** Centralized `.liate/` directory resolution (`LIATE_HOME`, `resolveLiateSubdir`, `resolveSafePath`, atomic writes) across logs, HITL checkpoints, durable runs, sessions, versioning, skills, env loader, and MCP config; added Layer `[E]` `SandboxConfig` path guards (`allowedPaths`, `deniedPaths`, `readOnlyFs`, `denyFs`, credential file protection) and Layer `[T]` `builtin:fs` (`list`, `read`, `stat`, `search`, opt-in `write`/`mkdir`) while preserving pure Web-Standard WASM edge bundling.
+* **First-Class Multi-Agent Orchestration (`MultiAgent` / `Team` in TS + Python & Live Sarvam Hub Team):** Added `src/layers/agent/orchestration/multi-agent.ts` and `sdk/python/src/liate/orchestration/multi_agent.py` supporting 5 coordination topologies (`supervisor`, `handoff`, `swarm` round-robin & moderator, `broadcast`, and `pipeline`) across heterogeneous `liate` classes, instances, callables, AUM specs, and A2A URLs — with isolated local member execution, shared blackboard state, `maxTurns`/`maxHandoffs` loop guards, Layer `[A]` `team` integration (`agent.runTeam()`, `AUM.parse`), redacted Layer `[E]` `team.*` logs, and live `hub/agents/multi-agent/` Sarvam 105B team verified via `dist/cli/liate.exe`.
+* **First-Class OOP `Step`, `Workflow`, Strict Acyclic `DAG`, Cyclic `Graph` & `Plan` (`L·I·A·T·E` Parity):** Added OOP `DAG` (`node`, `edge`, `dependsOn`, `when`, `maxConcurrency`, `validate`, `getTopologicalOrder`, `getWaves` with Kahn wave execution, multi-parent barrier joins `{{nodes.<id>.text}}`, strict cycle rejection, `agent.runDAG()`, `agent.resumeDAG(runId)`, Hono `POST /dag/resume`, CLI `liate dag resume`), first-class `Step` (`run(ctx)` & `Step.agent`/`subagent`/`tool`/`fn`/`parallel`/`branch`/`sleep`), `Workflow` fluent builder, cyclic `Graph` + `GraphRunner` (`END`, `maxIterations`, shared state, per-visit SQLite checkpoints & `resumeGraph()`), and `Plan` + `PlannerRunner` (`Plan.auto()`, HITL plan approval, `replanOnFailure`), mirrored cleanly in Python SDK `liate.orchestration` (`Step`, `Workflow`, `DAG`, `Graph`, `Plan`, `MultiAgent`, `END`).
+* **Cross-Runtime Node.js / Bun SQLite & Default Disk HITL Checkpoints:** Added `src/core/sqlite.ts` (`node:sqlite` + `bun:sqlite` compatibility) with `shared_state` schema migration, durable replay across both Node and Bun, and default disk-persisted HITL `CheckpointStore` (`.liate/checkpoints` outside unit tests) mirrored in Python `CheckpointStore`.
+* **Layer `[E]` Structured Agent Logs (`logs.ts` & `logs.py`):** Added append-only JSONL execution/LLM/tool/orchestration/HITL logging (`.liate/logs` default outside unit tests) with automatic `$VAR` and credential redaction, `agent.getLogs()`, `liate logs` CLI command (`--follow`), and `GET /logs` HTTP endpoint across TypeScript and Python SDKs.
+* **Interactive CLI & Operational Pure-Backend JSON APIs:** Added CLI `liate console`, `liate run -i`, and inline HITL JSON prompts (`src/cli/console.ts`, `src/cli/hitl.ts`), alongside backend JSON APIs `GET /checkpoints`, `POST /evals/run`, `GET /flows/data`, `GET /schema`, and `GET /openapi.json` (pure backend runtime with zero HTML/UI views).
+* **Modular Runtime Refactor:** Split `llm/client.ts`, `orchestration/step.ts`, `harness/agent.ts`, `runtime/hono.ts` (into `src/routes/{agents,execution,orchestration,observability}.ts`), `cli/index.ts` (into `src/cli/commands/*`), and Python's `sdk/python/src/liate/orchestration/` (`template.py`, `step.py`, `executor.py`, `workflow.py`, `dag.py`, `graph.py`, `plan.py`, `multi_agent.py`) into small single-purpose modules.
+* **Fastly WASM Edge & Deno Runtime:** Built pure Web-Standard `src/runtime/wasm.ts` (`createEdgeApp`, `--target browser`), added `deno.json` + `Deno.serve` support, upgraded `resilientFetch` & `API_TOOL_PRESETS`, and removed dead stubs (`uuid.ts`, `a2a.ts`).
+* **SDK Types, Version Engine, JSON Schema / OpenAPI & Runtime Polish:** Added `.d.ts` declaration emission (`scripts/build-types.mjs`) with `@/` path rewriting, SemVer 2.0.0 & runtime compatibility validation (`src/core/version.ts`, `sdk/python/src/liate/version.py`, `A.minLiateVersion`, `bump.mjs --check`), Draft 2020-12 AUM JSON Schema & OpenAPI 3.1 endpoints (`src/core/schema.ts`, `liate.schema.json`, `GET /schema`, `GET /openapi.json`, `liate schema`), externalized dynamic TS loading (`ensureLiatePackageResolution`) for compiled `liate.exe` / Node `dist/bin.js`, Node auto-start + `bootScheduledAgent()` in `src/runtime/hono.ts`, and unified Python `AgentRunResult.text`.
+* **Verified Test Suite:** Expanded verification to **83 passing TypeScript tests (624 assertions across 9 test files)** and **20 passing Python unit tests**, alongside clean `tsc --noEmit`, 8/8 production builds, and live Sarvam 105B CLI execution.
+
+---
+
+## v0.4.5 (Dec 1 - Dec 4, 2026) - Sprint 9: Open-Source Vector DBs (`pinecone-local` & `pg_pinecone`), Deepgram India Residency & 2026 Agent Discovery
+
+* **Multi-Runtime Installers & Daily Gist Telemetry (`Dec 1, 2026`):** Upgraded `install.ps1` and `install.sh` across Bun, Node, Python, and Deno runtimes alongside automated `.github/workflows/stats.yml` telemetry badge updates.
+* **Keyless `pinecone-local` & Open-Source `pg_pinecone` Vector RAG (`Dec 4, 2026`):** Extended `PineconeSource` (`pinecone-local` targeting `http://127.0.0.1:5081` with zero API key needed) and `PgVectorSource` (`pg_pinecone` / `pg_pinecone://` with `CREATE EXTENSION IF NOT EXISTS pg_pinecone`, `USING pinecone`, and `pineconeMode: "local" | "remote"`), verified against live Docker containers.
 * **Deepgram Regional Residency Provider (`deepgram/` & `deepgram-in/`):** Added `src/layers/llm/providers/deepgram.ts` and `hub/agents/deepgram-agent/agent.json` supporting Aura-2 TTS, Nova-3 STT, and India data residency (`api.in.deepgram.com` via `DEEPGRAM_REGION`).
 * **2026 AI Agent Discovery (`agentskills.io` & `llmstxt.org`):** Added `skills/liate/SKILL.md`, root `llms.txt`, `AGENTS.md`, and `CLAUDE.md`, and updated `local.ts` (`resolveLocalSkill`) to resolve skill directories and YAML frontmatter `name:` fields directly.
 * **Verified Test Suite:** Expanded `bun test` to **58 passing tests (316 assertions across 6 test files)** plus `tsc --noEmit` and full package/CLI build.
+
+---
+
+## v0.4.0 (Nov 29, 2026) - Sprint 8: OpenLiate Ecosystem & Mintlify 2026 Pro Docs
+
+* **Mintlify 2026 Native Migration:** Migrated full documentation to native Mintlify 2026 engine (`docs.json`) with monochrome neutral dark theme (`almond`) and 238-dot matrix SVG logos.
+* **Mintlify OSS Program & OOP Standardization:** Selected for the **Mintlify OSS Program** and standardized *"A Class is an Agent"* and *"Let's Try Liate"* across npm, PyPI, READMEs, MDX docs, and hub agents.
+* **Ecosystem URL Unification & Type Declarations:** Unified ecosystem links to `openliate.tech` and `docs.openliate.tech`, documented all Sprint 7 runtime features, and surpassed **~7K+ direct (`14.5K+` incl. PyPI mirrors) downloads**.
 
 ---
 
@@ -48,35 +73,35 @@ icon: "history"
 * **NVIDIA Keynote 2026 Architecture Parity:** Formal 1-to-1 indexed mapping of Liate's 5 mathematical layers ($L \circ I \circ A \circ T \circ E$) with Jensen Huang's 5 Elements of an Agent (Model, Knowledge, Harness, Tools, Sandbox). Enforced strict `#1`, `#2`, `#3` indexing doctrine across all READMEs and SDKs.
 * **Dev-Native MDX Docs Package:** Refactored `docs/` into a standalone, lightweight MIT-licensed content package (`@openliate/docs`). Stripped all website code, dependencies, and build overhead from the open-source repo for zero-friction community contributions.
 * **Hardware & Runtime Benchmark Verification:** Verified 32.45 µs average agent instantiation overhead, 30,821 agent instantiations/sec throughput, and 2.76 ms for 50-agent parallel swarm initialization.
-* **Hello Agent Standardization:** Replaced legacy "Hello World" patterns with the sovereign "Hello Agent" standard across all runtime examples and CLI runners.
+* **Hello Agent Standardization:** Replaced legacy "Hello World" patterns with the "Hello Agent" convention across runtime examples and CLI runners.
 * **Traction & Ecosystem Growth:** Surpassed 2,087+ package installs across npm (`openliate`, `@openliate/liate`) and PyPI (`liate`, `openliate`); inducted into Exa.ai (YC S21) Startup Program and Sarvam AI Startup Program 2026.
 
 ---
 
-## v0.1.5 (Nov 17, 2026)
+## v0.1.5 (Nov 17, 2026) - Sprint 3: Modular Skills, Multi-Language SDKs & Platform Ecosystem
 
 * **Dual-Package NPM Distribution:** Published unscoped `openliate` and scoped `@openliate/liate` to npm registry with cryptographic provenance.
 * **Dual-Package PyPI Distribution:** Published `liate` and `openliate` wheels and source archives to PyPI.
 * **Automated Release Pipeline:** Implemented GitHub Actions CI/CD release workflow (`.github/workflows/release.yml`) for zero-touch PyPI & npm delivery.
 * **1-Click System Installers:** Released `install.ps1` for Windows PowerShell and `install.sh` for POSIX/Linux/macOS environments.
 * **Fumadocs Migration:** Full documentation suite migration to Fumadocs Next.js portal with OpenAPI playground, interactive search, and code tabs.
-* **DocGyan AI Assistant:** Integrated official sovereign documentation agent `DocGyan` for real-time natural language documentation search and Q&A.
+* **DocGyan AI Assistant:** Integrated official documentation agent `DocGyan` for real-time natural language documentation search and Q&A.
 
 ---
 
-## v0.1.4 (Nov 15, 2026)
+## v0.1.4 (Nov 15, 2026) - Sprint 3: Neon AI Gateway & Gnani AI Voice Integration
 
-* **Neon AI Gateway (65+ Models):** Dynamic endpoint discovery and proxying for 65+ frontier AI models, with native JEV System-One fast heuristic decision routing.
-* **Gnani AI Sovereign Voice Pipeline:** Real-time speech roundtrip via Timbre v3.0 (Text-to-Speech with multi-voice support) and Prisma v3.0 (Speech-to-Text with `indic-auto` language detection).
+* **Neon AI Gateway (65+ Models):** Dynamic endpoint discovery and proxying for 65+ AI models, with native JEV System-One fast heuristic decision routing.
+* **Gnani AI Voice Pipeline:** Real-time speech roundtrip via Timbre v3.0 (Text-to-Speech with multi-voice support) and Prisma v3.0 (Speech-to-Text with `indic-auto` language detection).
 * **Audio Stream & WAV Header Pipeline:** Automatic decoding of raw PCM audio streams into standard 44-byte RIFF/WAV files with CLI auto-saving.
 * **Zero-Hardcoding Core Passthrough:** Architectural `.passthrough()` validation on Layer `[L]` and OM runtime harness forwarding.
-* **Pre-Built Sovereign Agents:** Official declarative reference implementations in `hub/agents/neon-agent/` and `hub/agents/gnani-agent/`.
+* **Pre-Built Hub Agents:** Official declarative reference implementations in `hub/agents/neon-agent/` and `hub/agents/gnani-agent/`.
 
 ---
 
-## v0.1.0 (Nov 3, 2026)
+## v0.1.0 (Nov 11, 2026) - Sprint 2: Core Engine, Runtime, CLI & Hub Ecosystem
 
-* **Sarvam AI Sovereign Agent & MCP:** Added official `sarvam-agent` reference implementation and native `mcp:sarvam` tool protocol support for frontier Indic models (`sarvam/sarvam-105b` and `sarvam/sarvam-2b`).
+* **Sarvam AI Agent & MCP:** Added official `sarvam-agent` reference implementation and native `mcp:sarvam` tool protocol support for Indic models (`sarvam/sarvam-105b` and `sarvam/sarvam-2b`).
 * **Neon Function Triggers:** Native integration with Neon Postgres for scale-to-zero scheduled cron tasks.
 * **Generic BYOAI Provider Execution:** Provider-agnostic on-the-fly execution supporting arbitrary inference providers (`SARVAM_API_KEY`, etc.) with zero vendor markup.
 * **Brand Standardization:** Unified naming as OpenLiate across cloud deployment, OAuth 2.1 metadata, health endpoints, and CLI binaries (`@openliate/liate`).
@@ -84,7 +109,7 @@ icon: "history"
 
 ---
 
-## v0.0.9 (Nov 2, 2026)
+## v0.0.9 (Nov 11, 2026) - Sprint 2: Local Agent Hub & Documentation Suite
 
 * **Developer Documentation Suite (`openliate.tech/docs` & `docs.openliate.tech`):** 20 comprehensive documentation guides covering introduction, doctrine, quickstart, and API references.
 * **5-Layer Architecture Doctrine:** Exhaustive documentation for Large Models (`[L]`), Integration Memory (`[I]`), Agent ReAct Loop (`[A]`), Tools & MCP (`[T]`), and Environment Sandbox (`[E]`).
@@ -92,7 +117,7 @@ icon: "history"
 
 ---
 
-## v0.0.8 (Nov 2, 2026)
+## v0.0.8 (Nov 11, 2026) - Sprint 2: Unified CLI & Dual-MCP Transport Engine
 
 * **Dual-MCP Transport Engine:** Implemented native Stdio (npx/uvx) and Remote HTTP/SSE MCP client with dynamic tool AST extraction.
 * **RFC 9562 UUIDv7 Standard:** Implemented time-ordered monotonic identifiers across all Liate API sessions and execution traces.
@@ -101,17 +126,17 @@ icon: "history"
 
 ---
 
-## v0.0.7 (Oct 31, 2026)
+## v0.0.7 (Nov 11, 2026) - Sprint 2: Edge Runtime Server (Hono HTTP Port 7071)
 
 * **Liate API Pure Engine Server:** High-performance Hono-based execution server with `GET /health`, `GET /agents`, and `POST /run`.
-* **Sovereign Identity Verification:** Added `verify_identity` tool with 12-digit Aadhaar Verhoeff checksum algorithm and 10-character PAN card format validation.
+* **Identity Verification:** Added `verify_identity` tool with 12-digit Aadhaar Verhoeff checksum algorithm and 10-character PAN card format validation.
 * **Environment Resolvers:** Added safe `$VAR` expansion and automatic secret masking in Layer 5 (`[E]`).
 
 ---
 
-## v0.0.1 - v0.0.6 (Oct 2026)
+## v0.0.1 - v0.0.5 (Nov 1 - Nov 10, 2026) - Sprint 1: The 5 Elements Foundation (L · I · A · T · E)
 
 * **Core L · I · A · T · E Stack:** Implemented initial AUM parser and dynamic layer resolution.
-* **Sarvam AI Sovereign Inference:** Integrated India's frontier models (`sarvam/sarvam-105b` and `sarvam/sarvam-2b`).
+* **Sarvam AI Inference:** Integrated Indic language models (`sarvam/sarvam-105b` and `sarvam/sarvam-2b`).
 * **Liate CLI & Hub Agents:** Single hero command `liate run` and pre-configured reference agents (`research-agent`, `email-agent`, `identity-agent`, `general-agent`).
 * **MCP v2 Client & Native Tools:** Persistent stdio transport, remote HTTP/SSE streaming, and native edge tools.

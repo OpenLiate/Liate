@@ -1,3 +1,4 @@
+import { getUserAgent } from "@/core/version";
 import type { SkillSourceResult } from "@/layers/agent/skills/sources/local";
 
 export async function resolveGitHubSkill(id: string, idParts: string[]): Promise<SkillSourceResult | null> {
@@ -42,7 +43,7 @@ export async function resolveGitHubSkill(id: string, idParts: string[]): Promise
     const treeRes = await fetch(
       `https://api.github.com/repos/${owner}/${repo}/git/trees/main?recursive=1`,
       {
-        headers: { "User-Agent": "OpenLiate" },
+        headers: { "User-Agent": getUserAgent("skills-github") },
         signal: AbortSignal.timeout(6000)
       }
     );

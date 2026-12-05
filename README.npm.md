@@ -4,7 +4,7 @@
 ## Open Source OOP Framework for AI Agents
 ### A Class is an Agent
 
-`L[LM] · I[ntegration] · A[gent] · T[ools] · E[nvironment]`
+`llm · integration · agent · tools · environment`
 
 <br>
 
@@ -12,11 +12,11 @@
   <a href="https://docs.openliate.tech"><img src="https://img.shields.io/badge/Docs_Powered_by-Mintlify_(docs.openliate.tech)-white?logo=mintlify&logoColor=18E299&labelColor=black&style=flat-square" alt="Docs Powered by Mintlify"></a>
   <a href="https://github.com/OpenLiate/Liate/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-white?labelColor=black&style=flat-square" alt="License: MIT"></a>
   <a href="https://sarvam.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/sarvam-badge.svg" alt="Powered by Sarvam AI Startup Program"></a>
-  <a href="https://exa.ai"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/exa-badge.svg" alt="Powered by Exa.ai Startup Program"></a>
+  <a href="https://exa.ai"><img src="https://img.shields.io/badge/Powered_by-Exa.ai_Startup_Program-white?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDU1NCA1MjgiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTQsMzc4IEwyNiw0NDAgTDI2Miw1MjMgTDI5MSw1MjMgTDUyNyw0NDAgTDU0OSwzNzkgTDMxMyw0IEwyNDAsNFogTTEwOCw0MDQgTDExOSwzOTkgTDI3MSwzNDYgTDI4MiwzNDYgTDQ0Miw0MDIgTDQ0Niw0MDUgTDQ0Niw0MTYgTDQ0NCw0MTggTDI4Myw0NzQgTDI3MCw0NzQgTDExMiw0MTkgTDEwOCw0MTZaIE0zMDMsOTggTDMxMCw5NiBMMzE0LDk3IEw0NzEsMzQ2IEw0NzEsMzQ5IEw0NjMsMzU4IEwzMDEsMzAxIEwzMDEsMTAwWiBNMjUwLDk4IEwyNTIsMTAwIEwyNTIsMzAxIEw5MCwzNTggTDgyLDM0OSBMODIsMzQ2IEwyMzksOTcgTDI0Myw5NloiLz48L3N2Zz4%3D&labelColor=black&style=flat-square" alt="Powered by Exa.ai Startup Program"></a>
   <a href="https://mintlify.com"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/mintlify-badge.svg" alt="Powered by Mintlify OSS Program"></a>
   <a href="https://codespaces.new/OpenLiate/Liate"><img src="https://img.shields.io/badge/Codespaces-1--Click_Run-white?logo=github&logoColor=white&labelColor=black&style=flat-square" alt="Open in GitHub Codespaces"></a>
-  <a href="https://www.npmjs.com/package/openliate"><img src="https://img.shields.io/badge/npm-v0.4.5-white?labelColor=black&style=flat-square" alt="npm: v0.4.5"></a>
-  <a href="https://pypi.org/project/liate/"><img src="https://img.shields.io/badge/pypi-v0.4.5-white?logo=pypi&logoColor=FFD43B&labelColor=black&style=flat-square" alt="PyPI: v0.4.5"></a>
+  <a href="https://www.npmjs.com/package/openliate"><img src="https://img.shields.io/badge/npm-v0.5.0-white?labelColor=black&style=flat-square" alt="npm: v0.5.0"></a>
+  <a href="https://pypi.org/project/liate/"><img src="https://img.shields.io/badge/pypi-v0.5.0-white?logo=pypi&logoColor=FFD43B&labelColor=black&style=flat-square" alt="PyPI: v0.5.0"></a>
   <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fvinodhatti%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fdownloads.json&style=flat-square&labelColor=black" alt="Total Downloads">
   <img src="https://img.shields.io/badge/Bun-Supported-white?logo=bun&logoColor=white&labelColor=black&style=flat-square" alt="Bun">
   <img src="https://img.shields.io/badge/Node.js-Supported-white?logo=node.js&logoColor=5FA04E&labelColor=black&style=flat-square" alt="Node.js">
@@ -36,14 +36,14 @@
 
 <br>
 
-> **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Sovereign Indic AI Infrastructure  
+> **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Indic AI Infrastructure  
 > **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 > **#3 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify  
 > Built by **[OpenLiate](https://github.com/OpenLiate/Liate)** — Open Source Backend Layer for AI Agents
 
-> *"If Stripe did payments in 7 lines of code, why not AI Agents in 5 lines of code?*  
+> *Build AI Agents cleanly in 5 layers — `llm`, `integration`, `agent`, `tools`, `environment`.*  
 > **A Class IS an Agent.**  
-> *Don't build AI agents. Integrate by parts."*
+> *Don't build AI agents. Integrate by parts.*
 
 </div>
 
@@ -64,38 +64,39 @@ bun add openliate
 
 ---
 
-## [1] Quickstart: Frontier Sovereign Agent (`FrontierAgent` / `agentyaan`)
+## [1] Quickstart: OOP AI Agent (`StarterAgent` / `agentyaan`)
 
-Every agent is declared natively as a TypeScript class inheriting from `liate`. The 5 layers map 1-to-1 to NVIDIA CEO Jensen Huang's 5 foundational agent elements:
+Every agent is declared natively as a TypeScript class inheriting from `liate`, using readable `llm`, `integration`, `agent`, `tools`, `environment` properties *(or optional 1-letter `L · I · A · T · E` shorthand)* that map 1-to-1 to NVIDIA CEO Jensen Huang's 5 foundational agent elements:
 
 ```typescript
 import { liate } from "openliate";
 // or if using the org-scoped package:
 // import { liate } from "@openliate/liate";
 
-export class FrontierAgent extends liate {
-  // [L] Large Models: Native Routing across Sovereign & 65+ Frontier AI Models:
+export class StarterAgent extends liate {
+  // Large Models: Routing across Indic & 65+ Multi-Provider AI Models:
   // - "sarvam/sarvam-105b" (Sarvam AI Indic Foundation Model - Startup Program 2026)
-  // - "sarvam/sarvam-prism" (Sarvam AI Nov 2026 Frontier Decision & System-1 LoRA Model ~44ms)
+  // - "sarvam/sarvam-prism" (Sarvam AI System-1 Decision & LoRA Model ~44ms)
   // - "sarvam/sarvam-30b" | "sarvam/bulbul-v4" | "sarvam/saaras-v4"
   // - "gnani/prisma-v3" (Gnani AI STT 10+ Indic Languages) | "gnani/timbre-v3" (Gnani AI TTS Multilingual)
-  // - "neon/gemini-2.5-pro" | "neon/gemini-2.5-flash" (Google Gemini Frontier Series)
-  // - "neon/claude-3-7-sonnet" | "neon/claude-3-5-haiku" (Anthropic Frontier Series)
-  // - 65+ Frontier AI Models via Neon AI Gateway with JEV System-One Heuristic Routing
-  L = "sarvam/sarvam-105b";
+  // - "neon/gemini-2.5-pro" | "neon/gemini-2.5-flash" (Google Gemini Series)
+  // - "neon/claude-3-7-sonnet" | "neon/claude-3-5-haiku" (Anthropic Series)
+  // - 65+ AI Models via Neon AI Gateway with JEV System-One Heuristic Routing
+  llm = "sarvam/sarvam-105b";
 
-  // [I] Integration & Memory Layer
-  I = { memory: "sessions/agentyaan" };
+  // Integration & Memory Layer
+  integration = { memory: "sessions/agentyaan" };
 
-  // [A] Agent Harness Layer
-  A = {
+  // Agent Harness Layer (ReAct, Step, Workflow, DAG, Graph & Plan)
+  agent = {
     name: "agentyaan",
-    intent: "Frontier Sovereign AI Agent · Built on Liate · Selected for India's Sarvam AI Startup Program 2026",
+    version: "0.5.0",
+    intent: "OOP AI Agent · Built on Liate · Selected for India's Sarvam AI Startup Program 2026",
     maxSteps: 5
   };
 
-  // [T] Tools & MCP Layer (Stdio uvx/npx & Remote SSE)
-  T = {
+  // Tools & MCP Layer (Stdio uvx/npx & Remote SSE)
+  tools = {
     // Local Stdio MCP: Sarvam AI Indic STT, TTS & Document tools
     sarvam_ai: {
       command: "uvx",
@@ -112,8 +113,8 @@ export class FrontierAgent extends liate {
     }
   };
 
-  // [E] Environment & Sandbox Layer
-  E = { 
+  // Environment & Sandbox Layer
+  environment = { 
     SARVAM_API_KEY: "$SARVAM_API_KEY",
     BOLNA_API_KEY: "$BOLNA_API_KEY",
     GNANI_API_KEY: "$GNANI_API_KEY",
@@ -122,8 +123,8 @@ export class FrontierAgent extends liate {
 }
 
 // Run the agent via the autonomous ReAct loop:
-const agent = new FrontierAgent();
-const result = await agent.run("Introduce Mission AgentYaan and explain why sovereign OOP AI agents matter for India.");
+const agent = new StarterAgent();
+const result = await agent.run("Introduce Mission AgentYaan and explain how modular OOP AI agents work.");
 console.log(result.text);
 ```
 
@@ -160,13 +161,15 @@ OpenLiate maps 1-to-1 to this 5-element architecture:
 
 ### #2 The 5 Layers Specification Matrix
 
-| Layer | Name | Description |
+*(1-letter shorthand `L`, `I`, `A`, `T`, `E` and TitleCase `LLM`, `Integration`, `Agent`, `Tools`, `Environment` are equally supported.)*
+
+| Layer | Property (`Shorthand`) | Description |
 | :--- | :--- | :--- |
-| **`L`** | **Large Models** | Universal dynamic routing across Sarvam AI, Ollama local (`localhost:11434/v1`), OpenRouter (469+ live models), Neon AI Gateway & Gnani AI. |
-| **`I`** | **Integration** | Sovereign memory sessions, vector knowledge graphs, and local execution state. |
-| **`A`** | **Agent Harness** | Autonomous ReAct loop with max-steps safeguards and self-healing error recovery. |
-| **`T`** | **Tools & MCP** | Native Anthropic Model Context Protocol (MCP) clients over stdio and SSE protocols. |
-| **`E`** | **Environment** | Sandboxed environment isolation and secure secret injection. |
+| **`L`** | **`llm`** (`L`) | Universal dynamic routing across Sarvam AI, Groq, Ollama local (`localhost:11434/v1`), OpenRouter (469+ live models), Deepgram, Neon AI Gateway & Gnani AI. |
+| **`I`** | **`integration`** (`I`) | Local SQLite / Postgres / Turso memory sessions, vector RAG (`pgvector`, `pg_pinecone`, `pinecone-local`), and shared state. |
+| **`A`** | **`agent`** (`A`) | Autonomous ReAct loop, `Step`, `Workflow`, acyclic `DAG`, cyclic `Graph`, and HITL `Plan` orchestration. |
+| **`T`** | **`tools`** (`T`) | Native Anthropic Model Context Protocol (MCP v2) clients over stdio and SSE plus inline and HTTP API tools. |
+| **`E`** | **`environment`** (`E`) | Sandboxed environment isolation and secure `$VAR` secret injection. |
 
 ---
 

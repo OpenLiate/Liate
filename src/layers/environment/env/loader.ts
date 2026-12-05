@@ -1,13 +1,14 @@
 import fs from "fs";
 import path from "path";
-import os from "os";
+import { resolveLiateFile, resolveUserLiateRoot } from "@/core/fs";
 
 /**
  * Automatically loads .env and .env.local files from cwd, target dir, parent dirs, and ~/.liate.
  */
 export function loadEnvFiles(targetPath?: string): void {
+  const userLiateRoot = resolveUserLiateRoot();
   try {
-    const configPath = path.resolve(os.homedir(), ".liate", "config.json");
+    const configPath = path.resolve(userLiateRoot, "config.json");
     if (fs.existsSync(configPath)) {
       const raw = fs.readFileSync(configPath, "utf-8");
       const parsed = JSON.parse(raw);
@@ -24,14 +25,14 @@ export function loadEnvFiles(targetPath?: string): void {
   const candidates = [
     path.resolve(process.cwd(), ".env"),
     path.resolve(process.cwd(), ".env.local"),
-    path.resolve(process.cwd(), ".liate", ".env"),
+    resolveLiateFile(".env"),
     path.resolve(process.cwd(), "..", ".env"),
     path.resolve(process.cwd(), "..", ".env.local"),
     targetPath ? path.resolve(path.dirname(targetPath), ".env") : "",
     targetPath ? path.resolve(path.dirname(targetPath), ".env.local") : "",
-    path.resolve(os.homedir(), ".liate", ".env"),
-    path.resolve(os.homedir(), ".liate", "config.env"),
-    path.resolve(os.homedir(), ".env")
+    path.resolve(userLiateRoot, ".env"),
+    path.resolve(userLiateRoot, "config.env"),
+    path.resolve(path.dirname(userLiateRoot), ".env")
   ].filter(Boolean);
 
   for (const file of candidates) {
@@ -55,17 +56,19 @@ export function loadEnvFiles(targetPath?: string): void {
  * Expands $VAR references (e.g. "$API_KEY" -> process.env.API_KEY).
  */
 export function resolveEnvVars(
-  declaredEnv: Record<string, string | undefined>,
+  declaredEnv: Record<string, any>,
   systemEnv: Record<string, string | undefined> = process.env
 ): Record<string, string> {
   const resolved: Record<string, string> = {};
 
   for (const [key, val] of Object.entries(declaredEnv)) {
+    if (key === "logs" && typeof val !== "string") continue;
+    if (val === undefined || val === null) continue;
     if (typeof val === "string" && val.startsWith("$")) {
       const varName = val.slice(1);
       resolved[key] = systemEnv[varName] || "";
-    } else {
-      resolved[key] = String(val ?? "");
+    } else if (typeof val === "string") {
+      resolved[key] = val;
     }
   }
 

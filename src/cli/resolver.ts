@@ -3,7 +3,8 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve, isAbsolute, extname, join } from "node:path";
-import { liate } from "@/core/om";
+import { pathToFileURL } from "node:url";
+import { ensureLiatePackageResolution, instantiateImportedLiate, liate } from "@/core/om";
 
 export interface ResolvedAgentTarget {
   agent: liate;
@@ -39,25 +40,29 @@ export function listLocalHubAgents(): HubAgentSummary[] {
       if (existsSync(agentJsonPath)) {
         try {
           const raw = JSON.parse(readFileSync(agentJsonPath, "utf-8"));
+          const rawL = raw.L ?? raw.LLM ?? raw.llm;
+          const rawA = raw.A ?? raw.Agent ?? raw.agent;
+          const agentName = typeof rawA === "string" ? rawA : rawA?.name;
+          const agentIntent = typeof rawA === "object" ? rawA?.intent : undefined;
           list.push({
             id: entry.name,
-            name: raw.A?.name || entry.name,
+            name: agentName || entry.name,
             model: (() => {
-              if (!raw.L) return "(unspecified)";
-              if (typeof raw.L === "string") return raw.L;
+              if (!rawL) return "(unspecified)";
+              if (typeof rawL === "string") return rawL;
               // MultiModelMap: show all tags
-              if (typeof raw.L === "object" && !("model" in raw.L)) {
-                return Object.entries(raw.L)
+              if (typeof rawL === "object" && !("model" in rawL)) {
+                return Object.entries(rawL)
                   .map(([tag, m]) => `${tag}:${typeof m === "string" ? m : (m as any).model}`)
                   .join(" | ");
               }
-              return raw.L?.model || "(unspecified)";
+              return rawL?.model || "(unspecified)";
             })(),
-            intent: raw.A?.intent || "Autonomous Sovereign Agent",
+            intent: agentIntent || "Autonomous AI Agent",
             path: agentJsonPath
           });
-        } catch {
-          // Skip invalid json
+        } catch (err: any) {
+          console.warn(`[Liate Hub Warning]: Skipping invalid hub agent '${entry.name}': ${err?.message || err}`);
         }
       }
     }
@@ -83,12 +88,15 @@ export async function resolveAgent(customTarget?: string): Promise<ResolvedAgent
       return { agent, sourcePath: hubCandidate, sourceType: "hub" };
     }
 
-    // Check if candidatePath is a directory containing agent.json
+    // Check if candidatePath is a directory containing agent.ts, agent.json, or agent.js
     if (existsSync(candidatePath) && statSync(candidatePath).isDirectory()) {
-      const dirJson = join(candidatePath, "agent.json");
-      if (existsSync(dirJson)) {
-        const agent = await liate.load(dirJson);
-        return { agent, sourcePath: dirJson, sourceType: "json" };
+      for (const fname of ["agent.ts", "agent.json", "agent.js"]) {
+        const dirEntry = join(candidatePath, fname);
+        if (existsSync(dirEntry)) {
+          const agent = await liate.load(dirEntry);
+          const sourceType = fname.endsWith(".ts") ? "typescript" : fname.endsWith(".js") ? "javascript" : "json";
+          return { agent, sourcePath: dirEntry, sourceType };
+        }
       }
     }
 
@@ -101,19 +109,10 @@ export async function resolveAgent(customTarget?: string): Promise<ResolvedAgent
       }
 
       if (ext === ".ts" || ext === ".js" || ext === ".mjs") {
-        const imported = await import(candidatePath);
-        const ExportedClass = imported.default || Object.values(imported).find(
-          (val: any) => typeof val === "function" && (val.prototype instanceof liate || val === liate)
-        );
-
-        if (ExportedClass && typeof ExportedClass === "function") {
-          const instance = new (ExportedClass as any)();
-          return { agent: instance, sourcePath: candidatePath, sourceType: ext === ".ts" ? "typescript" : "javascript" };
-        }
-
-        if (imported.default instanceof liate) {
-          return { agent: imported.default, sourcePath: candidatePath, sourceType: ext === ".ts" ? "typescript" : "javascript" };
-        }
+        await ensureLiatePackageResolution();
+        const imported = await import(pathToFileURL(candidatePath).href);
+        const agent = instantiateImportedLiate(imported, candidatePath);
+        return { agent, sourcePath: candidatePath, sourceType: ext === ".ts" ? "typescript" : "javascript" };
       }
     }
   }
@@ -121,18 +120,9 @@ export async function resolveAgent(customTarget?: string): Promise<ResolvedAgent
   // 2. Automatic discovery in current directory: agent.ts -> agent.json -> agent.js
   const tsCandidate = resolve(cwd, "agent.ts");
   if (existsSync(tsCandidate)) {
-    try {
-      const imported = await import(tsCandidate);
-      const ExportedClass = imported.default || Object.values(imported).find(
-        (val: any) => typeof val === "function" && (val.prototype instanceof liate || val === liate)
-      );
-
-      if (ExportedClass && typeof ExportedClass === "function") {
-        return { agent: new (ExportedClass as any)(), sourcePath: tsCandidate, sourceType: "typescript" };
-      }
-    } catch {
-      // Fall through to json
-    }
+    await ensureLiatePackageResolution();
+    const imported = await import(pathToFileURL(tsCandidate).href);
+    return { agent: instantiateImportedLiate(imported, tsCandidate), sourcePath: tsCandidate, sourceType: "typescript" };
   }
 
   const jsonCandidate = resolve(cwd, "agent.json");
@@ -143,13 +133,9 @@ export async function resolveAgent(customTarget?: string): Promise<ResolvedAgent
 
   const jsCandidate = resolve(cwd, "agent.js");
   if (existsSync(jsCandidate)) {
-    const imported = await import(jsCandidate);
-    const ExportedClass = imported.default || Object.values(imported).find(
-      (val: any) => typeof val === "function" && (val.prototype instanceof liate || val === liate)
-    );
-    if (ExportedClass && typeof ExportedClass === "function") {
-      return { agent: new (ExportedClass as any)(), sourcePath: jsCandidate, sourceType: "javascript" };
-    }
+    await ensureLiatePackageResolution();
+    const imported = await import(pathToFileURL(jsCandidate).href);
+    return { agent: instantiateImportedLiate(imported, jsCandidate), sourcePath: jsCandidate, sourceType: "javascript" };
   }
 
   // 3. Ephemeral agent using explicit LIATE_MODEL env var (never hardcoded)
@@ -161,9 +147,9 @@ export async function resolveAgent(customTarget?: string): Promise<ResolvedAgent
   }
 
   const ephemeralAgent = liate.from({
-    L: envModel,
-    A: { name: "liate-agent", intent: "Autonomous Sovereign Agent" },
-    E: {}
+    llm: envModel,
+    agent: { name: "liate-agent", intent: "Autonomous AI Agent" },
+    environment: {}
   });
 
   return { agent: ephemeralAgent, sourceType: "ephemeral" };

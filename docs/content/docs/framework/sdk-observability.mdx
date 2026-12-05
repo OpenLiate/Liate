@@ -1,0 +1,104 @@
+---
+title: "TypeScript & Python SDK, Logs & Evals"
+description: "Unified TypeScript and Python OOP APIs, structured .liate/logs audit trail, HITL CheckpointStore, EvalRunner, and AgentVersionControl"
+icon: "clipboard-check"
+---
+
+## Overview
+
+OpenLiate provides API symmetry between **TypeScript (`@openliate/liate` / `openliate`)** and **Python (`liate` / `openliate`)** so agents authored as classes, modules, or orchestrations share identical behavior, log redaction, checkpointing, and versioning.
+
+---
+
+## 1. Unified `liate` Class API (`TS` & `Python`)
+
+| Method (TypeScript) | Method (Python) | Purpose |
+| :--- | :--- | :--- |
+| `await agent.run(prompt, options?)` | `agent.run(prompt, options?)` | Runs ReAct loop (or routes `workflow` / `dag` / `graph` / `team` when configured) |
+| `await agent.runWorkflow(prompt, options?)` | `agent.run_workflow(prompt, options?)` | Executes sequential/parallel `Workflow` with optional SQLite durability |
+| `await agent.runDAG(prompt, options?)` | `agent.run_dag(prompt, options?)` | Executes strict acyclic `DAG` in parallel topological waves |
+| `await agent.runGraph(prompt, options?)` | `agent.run_graph(prompt, options?)` | Executes cyclic state `Graph` with `END` sentinel |
+| `await agent.runTeam(prompt, options?)` | `agent.run_team(prompt, options?)` | Runs `MultiAgent` / `Team` topology (`supervisor`, `handoff`, `swarm`, `broadcast`, `pipeline`) |
+| `await agent.plan(goal)` / `executePlan(plan)` | `agent.plan(goal)` / `execute_plan(plan)` | Synthesizes and executes an inspectable `Plan` |
+| `await agent.resume(chkId, decision)` | `agent.resume(chk_id, approved=True)` | Resumes a paused HITL approval or plan checkpoint |
+| `await agent.getLogs(filter?)` | `agent.get_logger(options?)` | Queries or emits structured redacted audit logs |
+| `await liate.load(pathOrHubName)` | `AgentRunResult.text` parity | Loads TS/JSON/Hub agents; both SDKs expose `result.text` (Python keeps `result.response` alias) |
+
+---
+
+## 2. Structured Audit Logs (`AgentLogger` in `.liate/logs`)
+
+Both TypeScript (`src/layers/environment/logs.ts`) and Python (`sdk/python/src/liate/logs.py`) log execution lifecycle, LLM turns, tool calls, HITL actions, evals, and multi-agent `team.*` events as append-only JSONL under `.liate/logs/`.
+
+* **Automatic Secret Redaction:** Declared `$VAR` values from `environment` plus common secret keys (`apiKey`, `token`, `secret`, `password`, `authorization`, `sk-...`, `pk-...`, `Bearer ...`) are masked (`sk_l***1234` / `abcd...wxyz`) automatically before disk write.
+* **Configuration:** Set `environment.logs` (or `agent.logs`) to `true`, `false`, a custom directory path, or `{ target, level }`. Override at runtime with `LIATE_LOG_DIR`.
+
+```typescript
+const agent = new MyAgent();
+await agent.run("Generate status report.");
+
+const recentErrors = await agent.getLogs({ minLevel: "warn", limit: 20 });
+console.log(recentErrors);
+```
+
+Inspect logs from CLI (`liate logs [agent] --follow --min-level info`) or HTTP (`GET /logs`).
+
+---
+
+## 3. Durable HITL Checkpoints (`CheckpointStore`)
+
+Outside unit tests, HITL checkpoints persist cleanly to `.liate/checkpoints/` across both TypeScript and Python (`CheckpointStore` + `DurableRunStore` in SQLite):
+
+```typescript
+const store = await agent.getCheckpointStore();
+const res = await agent.run("Delete stale deployment records.", {
+  requireApproval: true
+});
+
+if (res.finishReason === "paused_for_approval" && res.checkpointId) {
+  const resumed = await agent.resume(res.checkpointId, { approved: true });
+  console.log(resumed.text);
+}
+```
+
+Inspect active or historical checkpoints via CLI interactive console (`/hitl`) or HTTP (`GET /checkpoints?status=paused`, `POST /resume`).
+
+---
+
+## 4. Evaluations (`EvalRunner` & `POST /evals/run`)
+
+Evaluate agent accuracy, tool selection, structured Zod output compliance, and latency budgets programmatically or via the HTTP API:
+
+```bash
+curl -X POST http://localhost:7071/evals/run \
+  -H "Content-Type: application/json" \
+  -d '{
+    "path": "agent.json",
+    "suiteName": "smoke-suite",
+    "minPassRate": 1.0,
+    "cases": [
+      {
+        "id": "pan-format",
+        "input": "Is PAN ABCDE1234F structurally valid?",
+        "expectedContains": ["valid"]
+      }
+    ]
+  }'
+```
+
+---
+
+## 5. Versioning & `minLiateVersion` Guards
+
+`AgentVersionControl` computes deterministic SHA-256 commits over normalized agent definitions (excluding `environment` secrets) under `.liate/versions/`. Agents can also enforce framework compatibility using SemVer 2.0.0 ranges in `agent.minLiateVersion`:
+
+```json agent.json
+{
+  "llm": "sarvam/sarvam-105b",
+  "agent": {
+    "name": "strict-agent",
+    "version": "1.0.0",
+    "minLiateVersion": ">=0.5.0 <1.0.0"
+  }
+}
+```

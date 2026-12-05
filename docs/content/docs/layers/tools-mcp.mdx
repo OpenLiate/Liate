@@ -1,28 +1,30 @@
 ---
-title: "[T] Tools & MCP v2 Layer"
+title: "tools — Tools & MCP v2"
 description: "Built-in local tools, direct API-based tools, inline MCP v2 servers, and external Stdio/HTTP MCP"
 icon: "wrench"
 ---
 
 ## Overview
 
-Layer **`[T]`** (`src/layers/tools/`) resolves four tool types through `ToolRegistry` (`src/layers/tools/registry/resolver.ts`):
-1. **Built-in Local Tools (`builtin/`)** — `"builtin:datetime"`, `"builtin:math"`, `"builtin:*"`
+Layer **`tools`** *(or shorthand `T`)* in `src/layers/tools/` resolves four tool types through `ToolRegistry` (`src/layers/tools/registry/resolver.ts`):
+1. **Built-in Local Tools (`builtin/`)** — `"builtin:datetime"`, `"builtin:math"`, `"builtin:fs"` (`list`, `read`, `stat`, `search`, gated `write`/`mkdir` protected by `.liate` sandbox rules), `"builtin:*"`
 2. **Direct API-Based Tools (`api/`)** — `{ type: "api", name, method, url, headers }` (`createApiTool()`)
 3. **Inline In-Process MCP v2 (`mcp/inline.ts`)** — `{ type: "mcp-inline", name, tools: [...] }` using `@modelcontextprotocol/server` v2
 4. **External MCP v2 Servers (`mcp/stdio.ts`, `mcp/http.ts`, `mcp/server.ts`)** — Stdio (`uvx`, `npx`) & Remote HTTP/SSE with retry/timeout
 
+See [.liate Filesystem & Sandbox](/architecture/liate-filesystem) for full `builtin:fs` arguments, `LIATE_FS_*` controls, and path confinement rules.
+
 ---
 
-## Example Mixing All 4 Tool Types in `T`
+## Example Mixing All 4 Tool Types in `tools`
 
 ```ts
 import { liate } from "@openliate/liate";
 
 export class ToolsAgent extends liate {
-  L = "groq/qwen/qwen3.8-27b";
-  A = { name: "ToolsAgent", intent: "Use tools to answer accurately." };
-  T = [
+  llm = "groq/qwen/qwen3.8-27b";
+  agent = { name: "ToolsAgent", intent: "Use tools to answer accurately." };
+  tools = [
     "builtin:datetime",
     "builtin:math",
     {

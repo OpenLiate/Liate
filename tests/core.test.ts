@@ -2,20 +2,42 @@ import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { AUM, liate, Agent, LiateLlmClient, scaffoldProject } from "@/liate";
+import {
+  AUM,
+  liate,
+  Agent,
+  LiateLlmClient,
+  scaffoldProject,
+  AgentVersionControl,
+  VERSION,
+  parseSemver,
+  isValidSemver,
+  compareSemver,
+  satisfiesMinVersion,
+  satisfiesVersionRange,
+  assertMinVersion,
+  getVersionInfo,
+  getUserAgent,
+  formatVersionBanner,
+  buildAgentCard,
+  generateAumJsonSchema,
+  generateOpenApiSpec,
+  AUM_SCHEMA_ID
+} from "@/liate";
+import { listLocalHubAgents } from "@/cli/resolver";
 
 describe("Core: AUM & OM (class extends liate)", () => {
   test("AUM.parse normalizes shorthand L·I·A·T·E", () => {
     const mod = AUM.parse({
       L: "sarvam/sarvam-105b-conversations",
       I: { memory: "ephemeral" },
-      A: { name: "SovereignAgent", intent: "Help builders" },
+      A: { name: "StarterAgent", intent: "Help builders" },
       T: ["time"],
       E: { API_KEY: "$SARVAM_API_KEY" }
     });
 
     expect(mod.L).toBe("sarvam/sarvam-105b-conversations");
-    expect((mod.A as any).name).toBe("SovereignAgent");
+    expect((mod.A as any).name).toBe("StarterAgent");
     expect((mod.A as any).maxSteps).toBe(10);
     expect(mod.I?.memory).toBe("ephemeral");
   });
@@ -117,10 +139,43 @@ describe("Core: AUM & OM (class extends liate)", () => {
     );
 
     class MissingL extends liate {
-      A = { name: "MissingL" };
+      agent = { name: "MissingL" };
     }
     const inst = new MissingL();
     expect(() => inst.toModule()).toThrow("Invalid AUM Module");
+  });
+
+  test("Lowercase layer properties work across TS class, AgentVersionControl, and CLI hub resolver", () => {
+    class LowercaseAgent extends liate {
+      llm = "sarvam/sarvam-105b";
+      integration = { memory: ":memory:" };
+      agent = { name: "lower-agent", version: "0.5.0", intent: "Lowercase syntax", maxSteps: 4 };
+      tools = [];
+      environment = { SARVAM_API_KEY: "$SARVAM_API_KEY" };
+    }
+
+    const inst = new LowercaseAgent();
+    const mod = inst.toModule();
+    expect(mod.L).toBe("sarvam/sarvam-105b");
+    expect((mod.A as any).name).toBe("lower-agent");
+    expect((mod.A as any).maxSteps).toBe(4);
+    expect(mod.E?.SARVAM_API_KEY).toBe("$SARVAM_API_KEY");
+
+    const vc = new AgentVersionControl(":memory:");
+    const snap = vc.commit({
+      llm: "sarvam/sarvam-105b",
+      integration: { memory: ":memory:" },
+      agent: { name: "lower-vc", version: "0.5.0" },
+      tools: []
+    });
+    expect(snap.agentName).toBe("lower-vc");
+    expect(snap.spec.L).toBe("sarvam/sarvam-105b");
+
+    const hubAgents = listLocalHubAgents();
+    expect(hubAgents.length).toBeGreaterThanOrEqual(21);
+    const sarvamHub = hubAgents.find((h) => h.id === "sarvam-agent");
+    expect(sarvamHub?.model).toBe("sarvam/sarvam-105b");
+    expect(sarvamHub?.name).toBe("sarvam-agent");
   });
 
   test("scaffoldProject resolves provider env keys dynamically with zero hardcoded model", () => {
@@ -138,9 +193,10 @@ describe("Core: AUM & OM (class extends liate)", () => {
       const agentTs = fs.readFileSync(path.join(tsRes.projectDir, "agent.ts"), "utf-8");
       expect(agentTs).toContain("// Registered providers:");
       expect(agentTs).toContain("Live models discovered from deepgram-in: deepgram-in/aura-2-thalia-en, deepgram-in/nova-3");
+      expect(agentTs).toContain('llm = "deepgram-in/aura-2-thalia-en"');
       const agentJson = JSON.parse(fs.readFileSync(path.join(tsRes.projectDir, "agent.json"), "utf-8"));
-      expect(agentJson.L).toBe("deepgram-in/aura-2-thalia-en");
-      expect(agentJson.E).toEqual({
+      expect(agentJson.llm).toBe("deepgram-in/aura-2-thalia-en");
+      expect(agentJson.environment).toEqual({
         DEEPGRAM_API_KEY: "$DEEPGRAM_API_KEY",
         DEEPGRAM_REGION: "$DEEPGRAM_REGION"
       });
@@ -155,10 +211,86 @@ describe("Core: AUM & OM (class extends liate)", () => {
         lang: "py"
       });
       const agentPy = fs.readFileSync(path.join(pyRes.projectDir, "agent.py"), "utf-8");
-      expect(agentPy).toContain('L = "groq/llama-3.3-70b-versatile"');
+      expect(agentPy).toContain('llm = "groq/llama-3.3-70b-versatile"');
       expect(agentPy).toContain('"GROQ_API_KEY"');
+
+      const shortRes = scaffoldProject({
+        name: "short-ts",
+        model: "sarvam/sarvam-105b",
+        targetDir: path.join(tmpRoot, "short-ts"),
+        lang: "ts",
+        shorthand: true
+      });
+      const shortTs = fs.readFileSync(path.join(shortRes.projectDir, "agent.ts"), "utf-8");
+      expect(shortTs).toContain('L = "sarvam/sarvam-105b"');
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+
+  test("Framework version engine validates SemVer, enforces minLiateVersion, and reports runtime metadata", () => {
+    expect(isValidSemver(VERSION)).toBe(true);
+    expect(isValidSemver("0.5.0-beta.1+build.7")).toBe(true);
+    expect(isValidSemver("0.5")).toBe(false);
+    expect(parseSemver("v1.2.3-rc.2")?.minor).toBe(2);
+
+    expect(compareSemver("0.5.0-alpha.1", "0.5.0-alpha.2")).toBe(-1);
+    expect(compareSemver("0.5.0-alpha.1", "0.5.0")).toBe(-1);
+    expect(compareSemver("0.5.0", "0.4.9")).toBe(1);
+    expect(satisfiesMinVersion("0.4.0", VERSION)).toBe(true);
+    expect(satisfiesVersionRange("0.5.2", "^0.5.0")).toBe(true);
+    expect(satisfiesVersionRange("1.0.0", ">=0.5.0 <1.0.0")).toBe(false);
+
+    expect(() => assertMinVersion(">=0.5.0 <1.0.0", "test-agent", VERSION)).not.toThrow();
+    expect(() => assertMinVersion("99.0.0", "future-agent", VERSION)).toThrow("[Liate Version Error]");
+
+    const info = getVersionInfo();
+    expect(info.version).toBe(VERSION);
+    expect(info.runtime).toBe("bun");
+    expect(getUserAgent("test")).toContain(`OpenLiate/${VERSION} test (`);
+    expect(formatVersionBanner(true)).toContain(`Liate v${VERSION}`);
+
+    const okMod = AUM.parse({
+      llm: "sarvam/sarvam-105b",
+      agent: { name: "compat-agent", minLiateVersion: ">=0.5.0 <1.0.0" }
+    });
+    expect((okMod.A as any).minLiateVersion).toBe(">=0.5.0 <1.0.0");
+
+    expect(() =>
+      AUM.parse({
+        llm: "sarvam/sarvam-105b",
+        agent: { name: "future-req-agent", minLiateVersion: "99.0.0" }
+      })
+    ).toThrow("[Liate Version Error]");
+
+    const card = buildAgentCard({ L: "sarvam/sarvam-105b", A: { name: "a2a-ver-agent" } });
+    expect(card.version).toBe(VERSION);
+  });
+
+  test("AUM JSON Schema and OpenAPI 3.1 specs are valid and cover canonical + shorthand styles", () => {
+    const schema = generateAumJsonSchema();
+    expect(schema.$schema).toBe("https://json-schema.org/draft/2020-12/schema");
+    expect(schema.$id).toBe(AUM_SCHEMA_ID);
+    expect(schema.properties.llm).toBeDefined();
+    expect(schema.properties.L).toBeDefined();
+    expect(schema.properties.LLM).toBeDefined();
+    expect(schema.properties.$schema).toBeDefined();
+    expect(schema.anyOf).toHaveLength(3);
+
+    const diskSchema = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "liate.schema.json"), "utf-8"));
+    expect(diskSchema).toEqual(schema);
+
+    const rootAgentJson = fs.readFileSync(path.resolve(process.cwd(), "agent.json"), "utf-8");
+    const parsedRoot = AUM.parse(rootAgentJson);
+    expect((parsedRoot as any).$schema).toBe("./liate.schema.json");
+    expect((parsedRoot.A as any).name).toBe("agentyaan");
+
+    const fullOpenApi = generateOpenApiSpec({ serverUrl: "https://api.example.com/", runtimeMode: "full" });
+    expect(fullOpenApi.openapi).toBe("3.1.0");
+    expect(fullOpenApi.servers[0].url).toBe("https://api.example.com");
+    expect(fullOpenApi.paths["/run"]).toBeDefined();
+    expect(fullOpenApi.paths["/dag/resume"]).toBeDefined();
+    expect(fullOpenApi.paths["/openapi.json"]).toBeDefined();
+    expect(fullOpenApi.components.schemas.AgentModule.properties.llm).toBeDefined();
   });
 });

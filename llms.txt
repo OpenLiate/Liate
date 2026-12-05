@@ -1,8 +1,8 @@
 # OpenLiate (`Liate`)
 
-> Open Source OOP Runtime & Framework for AI Agents (`A Class is an Agent`), unifying Layer [L] LLMs, [I] Integration & Memory, [A] Agent Loops & Workflows, [T] Tools & MCP, and [E] Environment Sandboxes via AUM (Agent Unified Module) and OM (Orchestration Module).
+> Open Source OOP Runtime & Framework for AI Agents (`A Class is an Agent`), unifying 5 modular layers — `llm`, `integration`, `agent`, `tools`, and `environment` — via AUM (Agent Unified Module) and OM (Orchestration Module).
 
-Zero hardcoded model defaults — developers declare `L`, `I`, `A`, `T`, `E` explicitly on standard TypeScript (`class extends liate`), Python (`class MyAgent(liate)`), or JSON modules.
+Zero hardcoded model defaults — developers declare `llm`, `integration`, `agent`, `tools`, `environment` explicitly (or optional 1-letter shorthand `L`, `I`, `A`, `T`, `E`) on standard TypeScript (`class extends liate`), Python (`class MyAgent(liate)`), or JSON modules.
 
 ## Agent Skill & Core Documentation
 - [OpenLiate Agent Skill (SKILL.md)](https://raw.githubusercontent.com/OpenLiate/Liate/main/skills/liate/SKILL.md): Portable `agentskills.io` skill (`npx skills add OpenLiate/Liate` or `liate skills add OpenLiate/Liate`) for Claude Code, Cursor, Codex, and Antigravity
@@ -11,10 +11,13 @@ Zero hardcoded model defaults — developers declare `L`, `I`, `A`, `T`, `E` exp
 - [Online Documentation Index (docs.openliate.tech/llms.txt)](https://docs.openliate.tech/llms.txt): Full Mintlify Markdown endpoint index
 
 ## Core Architecture & Runtimes
-- [The 5 Layers Overview](https://docs.openliate.tech/layers/overview.md): `L·I·A·T·E` architectural separation
-- [Layer L — Large Models](https://docs.openliate.tech/layers/large-models.md): Multi-provider routing (`sarvam/*`, `groq/*`, `ollama/*`, `openrouter/*`, `deepgram/*`, `gnani/*`, `neon/*`) and `MultiModelMap` tags
-- [Layer I — Integration & Memory](https://docs.openliate.tech/layers/integration-memory.md): SQLite/Postgres/Neon/Supabase sessions plus `pgvector`, `pg_pinecone`, `pinecone-local`, and `pinecone` RAG
-- [Layer A — Agent Loops, Workflows & Cron](https://docs.openliate.tech/runtime/workflows-cron.md): Crash-safe `DurableRunStore`, `WorkflowRunner`, and `CronScheduler`
+- [The 5 Layers Overview](https://docs.openliate.tech/layers/overview.md): `llm · integration · agent · tools · environment` architectural separation
+- [Layer llm — Large Models](https://docs.openliate.tech/layers/large-models.md): Multi-provider routing (`sarvam/*`, `groq/*`, `ollama/*`, `openrouter/*`, `deepgram/*`, `gnani/*`, `neon/*`) and `MultiModelMap` tags
+- [Layer integration — Integration & Memory](https://docs.openliate.tech/layers/integration-memory.md): SQLite/Postgres/Neon/Supabase sessions plus `pgvector`, `pg_pinecone`, `pinecone-local`, and `pinecone` RAG
+- [.liate Filesystem & Sandbox](https://docs.openliate.tech/architecture/liate-filesystem.md): Unified `.liate/` directory layout (`LIATE_HOME`, `logs`, `checkpoints`, `sessions`, `versions`, `skills`), `resolveSafePath`, `builtin:fs`, and `SandboxConfig`
+- [Multi-Agent Teams & Topologies](https://docs.openliate.tech/framework/multi-agent.md): `MultiAgent` / `Team` orchestration (`supervisor`, `handoff`, `swarm`, `broadcast`, `pipeline`) with shared blackboard and TS/Python parity
+- [Layer agent — Agent Loops, Workflows, DAG, Graph, Plan & Cron](https://docs.openliate.tech/runtime/workflows-cron.md): Crash-safe `DurableRunStore`, `WorkflowRunner`, strict acyclic `DAGRunner`, cyclic `GraphRunner`, `PlannerRunner`, and `CronScheduler`
+- [Node, Bun, Deno & Edge WASM](https://docs.openliate.tech/runtime/edge-wasm.md): Pure Web-Standard `createEdgeApp` (`src/runtime/wasm.ts`), `deno.json`, and Node/Bun `node:sqlite` parity
 - [A2A v1.0 Protocol](https://docs.openliate.tech/runtime/a2a.md): `/.well-known/agent-card.json` and `POST /a2a` peer orchestration
 
 ## Optional

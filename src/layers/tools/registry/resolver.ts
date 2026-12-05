@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { resolveLiateFile, writeJsonAtomicSync } from "@/core/fs";
 import type { AgentTool } from "@/layers/agent/types";
 import type { McpServerConfig, ParsedToolSpec } from "@/layers/tools/types";
 import { MCP } from "@/layers/tools/mcp/client";
@@ -73,56 +74,41 @@ export class ToolRegistry {
 
   public static getMcpJsonPath(): string {
     const candidates = [
-      path.resolve(process.cwd(), ".liate", "mcp.json"),
+      resolveLiateFile("mcp.json"),
       path.resolve(process.cwd(), "..", ".liate", "mcp.json")
     ];
     for (const p of candidates) {
       if (fs.existsSync(p)) return p;
     }
-    return path.resolve(process.cwd(), ".liate", "mcp.json");
+    return resolveLiateFile("mcp.json");
   }
 
   public static readWorkspaceMcpServers(): Record<string, any> {
     const mcpJsonPath = ToolRegistry.getMcpJsonPath();
     if (fs.existsSync(mcpJsonPath)) {
-      try {
-        const raw = fs.readFileSync(mcpJsonPath, "utf-8");
-        const parsed = JSON.parse(raw);
-        return parsed.mcpServers || parsed || {};
-      } catch {}
+      const raw = fs.readFileSync(mcpJsonPath, "utf-8");
+      const parsed = JSON.parse(raw);
+      return parsed.mcpServers || parsed || {};
     }
     return {};
   }
 
   public static cacheMcpServer(serverName: string, config: McpServerConfig): void {
-    try {
-      const mcpJsonPath = ToolRegistry.getMcpJsonPath();
-      const dir = path.dirname(mcpJsonPath);
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
-      }
+    const mcpJsonPath = ToolRegistry.getMcpJsonPath();
+    const existing = fs.existsSync(mcpJsonPath) ? ToolRegistry.readWorkspaceMcpServers() : {};
+    const data: { mcpServers: Record<string, any> } = { mcpServers: { ...existing } };
 
-      let data: { mcpServers: Record<string, any> } = { mcpServers: {} };
-      if (fs.existsSync(mcpJsonPath)) {
-        try {
-          const raw = fs.readFileSync(mcpJsonPath, "utf-8");
-          const parsed = JSON.parse(raw);
-          data.mcpServers = parsed.mcpServers || parsed || {};
-        } catch {}
-      }
+    data.mcpServers[serverName] = {
+      name: config.name || serverName,
+      transport: config.transport || (config.url ? "http" : "stdio"),
+      ...(config.command ? { command: config.command } : {}),
+      ...(config.args ? { args: config.args } : {}),
+      ...(config.url ? { url: config.url } : {}),
+      ...(config.headers ? { headers: config.headers } : {}),
+      ...(config.env ? { env: config.env } : {})
+    };
 
-      data.mcpServers[serverName] = {
-        name: config.name || serverName,
-        transport: config.transport || (config.url ? "http" : "stdio"),
-        ...(config.command ? { command: config.command } : {}),
-        ...(config.args ? { args: config.args } : {}),
-        ...(config.url ? { url: config.url } : {}),
-        ...(config.headers ? { headers: config.headers } : {}),
-        ...(config.env ? { env: config.env } : {})
-      };
-
-      fs.writeFileSync(mcpJsonPath, JSON.stringify(data, null, 2), "utf-8");
-    } catch {}
+    writeJsonAtomicSync(mcpJsonPath, data, true);
   }
 
   public static loadMcpConfig(serverName: string, customEnv: Record<string, string | undefined> = process.env): McpServerConfig {
@@ -185,12 +171,21 @@ export class ToolRegistry {
       if ("command" in specs || "url" in specs) {
         rawList = [{ id: "inline_tool", name: "inline_tool", ...specs }];
       } else {
-        rawList = Object.entries(specs).map(([key, val]) => {
-          if (typeof val === "object" && val !== null) {
-            return { id: key, name: key, ...val };
+        rawList = [];
+        for (const [key, val] of Object.entries(specs)) {
+          if (key.toLowerCase() === "builtin" && Array.isArray(val)) {
+            for (const b of val) {
+              const bStr = String(b || "").trim();
+              if (bStr) {
+                rawList.push(bStr.toLowerCase().startsWith("builtin:") ? bStr : `builtin:${bStr}`);
+              }
+            }
+          } else if (typeof val === "object" && val !== null) {
+            rawList.push({ id: key, name: key, ...val });
+          } else {
+            rawList.push(key);
           }
-          return key;
-        });
+        }
       }
     }
 
@@ -261,12 +256,8 @@ export class ToolRegistry {
             ? rawFilter.split(",").map((s: string) => s.trim()).filter(Boolean)
             : undefined;
 
-          try {
-            const tools = await MCP.discoverTools(inlineConfig, toolFilter);
-            resolved.push(...tools);
-          } catch (err: any) {
-            console.warn(`[ToolRegistry] Failed to resolve inline MCP config '${inlineConfig.name}': ${err.message}`);
-          }
+          const tools = await MCP.discoverTools(inlineConfig, toolFilter);
+          resolved.push(...tools);
           continue;
         }
       }
@@ -283,38 +274,33 @@ export class ToolRegistry {
         // Preset API tools: "api:<name>"
         if (trimmed.toLowerCase().startsWith("api:")) {
           const preset = resolveApiToolPreset(trimmed);
-          if (preset) {
-            resolved.push(createApiTool(preset, customEnv));
+          if (!preset) {
+            throw new Error(
+              `[Liate Tool Error]: API preset '${trimmed}' is not registered in API_TOOL_PRESETS. Register it with registerApiToolPreset() or declare an inline { type: "api", name, url } object.`
+            );
           }
+          resolved.push(createApiTool(preset, customEnv));
           continue;
         }
 
         const parsed = this.parseSpec(trimmed);
 
         if (trimmed.toLowerCase() === "fetch" || trimmed.toLowerCase() === "mcp:fetch" || trimmed.toLowerCase() === "mcp/fetch") {
-          try {
-            const tools = await MCP.discoverTools({
-              id: "fetch",
-              name: "fetch",
-              transport: "stdio",
-              command: "uvx",
-              args: ["mcp-server-fetch"]
-            }, parsed.selectedTools);
-            resolved.push(...tools);
-          } catch (err: any) {
-            console.warn(`[ToolRegistry] Failed to resolve uvx mcp-server-fetch: ${err.message}`);
-          }
+          const tools = await MCP.discoverTools({
+            id: "fetch",
+            name: "fetch",
+            transport: "stdio",
+            command: "uvx",
+            args: ["mcp-server-fetch"]
+          }, parsed.selectedTools);
+          resolved.push(...tools);
           continue;
         }
 
         if (parsed.isMcp && parsed.serverName) {
-          try {
-            const config = this.loadMcpConfig(parsed.serverName, customEnv);
-            const tools = await MCP.discoverTools(config, parsed.selectedTools);
-            resolved.push(...tools);
-          } catch (err: any) {
-            console.warn(`[ToolRegistry] Failed to resolve MCP server '${parsed.serverName}': ${err.message}`);
-          }
+          const config = this.loadMcpConfig(parsed.serverName, customEnv);
+          const tools = await MCP.discoverTools(config, parsed.selectedTools);
+          resolved.push(...tools);
         }
       }
     }

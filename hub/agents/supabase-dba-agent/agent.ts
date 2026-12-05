@@ -182,17 +182,17 @@ export class RealSupabaseOperationsEngine {
 export class SupabaseLibAgent extends liate {
   public opsEngine: RealSupabaseOperationsEngine;
 
-  L = 'sarvam/sarvam-105b';
-  I = { memory: 'sessions/supabase-live-session' };
-  A = {
+  llm = 'sarvam/sarvam-105b';
+  integration = { memory: 'sessions/supabase-live-session' };
+  agent = {
     name: 'supabase-dba-agent',
     intent: 'Autonomous Live Postgres & Supabase DBA Agent. Never fabricates data; executes real database queries.',
     maxSteps: 10,
   };
-  E = {
+  environment = {
     MAX_TURNS: '10',
   };
-  T: Record<string, ToolDefinition>;
+  tools: Record<string, ToolDefinition>;
 
   constructor(
     supabaseUrl: string = process.env.SUPABASE_URL || '',
@@ -203,7 +203,7 @@ export class SupabaseLibAgent extends liate {
     this.opsEngine = new RealSupabaseOperationsEngine(supabaseUrl, supabaseKey, dbUrl);
     const ops = this.opsEngine;
 
-    this.T = {
+    this.tools = {
       supabase_queryTable: {
         description: 'Query records from live Postgres/Supabase table with filter and limit',
         parameters: {
@@ -249,13 +249,13 @@ export class SupabaseLibAgent extends liate {
   }
 
   async execute(toolName: string, args: Record<string, any> = {}): Promise<any> {
-    const tool = this.T[toolName];
+    const tool = this.tools[toolName];
     if (!tool) throw new Error(`Unknown tool: ${toolName}`);
     return await tool.execute(args);
   }
 
   getToolsList() {
-    return Object.entries(this.T).map(([name, def]) => ({
+    return Object.entries(this.tools).map(([name, def]) => ({
       name,
       description: def.description,
     }));

@@ -51,7 +51,7 @@ export function createAgentMcpServer(agent: McpAgentLike): McpServer {
                 status: "ok",
                 agent: agentName,
                 protocol: "Liate API v1",
-                doctrine: "Where a Class is an Agent. Built for Sovereign AI Agents From India to the World."
+                doctrine: "Where a Class is an Agent. Built for OpenLiate AI Agents."
               },
               null,
               2

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../liate.schema.json",
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
+    "memory": "ephemeral"
+  },
+  "agent": {
+    "name": "multi-agent",
+    "version": "1.0.0",
+    "intent": "Supervisor coordinator for a live Sarvam AI multi-agent engineering verification team across workspace inspection, AUM validation, and concise technical reporting.",
+    "maxSteps": 8,
+    "team": {
+      "name": "liate-sarvam-hub-team",
+      "mode": "supervisor",
+      "maxTurns": 6,
+      "agents": {
+        "architect": {
+          "llm": "sarvam/sarvam-105b",
+          "integration": { "memory": "ephemeral" },
+          "agent": {
+            "name": "architect",
+            "intent": "Analyze OpenLiate L·I·A·T·E architecture and orchestration topologies accurately and concisely.",
+            "maxSteps": 4
+          }
+        },
+        "writer": {
+          "llm": "sarvam/sarvam-105b",
+          "integration": { "memory": "ephemeral" },
+          "agent": {
+            "name": "writer",
+            "intent": "Summarize specialist findings into clear, accurate engineering bullets.",
+            "maxSteps": 4
+          }
+        }
+      },
+      "roles": {
+        "architect": {
+          "role": "architect",
+          "intent": "Technical architecture analyst"
+        },
+        "writer": {
+          "role": "writer",
+          "intent": "Engineering summary writer"
+        }
+      }
+    }
+  },
+  "environment": {
+    "SARVAM_API_KEY": "$SARVAM_API_KEY"
+  }
+}

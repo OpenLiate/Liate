@@ -1,16 +1,16 @@
 {
-  "L": "gnani/timbre-v3.0",
-  "I": {
+  "llm": "gnani/timbre-v3.0",
+  "integration": {
     "memory": "sessions/gnani-agent"
   },
-  "A": {
+  "agent": {
     "name": "gnani-agent",
     "version": "0.0.1",
-    "intent": "Sovereign Indic Voice & Language Agent powered by Gnani AI & Liate",
+    "intent": "Indic Voice & Language Agent powered by Gnani AI & Liate",
     "maxSteps": 5
   },
-  "T": [],
-  "E": {
+  "tools": [],
+  "environment": {
     "GNANI_API_KEY": "$GNANI_API_KEY",
     "GNANI_BASE_URL": "$GNANI_BASE_URL"
   }

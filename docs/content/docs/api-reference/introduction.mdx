@@ -24,8 +24,45 @@ x-sarvam-api-key: <your-sarvam-api-key>
 
 ## Available Endpoints
 
+The Hono pure-backend runtime (`src/runtime/hono.ts`) exposes endpoints across Discovery, Execution, Orchestration, Observability/HITL, Skills, and A2A v1.0:
+
+### Discovery & Schema
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/health` | Check engine health, protocol version, and doctrine |
-| `GET` | `/agents` | List all available agents in the Liate Hub |
-| `POST` | `/run` | Execute an autonomous agent with prompt and session ID |
+| `GET` | `/health` | Check engine status, version, `specVersion`, runtime host, protocol versions, and memory |
+| `GET` | `/schema` | Serve live AUM JSON Schema (Draft 2020-12) covering lowercase, shorthand, and TitleCase |
+| `GET` | `/openapi.json` | Generate live OpenAPI 3.1.0 JSON specification for all active routes |
+| `GET` | `/models` | Discover live models across registered providers (aliases: `/v1/models`, `/api/v1/models`; optional `?provider=`) |
+| `GET` | `/hub`, `/hub/agents` | List all 23 preconfigured Hub agents |
+| `GET` | `/hub/agents/:id` | Fetch raw `agent.json` definition for a specific Hub agent |
+
+### Execution & Streaming
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/run` | Execute an agent (`spec`/`module` or `path`) and return output, steps, model, HITL checkpoint, or MultiAgent team trace |
+| `POST` | `/stream` | Stream live Server-Sent Events (`start`, `token`, `step`, `message`, `done`, `error`) |
+| `POST` | `/chat` | Multi-turn session chat keyed by `sessionId` |
+
+### Orchestration, Durable Replay & Cron
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/plan` | Generate an inspectable multi-step `Plan` (`input`/`goal`/`prompt`) |
+| `GET` | `/flows/data` | Inspect normalized workflow, DAG, graph, and schedule definitions |
+| `POST` | `/workflow/resume` | Resume a durable SQLite workflow run by `{ runId }` |
+| `POST` | `/dag/resume` | Resume a durable SQLite DAG run by `{ runId }` |
+| `POST` | `/graph/resume` | Resume a durable SQLite cyclic graph run by `{ runId }` |
+| `GET` | `/cron` | List scheduled cron jobs, `lastRunAt`, `nextRunAt`, `lastStatus`, and `runCount` |
+
+### Observability, HITL & Evaluations
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/logs` | Query redacted `.liate/logs` JSONL entries (`?agent=`, `?runId=`, `?level=`, `?minLevel=`, `?event=`, `?limit=`) |
+| `GET` | `/checkpoints`, `/hitl/checkpoints` | List disk HITL checkpoints (`?status=paused\|completed\|rejected\|all`, `?agent=`) |
+| `POST` | `/resume` | Approve or reject a paused HITL checkpoint (`{ checkpointId, approved, reason, updatedArgs }`) |
+| `POST` | `/evals/run` | Execute an `EvalRunner` suite (`{ cases, suiteName, concurrency, minPassRate }`) and return structured + Markdown report |
+
+### A2A v1.0 & Skills
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/.well-known/agent-card.json` | Serve A2A v1.0 Agent Card discovery document (legacy alias: `/.well-known/agent.json`) |
+| `POST` | `/a2a` | A2A JSON-RPC 2.0 endpoint (`message/send`, `tasks/get`) |

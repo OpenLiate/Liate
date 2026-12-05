@@ -5,39 +5,41 @@ import { isMultiModelMap } from "@/core/spec";
 import { AUM } from "@/core/aum";
 import { ToolRegistry } from "@/layers/tools/registry/resolver";
 import { EnvironmentResolver } from "@/layers/environment/resolver";
+import type { AgentLogger, AgentLogEntry, LogQueryFilter } from "@/layers/environment/logs";
 import { IntegrationResolver } from "@/layers/integration/resolver";
 
 export * from "@/core/spec";
 export * from "@/core/aum";
 
 /**
- * Core Orchestration Module (OM)
- * 
+ * OpenLiate Core Orchestration Module (OM)
+ *
  * "Where a Class is an Agent"
- * 
- * 1 Class = 5 Properties (`L · I · A · T · E`) = 1:1 identical to agent.json
+ *
+ * Canonical Layer Properties: llm · integration · agent · tools · environment
+ * (Also supports 1-letter shorthand `L · I · A · T · E` and TitleCase `LLM · Integration · Agent · Tools · Environment`)
  */
 export class liate {
-  // 1. Shorthand: L · I · A · T · E
-  public L?: any;
-  public I?: any;
-  public A?: any;
-  public T?: any;
-  public E?: Record<string, string | undefined>;
-
-  // 2. Full Name: LLM · Integration · Agent · Tools · Environment
-  public LLM?: any;
-  public Integration?: any;
-  public Agent?: any;
-  public Tools?: any;
-  public Environment?: Record<string, string | undefined>;
-
-  // 3. Lowercase: llm · integration · agent · tools · environment
+  // 1. Canonical Lowercase (default): llm · integration · agent · tools · environment
   public llm?: any;
   public integration?: any;
   public agent?: any;
   public tools?: any;
-  public environment?: Record<string, string | undefined>;
+  public environment?: Record<string, any>;
+
+  // 2. 1-Letter Shorthand: L · I · A · T · E
+  public L?: any;
+  public I?: any;
+  public A?: any;
+  public T?: any;
+  public E?: Record<string, any>;
+
+  // 3. TitleCase Aliases: LLM · Integration · Agent · Tools · Environment
+  public LLM?: any;
+  public Integration?: any;
+  public Agent?: any;
+  public Tools?: any;
+  public Environment?: Record<string, any>;
 
   private _runner?: Agent;
 
@@ -65,7 +67,7 @@ export class liate {
       // MultiModelMap — no model extraction needed; pass raw layerL
       const rawL = module.L;
       if (!rawL) {
-        throw new Error("[Liate Error]: Missing required Layer [L] model definition. OpenLiate never hardcodes silent model defaults.");
+        throw new Error("[Liate Error]: Missing required Layer [L] model definition (declare 'llm' or 'L'). OpenLiate never hardcodes silent model defaults.");
       }
 
       // For single-model: extract model string; for multi-model: pass layerL through
@@ -75,12 +77,15 @@ export class liate {
         : (typeof rawL === "string" ? rawL : rawL?.model);
 
       if (!isMM && !modelStr) {
-        throw new Error("[Liate Error]: Missing required Layer [L] model definition. OpenLiate never hardcodes silent model defaults.");
+        throw new Error("[Liate Error]: Missing required Layer [L] model definition (declare 'llm' or 'L'). OpenLiate never hardcodes silent model defaults.");
       }
 
       const modelExtra = typeof rawL === "object" && !isMM
         ? (({ model: _m, ...rest }) => rest)(rawL as any)
         : {};
+
+      const rawLayerA = (this as any).agent ?? (this as any).A ?? (this as any).Agent;
+      const rawTeam = typeof rawLayerA === "object" && rawLayerA !== null ? rawLayerA.team : undefined;
 
       this._runner = new Agent({
         name: agentName,
@@ -97,8 +102,15 @@ export class liate {
         requireApproval: (module.A as any)?.requireApproval,
         outputSchema: (module.A as any)?.outputSchema,
         durable: (module.A as any)?.durable,
+        plan: (module.A as any)?.plan,
         workflow: (module.A as any)?.workflow,
+        dag: (module.A as any)?.dag,
+        graph: (module.A as any)?.graph,
+        team: rawTeam ?? (module.A as any)?.team,
         schedule: (module.A as any)?.schedule,
+        logs: (module.A as any)?.logs ?? (module.E as any)?.logs,
+        logSecrets: Object.values(resolvedEnv),
+        sandbox: (module.E as any)?.sandbox ?? (module.A as any)?.sandbox,
         ...modelExtra
       } as any);
     }
@@ -142,6 +154,62 @@ export class liate {
   }
 
   /**
+   * Executes Layer [A].dag (topological parallel waves, strict acyclic)
+   */
+  public async runDAG(input: string, options?: AgentExecutionOptions) {
+    const runner = await this.getRunner();
+    return runner.runDAG(input, options);
+  }
+
+  /**
+   * Resumes a durable DAG run from its last persisted wave/node
+   */
+  public async resumeDAG(runId: string, options?: AgentExecutionOptions) {
+    const runner = await this.getRunner();
+    return runner.resumeDAG(runId, options);
+  }
+
+  /**
+   * Executes Layer [A].graph (directed/cyclic state graph)
+   */
+  public async runGraph(input: string, options?: AgentExecutionOptions) {
+    const runner = await this.getRunner();
+    return runner.runGraph(input, options);
+  }
+
+  /**
+   * Resumes a durable graph run from its last persisted node visit
+   */
+  public async resumeGraph(runId: string, options?: AgentExecutionOptions) {
+    const runner = await this.getRunner();
+    return runner.resumeGraph(runId, options);
+  }
+
+  /**
+   * Executes Layer [A].team multi-agent coordination (supervisor, handoff, swarm, broadcast, pipeline)
+   */
+  public async runTeam(input: string, options?: AgentExecutionOptions) {
+    const runner = await this.getRunner();
+    return runner.runTeam(input, options);
+  }
+
+  /**
+   * Generates an inspectable Plan of steps for the given goal
+   */
+  public async plan(input: string, options?: AgentExecutionOptions) {
+    const runner = await this.getRunner();
+    return runner.plan(input, options);
+  }
+
+  /**
+   * Executes a Plan instance or PlanSpec
+   */
+  public async executePlan(planInput: any, options?: AgentExecutionOptions) {
+    const runner = await this.getRunner();
+    return runner.executePlan(planInput, options);
+  }
+
+  /**
    * Registers Layer [A].schedule on a CronScheduler backed by DurableRunStore
    */
   public async createScheduler(storePath?: string | boolean) {
@@ -159,9 +227,34 @@ export class liate {
   }
 
   /**
+   * Returns the structured Layer [E] logger instance backing this agent
+   */
+  public async getLogger(): Promise<AgentLogger> {
+    const runner = await this.getRunner();
+    return runner.getLogger();
+  }
+
+  /**
+   * Queries structured JSONL execution, tool, LLM, and HITL audit logs for this agent
+   */
+  public async getLogs(filter?: LogQueryFilter): Promise<AgentLogEntry[]> {
+    const runner = await this.getRunner();
+    return runner.getLogs(filter);
+  }
+
+  /**
+   * Returns the active HITL CheckpointStore backing this agent
+   */
+  public async getCheckpointStore(options?: AgentExecutionOptions) {
+    const runner = await this.getRunner();
+    return runner.getCheckpointStore(options);
+  }
+
+  /**
    * Gracefully closes all background transports, child processes, and MCP connections
    */
   public async close(): Promise<void> {
+    await this._runner?.close();
     const { MCP } = await import("@/layers/tools/mcp/client");
     await MCP.closeAll();
   }
@@ -170,11 +263,18 @@ export class liate {
    * Instantiates an agent directly from an Agent Unified Module (AUM) or agent.json object
    */
   public static from(spec: any): liate {
+    const rawTeam =
+      spec && typeof spec === "object"
+        ? (spec.agent?.team ?? spec.A?.team ?? spec.Agent?.team)
+        : undefined;
     const instance = new liate();
     const parsed = AUM.parse(spec);
     instance.L = parsed.L;
     instance.I = parsed.I;
-    instance.A = parsed.A;
+    instance.A =
+      rawTeam !== undefined && typeof parsed.A === "object" && parsed.A !== null
+        ? { ...parsed.A, team: rawTeam }
+        : parsed.A;
     instance.T = parsed.T;
     instance.E = parsed.E;
     return instance;
@@ -191,8 +291,10 @@ export class liate {
     let resolvedPath = path.isAbsolute(filePath) ? filePath : path.resolve(process.cwd(), filePath);
     
     if (!existsSync(resolvedPath)) {
-      // Check if it's a directory containing agent.json
-      if (existsSync(path.join(resolvedPath, "agent.json"))) {
+      // Check if it's a directory containing agent.ts or agent.json
+      if (existsSync(path.join(resolvedPath, "agent.ts"))) {
+        resolvedPath = path.join(resolvedPath, "agent.ts");
+      } else if (existsSync(path.join(resolvedPath, "agent.json"))) {
         resolvedPath = path.join(resolvedPath, "agent.json");
       } else {
         // Check in hub/agents
@@ -202,14 +304,25 @@ export class liate {
         }
       }
     } else {
-      // If path exists and is a directory, look for agent.json inside
+      // If path exists and is a directory, look for agent.ts / agent.json inside
       const stat = await fs.stat(resolvedPath);
       if (stat.isDirectory()) {
-        const nested = path.join(resolvedPath, "agent.json");
-        if (existsSync(nested)) {
-          resolvedPath = nested;
+        const nestedTs = path.join(resolvedPath, "agent.ts");
+        const nestedJson = path.join(resolvedPath, "agent.json");
+        if (existsSync(nestedTs)) {
+          resolvedPath = nestedTs;
+        } else if (existsSync(nestedJson)) {
+          resolvedPath = nestedJson;
         }
       }
+    }
+
+    const ext = path.extname(resolvedPath).toLowerCase();
+    if (ext === ".ts" || ext === ".js" || ext === ".mjs") {
+      await ensureLiatePackageResolution();
+      const { pathToFileURL } = await import("url");
+      const imported = await import(pathToFileURL(resolvedPath).href);
+      return instantiateImportedLiate(imported, resolvedPath);
     }
 
     const raw = await fs.readFile(resolvedPath, "utf-8");
@@ -229,6 +342,93 @@ export class liate {
 
     return AUM.parse({ L, I, A, T, E });
   }
+}
+
+let packageResolutionRegistered = false;
+
+/**
+ * Ensures dynamically loaded external `.ts`/`.js` agent files can always resolve
+ * `@openliate/liate` and `openliate` — even inside compiled standalone `liate.exe`
+ * (`bun build --compile`) or zero-install CLI directories without `node_modules`.
+ */
+export async function ensureLiatePackageResolution(): Promise<void> {
+  if (packageResolutionRegistered) return;
+  packageResolutionRegistered = true;
+
+  if (typeof Bun !== "undefined" && typeof (Bun as any).plugin === "function") {
+    const resolveSelf = async () => ({
+      exports: await import("@/liate"),
+      loader: "object" as const
+    });
+    try {
+      (Bun as any).plugin({
+        name: "liate-runtime-self-resolve",
+        setup(build: any) {
+          if (typeof build.module === "function") {
+            build.module("@openliate/liate", resolveSelf);
+            build.module("openliate", resolveSelf);
+          }
+        }
+      });
+    } catch {
+      // Ignore if already registered by another runtime copy
+    }
+    return;
+  }
+
+  const nodeMod: any = await import("node:module");
+  const fsSync = await import("node:fs");
+  const urlMod = await import("node:url");
+  if (typeof nodeMod.registerHooks === "function") {
+    const siblingLiateUrl = new URL("./liate.js", import.meta.url);
+    if (fsSync.existsSync(urlMod.fileURLToPath(siblingLiateUrl))) {
+      nodeMod.registerHooks({
+        resolve(specifier: string, context: any, nextResolve: any) {
+          if (specifier === "@openliate/liate" || specifier === "openliate") {
+            try {
+              return nextResolve(specifier, context);
+            } catch {
+              return { shortCircuit: true, url: siblingLiateUrl.href };
+            }
+          }
+          return nextResolve(specifier, context);
+        }
+      });
+    }
+  }
+}
+
+/**
+ * Cross-bundle LIATE class/instance duck-type detector (works even across compiled CLI vs `node_modules`).
+ */
+export function isLiateClass(val: any): boolean {
+  return (
+    typeof val === "function" &&
+    (val.prototype instanceof liate ||
+      val === liate ||
+      (typeof val.prototype?.toModule === "function" && typeof val.prototype?.run === "function"))
+  );
+}
+
+export function isLiateInstance(val: any): val is liate {
+  return Boolean(
+    val &&
+      typeof val === "object" &&
+      (val instanceof liate || (typeof val.toModule === "function" && typeof val.run === "function"))
+  );
+}
+
+export function instantiateImportedLiate(imported: any, sourcePath: string): liate {
+  const ExportedClass = isLiateClass(imported?.default)
+    ? imported.default
+    : Object.values(imported || {}).find((val: any) => isLiateClass(val));
+  if (ExportedClass && typeof ExportedClass === "function") {
+    return new (ExportedClass as any)();
+  }
+  if (isLiateInstance(imported?.default)) {
+    return imported.default;
+  }
+  throw new Error(`[Liate Error]: No exported 'class extends liate' found in ${sourcePath}`);
 }
 
 // Clean alias

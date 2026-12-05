@@ -1,26 +1,42 @@
 ---
-title: "Get Health"
+title: "Health, Logs & Checkpoints"
 api: "GET /health"
-description: "Verify engine health status, protocol version, and architectural doctrine"
+description: "Inspect runtime health metadata, redacted .liate/logs audit streams, HITL checkpoints, evals, and flow snapshots"
+icon: "heart-pulse"
 ---
 
-### cURL
+### Health Check (`GET /health`)
 
 ```bash
 curl -X GET http://localhost:7071/health
 ```
 
----
-
-### Response
-
 ```json 200 OK
 {
   "status": "ok",
-  "engine": "liate-om",
-  "protocol": "Liate API v1",
-  "doctrine": "Class is an Agent. Agent is a Function. Function is an API. Liate API (Agent Protocol Interface) is Your Backend.",
-  "uptime": 45.2,
-  "timestamp": "2026-11-02T04:15:00.000Z"
+  "framework": "Liate",
+  "version": "0.5.0",
+  "specVersion": "1.0",
+  "runtime": "bun",
+  "runtimeVersion": "1.4.4",
+  "protocols": {
+    "aum": "1.0",
+    "a2a": "1.0",
+    "mcp": "2.0"
+  },
+  "uptimeSeconds": 45,
+  "timestamp": "2026-12-05T06:00:00.000Z"
 }
 ```
+
+---
+
+### Observability & HITL Endpoints
+
+| Endpoint | Query / Body Parameters | Purpose |
+| :--- | :--- | :--- |
+| `GET /logs` | `?agent=`, `?runId=`, `?traceId=`, `?sessionId=`, `?level=`, `?minLevel=`, `?event=`, `?since=`, `?dir=`, `?limit=` | Returns filtered, redacted JSONL audit logs from `.liate/logs` |
+| `GET /checkpoints`, `GET /hitl/checkpoints` | `?status=paused\|completed\|rejected\|all`, `?agent=`, `?dir=` | Lists persisted HITL approval checkpoints and paused count |
+| `POST /resume` | `{ checkpointId, approved, reason?, updatedArgs? }` | Approves or rejects a paused tool or plan checkpoint |
+| `POST /evals/run` | `{ cases, suiteName?, concurrency?, minPassRate?, path \| spec }` | Runs `EvalRunner` assertions and returns JSON metrics + Markdown summary |
+| `GET /flows/data` | `?path=` | Inspects workflow, DAG, graph, and schedule specs from `.ts` / `.json` agents |

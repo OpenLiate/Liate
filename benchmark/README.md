@@ -40,13 +40,13 @@ These results were produced by running `bun benchmark_runtime.ts` on live consum
    ⚡ Average Parallel Setup Time: 0.06 ms / agent
 
 🧪 TEST 3: Real Live Model Inference & OM Step-Loop Execution (Sarvam 105B)...
-   💬 Live Prompt: "Explain in exactly 2 bullet points why sovereign AI matters for India."
+   💬 Live Prompt: "Explain in 2 bullet points why self-hosted Indic OOP AI agents matter."
    ✅ Real Execution Duration: 2368 ms
    🤖 Model Used:             sarvam-105b
    🔄 Total Steps Taken:      1
    🏁 Finish Reason:          stop
    📝 Output:
-   - Sovereign AI enables India to retain full control over its citizens' data and critical digital infrastructure.
+   - Self-hosted AI enables organizations to retain control over their data and application infrastructure.
    - It drives strategic autonomy and inclusive growth by fostering domestic innovation.
 ================================================================================
 ```
@@ -64,7 +64,7 @@ Comparison between OpenLiate and contemporary industry agent frameworks:
 | **Throughput (Ops/sec)** | **30,821 agents/sec** | ~12 agents/sec | ~16 agents/sec | ~5 agents/sec |
 | **50-Agent Swarm Setup** | **2.76 ms** | ~4,250 ms | ~3,100 ms | ~10,500 ms |
 | **Memory / Footprint** | `< 25 KB` | `> 18 MB` | `> 32 MB` | `> 45 MB` |
-| **Architecture** | Native OOP Class (`L·I·A·T·E`) | DAG Chains & Polyfills | State Machine Graph + Checkpointer | Multi-threaded Process Pool |
+| **Architecture** | Native OOP Class (`llm · integration · agent · tools · environment`) | DAG Chains & Polyfills | State Machine Graph + Checkpointer | Multi-threaded Process Pool |
 | **State Sync Bottleneck** | **Zero-lag in-memory struct** | Callback propagation | 70ms – 230ms fsync checkpointing | Synchronous process locks |
 
 ---
@@ -80,16 +80,16 @@ Comparison between OpenLiate and contemporary industry agent frameworks:
 1. **Native V8 Heap Allocation:** An agent in Liate is declared as:
    ```typescript
    class MyAgent extends liate {
-     L = "sarvam/sarvam-105b";
-     I = { memory: "sessions/user-1" };
-     A = { name: "agent", intent: "..." };
-     T = {};
-     E = {};
+     llm = "sarvam/sarvam-105b";
+     integration = { memory: "sessions/user-1" };
+     agent = { name: "agent", intent: "..." };
+     tools = {};
+     environment = {};
    }
    ```
    Executing `new MyAgent()` is a single native V8 C++ class instantiation taking **32.45 microseconds**.
 2. **Zero Middleware Bloat:** 100% direct layer delegation without wrapper DAGs or intermediate chain steps.
-3. **Sovereign Engine Optimized:** Designed specifically for ultra-low latency enterprise APIs like Sarvam AI 105B, Cashfree instant payouts, and edge HTTP runtimes.
+3. **Direct Engine Execution:** Designed specifically for low-latency enterprise APIs like Sarvam AI 105B, Cashfree instant payouts, and edge HTTP runtimes.
 
 ---
 

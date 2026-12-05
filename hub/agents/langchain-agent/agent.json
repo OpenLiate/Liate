@@ -1,16 +1,16 @@
 {
-  "L": "sarvam/sarvam-105b",
-  "I": {
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
     "memory": "sessions/langchain-live-session"
   },
-  "A": {
+  "agent": {
     "name": "langchain-agent",
     "version": "1.0.0",
     "intent": "Autonomous RAG, Prompt Engineering & Pipeline Agent powered by LangChain primitives via OpenLiate.",
     "maxSteps": 10
   },
-  "T": {},
-  "E": {
+  "tools": {},
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY",
     "MAX_TURNS": "10"
   }

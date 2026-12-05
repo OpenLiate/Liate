@@ -113,14 +113,14 @@ const schemaEngine = new ZodSchemaEngine();
 export class ZodLibAgent extends liate {
   public schemaEngine: ZodSchemaEngine = schemaEngine;
 
-  L = 'sarvam/sarvam-105b';
-  I = { memory: 'sessions/zod-validation-session' };
-  A = {
+  llm = 'sarvam/sarvam-105b';
+  integration = { memory: 'sessions/zod-validation-session' };
+  agent = {
     name: 'zod-guard-agent',
-    intent: 'Autonomous Schema Integrity & Data Validation Guard Agent powered by Zod via Liate L·I·A·T·E.',
+    intent: 'Autonomous Schema Integrity & Data Validation Guard Agent powered by Zod via Liate.',
     maxSteps: 5,
   };
-  T: Record<string, ToolDefinition> = {
+  tools: Record<string, ToolDefinition> = {
     validator_validateUserSignup: {
       description: 'Validate user registration payload against Zod strict rules',
       parameters: { type: 'object', properties: { payload: { type: 'object' } }, required: ['payload'] },
@@ -137,5 +137,5 @@ export class ZodLibAgent extends liate {
       execute: async (args) => JSON.stringify(schemaEngine.validateEmail(args.email ?? args)),
     },
   };
-  E = { SARVAM_API_KEY: '$SARVAM_API_KEY', MAX_TURNS: '5' };
+  environment = { SARVAM_API_KEY: '$SARVAM_API_KEY', MAX_TURNS: '5' };
 }

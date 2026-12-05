@@ -204,18 +204,18 @@ export class WelcomeSmsAgent extends liate {
   public sarvamClient: SarvamAIClient;
   public smsService: TwilioSmsService;
 
-  L = 'sarvam/sarvam-105b';
-  I = { memory: 'sessions/welcome-sms-session' };
-  A = {
+  llm = 'sarvam/sarvam-105b';
+  integration = { memory: 'sessions/welcome-sms-session' };
+  agent = {
     name: 'welcome-sms-agent',
     intent: 'Autonomous Multilingual User Onboarding Agent. Chains live Postgres queries, real Sarvam Mayura translation, and real Twilio SMS.',
     maxSteps: 10,
   };
-  E = {
+  environment = {
     SARVAM_API_KEY: '$SARVAM_API_KEY',
     MAX_TURNS: '10',
   };
-  T: Record<string, ToolDefinition>;
+  tools: Record<string, ToolDefinition>;
 
   constructor(apiKey: string = process.env.SARVAM_API_KEY || '') {
     super();
@@ -227,7 +227,7 @@ export class WelcomeSmsAgent extends liate {
     const sms = this.smsService;
     const sarvam = this.sarvamClient;
 
-    this.T = {
+    this.tools = {
       db_getNewUsersToday: {
         description: 'Fetch newly registered users from live PostgreSQL liate_onboarding_users table',
         parameters: { type: 'object', properties: {} },
@@ -284,7 +284,7 @@ export class WelcomeSmsAgent extends liate {
   }
 
   async execute(toolName: string, args: Record<string, any> = {}): Promise<any> {
-    const tool = this.T[toolName];
+    const tool = this.tools[toolName];
     if (!tool) throw new Error(`Unknown tool: ${toolName}`);
     const res = await tool.execute(args);
     try {
@@ -295,7 +295,7 @@ export class WelcomeSmsAgent extends liate {
   }
 
   getToolsList() {
-    return Object.entries(this.T).map(([name, def]) => ({
+    return Object.entries(this.tools).map(([name, def]) => ({
       name,
       description: def.description,
     }));

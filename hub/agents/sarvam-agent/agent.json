@@ -1,15 +1,15 @@
 {
-  "L": "sarvam/sarvam-105b",
-  "I": {
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
     "memory": "sessions/sarvam-agent"
   },
-  "A": {
+  "agent": {
     "name": "sarvam-agent",
     "version": "1.0.0",
-    "intent": "Autonomous Sovereign Indic AI Agent powered by Sarvam AI 105B and Sarvam MCP tools (Bulbul v4-Flash TTS & Saaras v4 STT)",
+    "intent": "Autonomous Indic AI Agent powered by Sarvam AI 105B and Sarvam MCP tools (Bulbul v4-Flash TTS & Saaras v4 STT)",
     "maxSteps": 8
   },
-  "T": {
+  "tools": {
     "sarvam": {
       "command": "uvx",
       "args": [
@@ -20,7 +20,7 @@
       ]
     }
   },
-  "E": {
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY"
   }
 }

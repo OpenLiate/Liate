@@ -1,15 +1,15 @@
 {
-  "L": "sarvam/sarvam-105b",
-  "I": {
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
     "memory": "sessions/photographer"
   },
-  "A": {
+  "agent": {
     "name": "photographer-agent",
     "version": "1.0.0",
     "intent": "You are a professional photographer. Your job is to use the camera MCP to take real pictures from the user's laptop camera when requested. Always confirm when the picture is successfully saved and share the saved file path.",
     "skills": []
   },
-  "T": {
+  "tools": {
     "camera": {
       "command": "uv",
       "args": [
@@ -24,7 +24,7 @@
       ]
     }
   },
-  "E": {
+  "environment": {
     "MAX_TURNS": "5",
     "SARVAM_API_KEY": "$SARVAM_API_KEY"
   }

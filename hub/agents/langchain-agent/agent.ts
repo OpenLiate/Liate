@@ -104,24 +104,24 @@ export class LangChainOperationsEngine {
 export class LangChainLibAgent extends liate {
   public opsEngine: LangChainOperationsEngine;
 
-  L = 'sarvam/sarvam-105b';
-  I = { memory: 'sessions/langchain-live-session' };
-  A = {
+  llm = 'sarvam/sarvam-105b';
+  integration = { memory: 'sessions/langchain-live-session' };
+  agent = {
     name: 'langchain-agent',
     intent: 'Autonomous RAG, Prompt Engineering & Pipeline Agent powered by LangChain via Liate.',
     maxSteps: 10,
   };
-  E = {
+  environment = {
     MAX_TURNS: '10',
   };
-  T: Record<string, ToolDefinition>;
+  tools: Record<string, ToolDefinition>;
 
   constructor() {
     super();
     this.opsEngine = new LangChainOperationsEngine();
     const ops = this.opsEngine;
 
-    this.T = {
+    this.tools = {
       langchain_splitDocument: {
         description: 'Split text into semantic chunks with overlap',
         parameters: {
@@ -181,13 +181,13 @@ export class LangChainLibAgent extends liate {
   }
 
   async execute(toolName: string, args: Record<string, any> = {}): Promise<any> {
-    const tool = this.T[toolName];
+    const tool = this.tools[toolName];
     if (!tool) throw new Error(`Unknown tool: ${toolName}`);
     return await tool.execute(args);
   }
 
   getToolsList() {
-    return Object.entries(this.T).map(([name, def]) => ({
+    return Object.entries(this.tools).map(([name, def]) => ({
       name,
       description: def.description,
     }));

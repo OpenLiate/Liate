@@ -1,46 +1,45 @@
 ---
-title: "List Hub Agents"
-api: "GET /agents"
-description: "Retrieve all pre-configured agents discovered in the Liate Hub"
+title: "Hub, Models & Schema"
+api: "GET /hub/agents"
+description: "Discover local Hub agents, live provider models, AUM JSON Schema Draft 2020-12, and OpenAPI 3.1.0 specs"
+icon: "list"
 ---
 
-### cURL
+### List Hub Agents (`GET /hub/agents` or `GET /hub`)
 
 ```bash
-curl -X GET http://localhost:7071/health
+curl -X GET http://localhost:7071/hub/agents
 ```
-
----
-
-### Response
 
 ```json 200 OK
 {
+  "success": true,
+  "count": 23,
   "agents": [
     {
-      "id": "identity-agent",
-      "name": "identity_agent",
-      "intent": "Verify and validate Indian identity credentials including 12-digit Aadhaar (Verhoeff checksum) and 10-character PAN card format with taxpayer classification.",
-      "model": "sarvam/sarvam-105b"
+      "id": "multi-agent",
+      "name": "multi-agent",
+      "model": "sarvam/sarvam-105b",
+      "intent": "Supervisor coordinator for a live Sarvam AI multi-agent engineering verification team...",
+      "path": "hub/agents/multi-agent/agent.json"
     },
     {
-      "id": "research-agent",
-      "name": "research_agent",
-      "intent": "Autonomous web research and content synthesis",
-      "model": "sarvam/sarvam-105b"
-    },
-    {
-      "id": "email-agent",
-      "name": "email_agent",
-      "intent": "Automate transactional and conversational email delivery",
-      "model": "sarvam/sarvam-105b"
-    },
-    {
-      "id": "general-agent",
-      "name": "general_agent",
-      "intent": "General purpose conversational assistant",
-      "model": "sarvam/sarvam-105b"
+      "id": "cold-chain-agent",
+      "name": "cold-chain-agent",
+      "model": "sarvam/sarvam-105b",
+      "intent": "Cold-chain FDE IoT telemetry & SOP controller",
+      "path": "hub/agents/cold-chain-agent/agent.json"
     }
   ]
 }
 ```
+
+Fetch a single Hub agent's full JSON spec via `GET /hub/agents/:id`.
+
+---
+
+### Live Model Discovery & Schemas
+
+* **`GET /models?provider=sarvam`** (aliases `/v1/models`, `/api/v1/models`) — Queries live model catalogs dynamically from registered provider endpoints.
+* **`GET /schema`** — Returns Draft 2020-12 JSON Schema (`liate.schema.json`) accepting lowercase (`llm`, `integration`, `agent`, `tools`, `environment`), 1-letter shorthand, and TitleCase.
+* **`GET /openapi.json`** — Returns live OpenAPI 3.1.0 specification derived from the active runtime routes.

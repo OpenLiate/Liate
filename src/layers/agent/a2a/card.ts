@@ -1,4 +1,5 @@
 import type { AgentSpec } from "@/core/spec";
+import { PROTOCOL_VERSIONS, VERSION } from "@/core/version";
 
 export interface A2ASkill {
   id: string;
@@ -90,8 +91,8 @@ export function buildAgentCard(spec: AgentSpec, baseUrl = "http://localhost:7071
     name: layerA.name,
     description: layerA.intent || `${layerA.name} — OpenLiate L·I·A·T·E Agent`,
     url: a2aUrl,
-    version: layerA.version || "0.4.0",
-    protocolVersion: "1.0",
+    version: layerA.version || VERSION,
+    protocolVersion: PROTOCOL_VERSIONS.a2a,
     provider: {
       organization: "OpenLiate",
       url: "https://openliate.tech"
@@ -100,7 +101,7 @@ export function buildAgentCard(spec: AgentSpec, baseUrl = "http://localhost:7071
       {
         url: a2aUrl,
         protocolBinding: "JSONRPC",
-        protocolVersion: "1.0"
+        protocolVersion: PROTOCOL_VERSIONS.a2a
       }
     ],
     capabilities: {

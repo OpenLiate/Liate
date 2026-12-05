@@ -1,0 +1,72 @@
+---
+title: "CLI, Console & HITL"
+description: "Complete OpenLiate CLI reference: liate create, run -i, interactive console (/logs, /hitl, /plan), durable resume, logs, and schema generation"
+icon: "laptop-code"
+---
+
+## Overview
+
+The `liate` CLI (available globally via `openliate`, 1-click installer, compiled executable `dist/cli/liate.exe`, or `npx openliate`) resolves `.ts`, `.js`, `.mjs`, `.json`, and Hub agents seamlessly across projects.
+
+---
+
+## 1. Command Reference (`liate <command>`)
+
+| Command | Options / Flags | Purpose |
+| :--- | :--- | :--- |
+| `liate run [file] <prompt>` | `-i`, `--interactive` | Execute an agent once, streaming output and prompting inline for HITL approvals when `-i` is enabled |
+| `liate console [file]` | — | Launch the interactive live agent console with real-time token/step output and slash commands |
+| `liate chat [file]` | — | Start a multi-turn REPL chat session with inline HITL approvals |
+| `liate resume [file] <chkId>` | `--approve`, `--reject`, `--reason "..."` | Approve or reject a paused HITL checkpoint from the command line |
+| `liate plan [file] <goal>` | — | Synthesize and print an inspectable multi-step `Plan` without executing it |
+| `liate workflow resume [file] <runId>` | — | Resume a durable SQLite `Workflow` run from the last saved step |
+| `liate dag resume [file] <runId>` | — | Resume a durable SQLite acyclic `DAG` run from completed waves |
+| `liate graph resume [file] <runId>` | — | Resume a durable SQLite cyclic state `Graph` run from the last visited node |
+| `liate serve [file]` | `--port <port>` | Start the Hono HTTP/SSE backend server (default port `7071`) |
+| `liate create <name>` | `--model <p/m>`, `--provider <p>`, `--py`, `--short` | Scaffold a TypeScript or Python agent project using lowercase layers (`--short` scaffolds 1-letter shorthand) |
+| `liate logs [agent]` | `--follow` (`-f`), `--run <id>`, `--level`, `--min-level`, `--event`, `--dir`, `--limit`, `--json`, `--clear` | Query, tail live, or clear redacted `.liate/logs` JSONL audit entries |
+| `liate schema` | `--openapi`, `--out <file>` | Print or write AUM JSON Schema Draft 2020-12 (or OpenAPI 3.1.0 with `--openapi`) |
+| `liate skills <cmd> [arg]` | `find`, `add`, `update` | Search and install `SKILL.md` skills from `skills.sh` and GitHub |
+| `liate env <set\|list\|rm>` | — | Safely manage `.env.local` secrets |
+| `liate hub` | — | List all 23 prebuilt agents in `hub/agents/` |
+| `liate --version` | `-v`, `--json` | Print framework version and runtime details (`--json` emits full metadata) |
+
+---
+
+## 2. Live Interactive Console (`liate console` / `liate chat`)
+
+Launch an interactive session against any `.ts`, `.json`, or Hub agent:
+
+```bash
+liate console agent.ts
+# or with a Hub agent:
+liate console multi-agent
+```
+
+### Supported Console Slash Commands
+
+| Slash Command | Action |
+| :--- | :--- |
+| `/logs [n]` | Inspect the latest redacted log entries (`AgentLogger`) |
+| `/level <debug\|info\|warn\|error>` | Adjust live console minimum log verbosity |
+| `/hitl` | List paused `.liate/checkpoints` HITL checkpoints and resolve interactively |
+| `/plan <goal>` | Generate and inspect a `Plan` for a goal before execution |
+| `/clear` | Clear console screen / view |
+| `/help` | Show available console slash commands |
+| `/exit` | End the interactive session |
+
+---
+
+## 3. Interactive HITL Approval (`liate run -i`)
+
+When an agent pauses at a gated tool call or plan review (`requireApproval: true`):
+
+```bash
+liate run agent.ts "Update deployment configuration" -i
+```
+
+The interactive JSON HITL prompt allows reviewers to choose:
+* **`[a]` Approve** — Resume execution immediately
+* **`[e]` Edit JSON args** — Modify tool/plan JSON arguments safely before resuming
+* **`[r]` Reject** — Cancel the pending action with an optional reviewer reason
+* **`[q]` Keep paused** — Persist the checkpoint in `.liate/checkpoints/` for later (`liate resume <chkId> --approve` or `POST /resume`)

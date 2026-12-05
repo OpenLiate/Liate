@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve as resolvePath } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve as resolvePath } from "node:path";
+import { readJsonSafeSync, resolveLiateSubdir, resolveSafePath, writeFileAtomicSync, writeJsonAtomicSync } from "@/core/fs";
 import { resolveLocalSkill } from "@/layers/agent/skills/sources/local";
 import { resolveHttpsSkill } from "@/layers/agent/skills/sources/https";
 import { resolveSkillsSh, searchSkillsSh, type SkillSearchResult } from "@/layers/agent/skills/sources/skills-sh";
@@ -92,7 +93,7 @@ export class SkillResolver {
   public static async add(
     slugOrUrl: string,
     options: { cwd?: string; agentFile?: string } = {}
-  ): Promise<{ skill: ResolvedSkill; savedPath: string; updatedAgentJson: boolean }> {
+  ): Promise<{ skill: ResolvedSkill; savedPath: string; updatedAgentJson: boolean; updatedKey?: string }> {
     const cwd = options.cwd || process.cwd();
     const skill = await this.resolve(slugOrUrl);
     if (skill.source === "inline") {
@@ -100,25 +101,28 @@ export class SkillResolver {
     }
 
     const safeSlug = skill.slug.replace(/[^a-zA-Z0-9_/-]/g, "-").replace(/^\/+|\/+$/g, "");
-    const savedPath = resolvePath(cwd, ".liate", "skills", safeSlug, "SKILL.md");
-    mkdirSync(dirname(savedPath), { recursive: true });
-    writeFileSync(savedPath, skill.instructions, "utf-8");
+    const savedPath = resolveSafePath(`${safeSlug}/SKILL.md`, resolveLiateSubdir("skills", cwd));
+    writeFileAtomicSync(savedPath, skill.instructions);
 
     let updatedAgentJson = false;
+    let updatedKey: string | undefined;
     const agentPath = resolvePath(cwd, options.agentFile || "agent.json");
     if (existsSync(agentPath)) {
-      const raw = JSON.parse(readFileSync(agentPath, "utf-8"));
-      const aKey = raw.A ? "A" : raw.Agent ? "Agent" : raw.agent ? "agent" : "A";
-      raw[aKey] = typeof raw[aKey] === "object" && raw[aKey] ? raw[aKey] : { name: String(raw[aKey] || "agent") };
-      const existing: string[] = Array.isArray(raw[aKey].skills) ? raw[aKey].skills : [];
-      if (!existing.includes(slugOrUrl)) {
-        raw[aKey].skills = [...existing, slugOrUrl];
-        writeFileSync(agentPath, JSON.stringify(raw, null, 2) + "\n", "utf-8");
-        updatedAgentJson = true;
+      const raw = readJsonSafeSync<Record<string, any>>(agentPath, {});
+      if (raw) {
+        const aKey = raw.A ? "A" : raw.Agent ? "Agent" : raw.agent ? "agent" : "agent";
+        raw[aKey] = typeof raw[aKey] === "object" && raw[aKey] ? raw[aKey] : { name: String(raw[aKey] || "agent") };
+        const existing: string[] = Array.isArray(raw[aKey].skills) ? raw[aKey].skills : [];
+        if (!existing.includes(slugOrUrl)) {
+          raw[aKey].skills = [...existing, slugOrUrl];
+          writeJsonAtomicSync(agentPath, raw, true);
+          updatedAgentJson = true;
+          updatedKey = `${aKey}.skills`;
+        }
       }
     }
 
-    return { skill, savedPath, updatedAgentJson };
+    return { skill, savedPath, updatedAgentJson, updatedKey };
   }
 
   public static async update(

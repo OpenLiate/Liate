@@ -7,12 +7,12 @@ icon: "sparkles"
 ## Welcome to OpenLiate
 
 <Note>
-**#1 Selected for Sarvam AI Startup Program 2026** 🇮🇳 — Sovereign Indic AI Infrastructure  
+**#1 Selected for Sarvam AI Startup Program 2026** 🇮🇳 — Indic AI Infrastructure  
 **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 **#3 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify
 </Note>
 
-**OpenLiate** is the open-source OOP framework for AI agents built for Object-Oriented Programming (OOP) architectures. From India, For India, Beyond India — it executes autonomous agents from local developer silicon to sovereign serverless cloud compute with zero vendor lock-in.
+**OpenLiate** is the open-source Object-Oriented Programming (OOP) framework and backend layer for AI agents. From India, For India, Beyond India — declare one agent class in TypeScript, Python, or `agent.json`, and run it directly in code, via the CLI, or over HTTP/SSE with zero vendor lock-in.
 
 ```
 A Class IS an Agent in the AI world.
@@ -29,13 +29,13 @@ In calculus, the **LIATE Rule** is the universal mnemonic used to break down com
 
 Just as the LIATE rule breaks down complex equations into solvable components, OpenLiate decomposes agent engineering into 5 manageable layers:
 
-| Calculus LIATE Rule (Problem Decomposition) | OpenLiate LIATE Architecture (Agent Decomposition) |
+| Calculus LIATE Rule (Origin) | OpenLiate Layer (Canonical Syntax) |
 | :--- | :--- |
-| **`L`** — **Logarithmic** | **`[L]`** — **Large Models Layer** (Sarvam AI 105B/2B, Ollama, Cloud LLMs) |
-| **`I`** — **Inverse Trigonometric** | **`[I]`** — **Integration & Memory Layer** (Knowledge, Sessions, State, Postgres) |
-| **`A`** — **Algebraic** | **`[A]`** — **Agent Harness Layer** (ReAct Reasoning Loop, maxSteps guardrails) |
-| **`T`** — **Trigonometric** | **`[T]`** — **Tools & MCP Layer** (Aadhaar & PAN verification, Stdio/HTTP MCP) |
-| **`E`** — **Exponential** | **`[E]`** — **Environment & Sandbox Layer** (Secrets, Safe `$VAR`, Guardrails) |
+| **`L`** — Logarithmic | **`llm`** — Large Models Layer (Sarvam AI 105B/2B, Ollama, Cloud LLMs) |
+| **`I`** — Inverse Trigonometric | **`integration`** — Integration & Memory Layer (Knowledge, Sessions, State, Postgres) |
+| **`A`** — Algebraic | **`agent`** — Agent Harness Layer (ReAct Reasoning Loop, maxSteps guardrails) |
+| **`T`** — Trigonometric | **`tools`** — Tools & MCP Layer (Aadhaar & PAN verification, Stdio/HTTP MCP) |
+| **`E`** — Exponential | **`environment`** — Environment & Sandbox Layer (Secrets, Safe `$VAR`, Guardrails) |
 
 ---
 
@@ -43,17 +43,17 @@ Just as the LIATE rule breaks down complex equations into solvable components, O
 
 On stage, **NVIDIA CEO Jensen Huang** demonstrated that an AI Agent is fundamentally comprised of 5 foundational elements: **Model, Knowledge, Harness, Tools, and Sandbox**. 
 
-OpenLiate provides a direct, 1-to-1 implementation of this architecture in **5 lines of declarative JSON**:
+OpenLiate provides a direct, 1-to-1 implementation of this architecture in **5 readable layers** (`llm`, `integration`, `agent`, `tools`, `environment` — with optional 1-letter shorthand `L`, `I`, `A`, `T`, `E`):
 
-```json agent.json
+```jsonc agent.json
 {
-  "L": "sarvam/sarvam-105b",                     // [L] Model: Sovereign LLMs & local silicon
-  "I": { "memory": "sessions/my-agent" },        // [I] Knowledge: Session history & database state
-  "A": { "name": "analyst", "maxSteps": 10 },    // [A] Harness: ReAct autonomous loop & intent
-  "T": {                                         // [T] Tools: Model Context Protocol (MCP v2)
+  "llm": "sarvam/sarvam-105b",                      // llm: Cloud & local LLM routing
+  "integration": { "memory": "sessions/my-agent" }, // integration: Session history & database state
+  "agent": { "name": "analyst", "maxSteps": 10 },   // agent: ReAct, Workflow, DAG, Graph & Plan
+  "tools": {                                        // tools: Model Context Protocol (MCP v2)
     "fetch": { "command": "uvx", "args": ["mcp-server-fetch"], "tools": ["*"] }
   },
-  "E": { "SARVAM_API_KEY": "$SARVAM_API_KEY" }   // [E] Sandbox: Secret isolation & guardrails
+  "environment": { "SARVAM_API_KEY": "$SARVAM_API_KEY" } // environment: Secret isolation & guardrails
 }
 ```
 
@@ -62,8 +62,8 @@ OpenLiate provides a direct, 1-to-1 implementation of this architecture in **5 l
 ## Core Architecture
 
 <CardGroup cols={2}>
-  <Card title="Sovereign AI Runtime" icon="shield-check">
-    Self-host autonomous AI agents on edge silicon or serverless cloud compute with zero vendor lock-in.
+  <Card title="Self-Hosted AI Runtime" icon="shield-check">
+    Run AI agents locally on Bun, Node.js, Deno, Python, or in your own containers and edge runtimes with zero vendor lock-in.
   </Card>
   <Card title="Object-Oriented Architecture" icon="box">
     Define agents as standard classes with isolated state, memory, tools, and execution loops.
@@ -91,6 +91,6 @@ OpenLiate provides a direct, 1-to-1 implementation of this architecture in **5 l
     Explore the `agent.json` declarative specification.
   </Card>
   <Card title="Liate API HTTP Server" icon="server" href="/runtime/api">
-    Serve agents as high-performance HTTP microservices.
+    Serve any agent class over HTTP, SSE streaming, and A2A endpoints.
   </Card>
 </CardGroup>

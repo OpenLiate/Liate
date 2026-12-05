@@ -133,10 +133,20 @@ h1,
   background-color: #7882f1 !important;
 }
 
-/* Top Navbar Tabs & Primary CTA Button */
+/* Top Navbar Tabs & Dual Header CTAs (npm + GitHub Stars) */
 .dark .nav-tabs-item[data-active],
 .dark .nav-tabs-item[aria-current="page"] {
   color: #9ea6f8 !important;
+}
+
+#navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
+  border-color: rgba(120, 130, 241, 0.35) !important;
+  background-color: rgba(120, 130, 241, 0.08) !important;
+}
+
+.dark #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
+  border-color: rgba(158, 166, 248, 0.35) !important;
+  background-color: rgba(120, 130, 241, 0.14) !important;
 }
 
 .dark #topbar-cta-button a,
