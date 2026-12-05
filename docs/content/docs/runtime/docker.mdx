@@ -33,8 +33,8 @@ RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build:runtime
 
-# Runtime Stage: Node 24 + Python + Astral uv/uvx
-FROM node:24-alpine AS runner
+# Runtime Stage: Node 26 + Python + Astral uv/uvx
+FROM node:26-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production

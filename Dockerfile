@@ -1,4 +1,4 @@
-# Liate Sovereign Runtime - Universal Production Container
+# Liate Runtime - Universal Production Container
 # Model Context Protocol (MCP): Stdio (Node.js/npx + Python/uvx) & HTTP/SSE
 FROM oven/bun:latest AS builder
 
