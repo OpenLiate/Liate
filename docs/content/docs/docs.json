@@ -4,12 +4,12 @@
   "name": "OpenLiate",
   "appearance": {
     "default": "light",
-    "strict": false
+    "strict": true
   },
   "colors": {
     "primary": "#3F5AE0",
-    "light": "#5C74EC",
-    "dark": "#2D46C4"
+    "light": "#3F5AE0",
+    "dark": "#3F5AE0"
   },
   "background": {
     "color": {

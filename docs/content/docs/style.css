@@ -1,15 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap");
 
-/* OpenLiate Brand System (Crystal White #FFFFFF + Cobalt #3F5AE0 + Ink #16171C) */
+/* OpenLiate Brand System (Crystal White #FFFFFF + Single Cobalt #3F5AE0 + Ink #16171C) */
 :root {
   --primary: 63 90 224;
-  --primary-light: 92 116 236;
-  --primary-dark: 45 70 196;
+  --primary-light: 63 90 224;
+  --primary-dark: 63 90 224;
   --liate-brand-primary: #3f5ae0;
-  --liate-brand-light: #5c74ec;
-  --liate-brand-tint: #e8ecff;
-  --liate-brand-deep: #2d46c4;
+  --liate-brand-light: #3f5ae0;
+  --liate-brand-tint: rgba(63, 90, 224, 0.12);
+  --liate-brand-deep: #3f5ae0;
   --liate-brand-obsidian: #16171c;
   --liate-brand-surface: #181a25;
 }
@@ -32,23 +32,16 @@ body,
 }
 
 ::selection {
-  background-color: #e8ecff;
+  background-color: rgba(63, 90, 224, 0.15);
   color: #16171c;
 }
 
-/* Crystal White (#FFFFFF) Light Mode & Ink (#16171C) Dark Mode Canvas */
-html:not(.dark),
-html:not(.dark) body,
-html:not(.dark) #almond-background-color,
-html:not(.dark) #background-color {
+/* Crystal White (#FFFFFF) Canvas */
+html,
+body,
+#almond-background-color,
+#background-color {
   background-color: #ffffff !important;
-}
-
-html.dark,
-html.dark body,
-html.dark #almond-background-color,
-html.dark #background-color {
-  background-color: #16171c !important;
 }
 
 /* Signature OpenLiate Editorial Serif Display Accent on Main Page Titles */
@@ -99,9 +92,7 @@ h1,
 }
 
 #sidebar-content li[data-active="true"] > a,
-[data-layout-item="sidebar"] li[data-active-nav-item="true"] > a,
-.dark #sidebar-content li[data-active="true"] > a,
-.dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
+[data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
   background-color: #3f5ae0 !important;
   color: #ffffff !important;
   font-weight: 500 !important;
@@ -109,9 +100,7 @@ h1,
 }
 
 #sidebar-content li[data-active="true"] > a svg,
-[data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg,
-.dark #sidebar-content li[data-active="true"] > a svg,
-.dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg {
+[data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg {
   background-color: #ffffff !important;
   color: #ffffff !important;
 }
@@ -122,23 +111,11 @@ h1,
   border-left-color: rgba(63, 90, 224, 0.14);
 }
 
-.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item-link"],
-.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"] {
-  border-left-color: rgba(92, 116, 236, 0.2);
-}
-
 [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
 [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
 [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"] {
   border-color: #3f5ae0 !important;
-  color: #2d46c4 !important;
-}
-
-.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
-.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
-.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"] {
-  border-color: #5c74ec !important;
-  color: #9bb0ff !important;
+  color: #3f5ae0 !important;
 }
 
 [data-layout-item="toc-content"][data-marker="dot"] [data-layout-item="toc-indicator"],
@@ -152,84 +129,48 @@ h1,
   color: #3f5ae0 !important;
 }
 
-.dark .nav-tabs-item[data-active],
-.dark .nav-tabs-item[aria-current="page"] {
-  color: #9bb0ff !important;
-}
-
 #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
   border-color: rgba(63, 90, 224, 0.3) !important;
   background-color: rgba(63, 90, 224, 0.06) !important;
 }
 
-.dark #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
-  border-color: rgba(92, 116, 236, 0.38) !important;
-  background-color: rgba(63, 90, 224, 0.16) !important;
-}
-
 #topbar-cta-button a,
-#topbar-cta-button button,
-.dark #topbar-cta-button a,
-.dark #topbar-cta-button button {
+#topbar-cta-button button {
   background-color: #3f5ae0 !important;
   color: #ffffff !important;
   border-color: #3f5ae0 !important;
 }
 
 #topbar-cta-button a:hover,
-#topbar-cta-button button:hover,
-.dark #topbar-cta-button a:hover,
-.dark #topbar-cta-button button:hover {
-  background-color: #2d46c4 !important;
+#topbar-cta-button button:hover {
+  background-color: #354ec9 !important;
 }
 
-/* Crisp Architectural Surfaces for Light Paper & Dark Ink Modes */
-html:not(.dark) .card,
-html:not(.dark) .code-block,
-html:not(.dark) .code-group {
+/* Crisp Architectural Surfaces on Crystal White Paper */
+.card,
+.code-block,
+.code-group {
   background-color: #f8faff !important;
   border-color: rgba(22, 23, 28, 0.12) !important;
 }
 
-html:not(.dark) .card:hover {
+.card {
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.card:hover {
   background-color: #ffffff !important;
   border-color: #3f5ae0 !important;
 }
 
-html:not(.dark) .callout {
+.callout {
   background-color: #f8faff !important;
   border-color: rgba(63, 90, 224, 0.28) !important;
 }
 
-html:not(.dark) .callout svg,
-html:not(.dark) [data-component-part="card-icon"] {
+.callout svg,
+[data-component-part="card-icon"] {
   color: #3f5ae0 !important;
-}
-
-.dark .card,
-.dark .code-block,
-.dark .code-group {
-  background-color: rgba(255, 255, 255, 0.025) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-.dark .card {
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-.dark .card:hover {
-  background-color: rgba(63, 90, 224, 0.08) !important;
-  border-color: rgba(92, 116, 236, 0.45) !important;
-}
-
-.dark .callout {
-  background-color: rgba(63, 90, 224, 0.09) !important;
-  border-color: rgba(92, 116, 236, 0.28) !important;
-}
-
-.dark .callout svg,
-.dark [data-component-part="card-icon"] {
-  color: #5c74ec !important;
 }
 
 /* Inline Prose Links & Eyebrows */
@@ -239,13 +180,7 @@ html:not(.dark) [data-component-part="card-icon"] {
   border-bottom-color: rgba(63, 90, 224, 0.4) !important;
 }
 
-.dark .prose a:not([class*="not-prose"]),
-.dark #content-area .eyebrow {
-  color: #9bb0ff !important;
-  border-bottom-color: #5c74ec !important;
-}
-
-/* Unified Flat Brand Tooltips (Cobalt #3F5AE0) */
+/* Unified Flat Brand Tooltips (Exact Cobalt #3F5AE0) */
 [role="tooltip"] {
   background-color: #3f5ae0 !important;
   color: #ffffff !important;
