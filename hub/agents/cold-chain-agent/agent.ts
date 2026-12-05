@@ -6,13 +6,13 @@ import { liate } from "../../../src/liate";
  * and enforces SOP compliance rules (sop.md).
  */
 export class ColdChainAgent extends liate {
-  public L = "sarvam/sarvam-105b";
+  public llm = "sarvam/sarvam-105b";
 
-  public I = {
+  public integration = {
     memory: "sessions/cold-chain-fde-v1",
   };
 
-  public A = {
+  public agent = {
     name: "cold-chain-agent",
     version: "1.0.0",
     intent:
@@ -21,14 +21,14 @@ export class ColdChainAgent extends liate {
     maxSteps: 8,
   };
 
-  public T = {
+  public tools = {
     coldchain: {
       command: "python",
       args: ["./server.py"],
     },
   };
 
-  public E = {
+  public environment = {
     SARVAM_API_KEY: "$SARVAM_API_KEY",
     MAX_TURNS: "8",
   };

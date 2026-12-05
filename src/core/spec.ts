@@ -1,9 +1,9 @@
 /**
  * Liate — Open Source AI Agents Framework
- * Built for Sovereign AI Agents From India to the World.
+ * Modular 5-Layer OOP Architecture — From India to the World.
  * 
  * The 5 Layers:
- * L[LM]         — Sovereign Language Models & Reasoning
+ * L[LM]         — Large Language Models & Reasoning
  * I[ntegration] — Session Memory, Knowledge Context & State
  * A[gent]       — Identity, Name, Intent & Autonomous ReAct Loop
  * T[ools]       — Tools of MCP Server V2 (Stdio & Remote HTTP/SSE)
@@ -12,7 +12,7 @@
 
 /**
  * [L] LLM Layer
- * Sovereign Language Models: Sarvam AI 105B & OpenAI-compatible providers.
+ * Language Models: Sarvam AI, Ollama, OpenRouter, Groq, Neon, Deepgram, Gnani & OpenAI-compatible providers.
  *
  * Supports 3 forms:
  * 1. Single model string:   L: "sarvam/sarvam-m"
@@ -91,9 +91,41 @@ export interface ScheduleSpec {
   timeoutMs?: number;
 }
 
+export interface StepOutput {
+  text: string;
+  data?: any;
+  state?: Record<string, unknown>;
+}
+
+export interface StepExecutionContext {
+  input: string;
+  prev: string;
+  steps: Record<string, { text: string; data?: any }>;
+  nodes: Record<string, { text: string; data?: any }>;
+  state: Record<string, any>;
+  agentName: string;
+  callTool: (toolName: string, args?: Record<string, any>) => Promise<any>;
+  runAgent: (prompt: string, options?: Record<string, any>) => Promise<any>;
+  runSubAgent: (name: string, prompt: string, options?: Record<string, any>) => Promise<any>;
+}
+
+export type StepExecutorFn = (
+  ctx: StepExecutionContext
+) => Promise<StepOutput | string | Record<string, any> | void> | StepOutput | string | Record<string, any> | void;
+
+export type OrchestrationCondition =
+  | string
+  | ((ctx: {
+      input: string;
+      prev: string;
+      steps: Record<string, any>;
+      nodes: Record<string, any>;
+      state: Record<string, any>;
+    }) => string | boolean | Promise<string | boolean>);
+
 export interface WorkflowStepSpec {
   id?: string;
-  type?: "agent" | "subagent" | "tool" | "parallel" | "branch" | "sleep";
+  type?: "agent" | "subagent" | "tool" | "parallel" | "branch" | "sleep" | "fn";
   prompt?: string;
   subAgent?: string;
   modelTag?: string;
@@ -102,19 +134,72 @@ export interface WorkflowStepSpec {
   steps?: WorkflowStepSpec[];
   cases?: Record<string, WorkflowStepSpec[]>;
   defaultCase?: WorkflowStepSpec[];
-  condition?: string | ((ctx: { input: string; prev: string; steps: Record<string, any> }) => string | boolean | Promise<string | boolean>);
+  condition?: OrchestrationCondition;
   sleepMs?: number;
   retries?: number;
+  fn?: StepExecutorFn;
+}
+
+export interface GraphNodeSpec extends WorkflowStepSpec {
+  id: string;
+}
+
+export interface GraphEdgeSpec {
+  from: string;
+  to?: string;
+  condition?: OrchestrationCondition;
+  routes?: Record<string, string>;
+  defaultTarget?: string;
+}
+
+export interface GraphSpec {
+  entry: string;
+  maxIterations?: number;
+  nodes: Record<string, WorkflowStepSpec | StepExecutorFn | string>;
+  edges: GraphEdgeSpec[];
+}
+
+export interface DAGNodeSpec extends WorkflowStepSpec {
+  id: string;
+  dependsOn?: string[];
+  when?: OrchestrationCondition;
+}
+
+export interface DAGEdgeSpec {
+  from: string;
+  to: string;
+}
+
+export interface DAGSpec {
+  nodes: Record<string, DAGNodeSpec | WorkflowStepSpec | StepExecutorFn | string>;
+  edges?: DAGEdgeSpec[];
+  maxConcurrency?: number;
+}
+
+export interface PlanConfig {
+  enabled?: boolean;
+  modelTag?: string;
+  maxPlanSteps?: number;
+  replanOnFailure?: boolean;
+  maxReplans?: number;
+  requireApproval?: boolean;
+}
+
+export interface PlanSpec {
+  goal: string;
+  steps: WorkflowStepSpec[];
+  config?: PlanConfig;
 }
 
 /**
  * [A] Agent Layer
- * Identity: Name, Intent, Version, maxSteps, subAgents, workflow, schedule, durable.
+ * Identity: Name, Intent, Version, maxSteps, subAgents, plan, workflow, dag, graph, schedule, durable.
  */
 export interface LayerA {
   name: string;
   intent?: string;
   version?: string;
+  minLiateVersion?: string;
   system?: string;
   maxSteps?: number;
   skills?: string[];
@@ -122,8 +207,13 @@ export interface LayerA {
   requireApproval?: boolean | string[];
   outputSchema?: unknown;
   durable?: boolean | string;
-  workflow?: WorkflowStepSpec[];
+  plan?: boolean | PlanConfig | PlanSpec | { toJSON(): PlanConfig | PlanSpec };
+  workflow?: Array<WorkflowStepSpec | { toJSON(): WorkflowStepSpec }> | { toJSON(): WorkflowStepSpec[] };
+  dag?: DAGSpec | { toJSON(): DAGSpec };
+  graph?: GraphSpec | { toJSON(): GraphSpec };
+  team?: Record<string, unknown> | { toJSON(): Record<string, unknown> };
   schedule?: string | ScheduleSpec | ScheduleSpec[];
+  logs?: boolean | string | Record<string, unknown>;
   [key: string]: unknown;
 }
 
@@ -151,14 +241,14 @@ export type LayerT =
  * [E] Environment Layer
  * Configuration, API keys, and environment variables (.env).
  */
-export type LayerE = Record<string, string | undefined>;
+export type LayerE = Record<string, unknown>;
 
 /**
  * The 5 Layers Agent Specification (AgentSpec / AgentModule)
  * Supports authoring across 3 casing conventions:
- * 1. Shorthand: L · I · A · T · E
- * 2. Full Name: LLM · Integration · Agent · Tools · Environment
- * 3. Lowercase: llm · integration · agent · tools · environment
+ * 1. Canonical Lowercase (default): llm · integration · agent · tools · environment
+ * 2. 1-Letter Shorthand: L · I · A · T · E
+ * 3. TitleCase Aliases: LLM · Integration · Agent · Tools · Environment
  */
 export interface AgentSpec {
   L: LayerL;

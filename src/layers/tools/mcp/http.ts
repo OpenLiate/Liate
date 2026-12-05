@@ -76,8 +76,9 @@ export async function discoverHttpMcpTools(
 
     if (!res.ok) {
       const errBody = await res.text().catch(() => "");
-      console.warn(`[MCP] Remote HTTP server '${config.name}' returned status ${res.status}: ${errBody || res.statusText}`);
-      return [];
+      throw new Error(
+        `[Liate MCP Error]: Remote HTTP MCP server '${config.name}' returned status ${res.status}: ${errBody || res.statusText}`
+      );
     }
 
     const resText = await res.text();
@@ -123,7 +124,6 @@ export async function discoverHttpMcpTools(
 
     return registeredTools;
   } catch (err: any) {
-    console.warn(`[MCP] HTTP discovery failed for ${config.name}: ${err.message}`);
-    return [];
+    throw new Error(`[Liate MCP Error]: HTTP MCP discovery failed for '${config.name}': ${err?.message || err}`);
   }
 }

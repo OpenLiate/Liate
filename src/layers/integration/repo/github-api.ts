@@ -1,3 +1,4 @@
+import { getUserAgent } from "@/core/version";
 import type {
   RepoContext,
   RepoIssue,
@@ -20,7 +21,7 @@ export async function getGitHubRepoContext(repoSlug: string, options?: RepoOptio
   let releases: RepoRelease[] = [];
 
   const headers: Record<string, string> = {
-    "User-Agent": "Liate-Agent-Runtime",
+    "User-Agent": getUserAgent("github-repo"),
     Accept: "application/vnd.github+json"
   };
   if (process.env.GITHUB_TOKEN) {

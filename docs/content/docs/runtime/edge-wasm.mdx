@@ -1,0 +1,87 @@
+---
+title: "Node, Bun, Deno & Edge WASM"
+description: "Cross-runtime support across Bun, Node.js (node:sqlite + dist/bin.js), Deno (deno.json + Deno.serve), and pure Web-Standard Fastly/Cloudflare Edge WASM (src/runtime/wasm.ts)"
+icon: "microchip"
+---
+
+## Overview
+
+OpenLiate compiles and runs identically across **Bun**, **Node.js**, **Deno**, **compiled CLI binaries**, and pure Web-Standard **Edge WASM** targets (`Fastly Compute`, `Cloudflare Workers`, `Deno Deploy`) with zero OS lock-in.
+
+---
+
+## 1. Pure Web-Standard Edge WASM (`src/runtime/wasm.ts`)
+
+`src/runtime/wasm.ts` (`dist/runtime/wasm.js`, built via `bun run build:wasm` with `--target browser`) contains **zero** `node:*` or `bun:*` imports.
+
+Use `createEdgeApp()` to mount your declarative spec, extra in-memory `AgentTool` instances, or edge environment bindings:
+
+```typescript
+import { createEdgeApp, wasmApp } from "@openliate/liate/wasm";
+
+const app = createEdgeApp({
+  defaultSpec: {
+    llm: "sarvam/sarvam-105b",
+    integration: { memory: ":memory:" },
+    agent: { name: "edge-assistant", intent: "Low-latency edge agent.", maxSteps: 4 },
+    tools: ["builtin:datetime", "builtin:math"]
+  }
+});
+
+// Cloudflare Workers / Fastly Compute / Deno Deploy module fetch export:
+export default app;
+```
+
+### Edge WASM Endpoints (`createEdgeApp`)
+
+| Method | Path | Behavior |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Returns status, version, `specVersion`, detected runtime host (`edge-wasm`, `fastly-compute`, `cloudflare-workers`), and protocol versions |
+| `GET` | `/schema` | Serves AUM JSON Schema (Draft 2020-12) |
+| `GET` | `/openapi.json` | Serves OpenAPI 3.1.0 spec with `runtimeMode: "edge-wasm"` |
+| `GET` | `/models`, `/v1/models`, `/api/v1/models` | Live provider model discovery (`?provider=`) |
+| `GET` | `/.well-known/agent-card.json`, `/.well-known/agent.json` | A2A v1.0 Agent Card derived from `defaultSpec` |
+| `POST` | `/run` | Executes Web-Standard ReAct loop (`builtin:*` + `api:*` tools, `StructuredOutputResolver`, timeout guards) |
+| `POST` | `/stream` | Streams SSE events (`start`, `token`, `step`, `message`, `done`, `error`) |
+
+> Note: `src/runtime/wasm.ts` also binds `addEventListener("fetch", ...)` (for service-worker / Fastly isolates) and `Deno.serve(wasmApp.fetch)` automatically when executed as the Deno main script.
+
+---
+
+## 2. Native Deno Support (`deno.json`)
+
+The repository root includes [`deno.json`](https://github.com/OpenLiate/Liate/blob/main/deno.json) exporting both `"."` (`./src/liate.ts`) and `"./wasm"` (`./src/runtime/wasm.ts`), alongside built-in Deno tasks:
+
+```bash
+# Run full Hono server on Deno:
+deno task serve
+
+# Run pure Web-Standard WASM/Edge runtime on Deno:
+deno task wasm
+
+# Typecheck Deno entrypoints:
+deno task check
+```
+
+---
+
+## 3. Node.js & Bun Cross-Runtime Parity (`src/core/sqlite.ts`)
+
+Both **Bun (`bun:sqlite`)** and **Node.js (`node:sqlite` `DatabaseSync`)** share `openSqliteDatabase()` (`src/core/sqlite.ts`), so durable workflow/DAG/graph replay (`DurableRunStore`), SQLite sessions (`integration.memory = "sqlite://..."`), and `CronScheduler` run without native C++ build dependencies on either runtime.
+
+---
+
+## 4. Production Build Targets (`bun run build`)
+
+Running `bun run build` emits all distribution artifacts cleanly:
+
+| Build Script | Entry | Output | Target Runtime |
+| :--- | :--- | :--- | :--- |
+| `build:bin` | `src/cli/index.ts` | `dist/bin.js` | Node.js ESM CLI (`npm install -g openliate`) |
+| `build:cli` | `src/cli/index.ts` | `dist/cli/liate.exe` | Standalone compiled native executable |
+| `build:runtime` | `src/runtime/hono.ts` | `dist/runtime/index.js` | Node.js HTTP/SSE server (`node dist/runtime/index.js`) |
+| `build:hono` | `src/runtime/hono.ts` | `dist/runtime/hono.js` | Bun HTTP/SSE server |
+| `build:wasm` | `src/runtime/wasm.ts` | `dist/runtime/wasm.js` | Browser / Web-Standard Edge WASM bundle (`--target browser`) |
+| `build:sdk` | `src/liate.ts` | `dist/liate.js` | Node/ESM SDK entrypoint |
+| `build:types` | `tsconfig.json` + `scripts/build-types.mjs` | `dist/types/` | Normalized `.d.ts` declarations |
+| `build:schema` | `scripts/build-schema.mjs` | `liate.schema.json` | AUM JSON Schema Draft 2020-12 |

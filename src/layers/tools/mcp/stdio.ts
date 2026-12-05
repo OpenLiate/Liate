@@ -85,7 +85,6 @@ export async function discoverStdioMcpTools(
 
     return registeredTools;
   } catch (err: any) {
-    console.warn(`[MCP] Stdio discovery failed for ${config.name}: ${err.message}`);
-    return [];
+    throw new Error(`[Liate MCP Error]: Stdio MCP discovery failed for '${config.name}': ${err?.message || err}`);
   }
 }

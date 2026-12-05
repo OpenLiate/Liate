@@ -19,7 +19,7 @@ describe("Sprint 7 Pillar 1: A2A v1.0 Protocol", () => {
     L: "sarvam/sarvam-105b",
     I: { memory: ":memory:" },
     A: {
-      name: "sovereign_router",
+      name: "routing_agent",
       version: "0.4.0",
       intent: "Routes billing & math tasks over A2A v1.0",
       skills: ["india-payments", "tax-calc"]
@@ -30,7 +30,7 @@ describe("Sprint 7 Pillar 1: A2A v1.0 Protocol", () => {
 
   test("buildAgentCard generates A2A v1.0 compliant card with supportedInterfaces and skills", () => {
     const card = buildAgentCard(sampleSpec, "https://agents.openliate.tech/");
-    expect(card.name).toBe("sovereign_router");
+    expect(card.name).toBe("routing_agent");
     expect(card.protocolVersion).toBe("1.0");
     expect(card.supportedInterfaces[0]).toEqual({
       url: "https://agents.openliate.tech/a2a",

@@ -6,7 +6,7 @@ icon: "server"
 
 ## Overview
 
-The **Agent Protocol Interface (Liate API)** server is a high-performance HTTP engine powered by [Hono](https://hono.dev). It exposes autonomous agent classes as production-ready microservices with CORS enabled out-of-the-box.
+The **Agent Protocol Interface (Liate API)** server is a lightweight HTTP and SSE runtime powered by [Hono](https://hono.dev). It exposes your agent classes and `agent.json` definitions directly as HTTP endpoints with CORS enabled out of the box.
 
 ---
 
@@ -27,7 +27,8 @@ liate serve --port 7071
 
 ## Key Features
 
-* **CORS by Default:** Frontend applications (Next.js, React, React Native) can invoke agents directly.
-* **Dynamic API Key Injection:** Pass API keys on the fly via headers (`x-sarvam-api-key`) or request body (`keys.SARVAM_API_KEY`).
-* **Monotonic Session Retention:** Automatic RFC 9562 UUIDv7 session generation across multi-turn runs.
-* **On-the-Fly ReAct Execution:** Runs the autonomous loop and returns step-by-step reasoning traces and tool outputs.
+* **Pure-Backend Operational JSON API:** Exposes execution (`/run`, `/stream`, `/chat`), orchestration (`/plan`, `/cron`, `/workflow/resume`, `/dag/resume`, `/graph/resume`, `/flows/data`), observability (`/logs`, `/checkpoints`, `/evals/run`, `/resume`), discovery (`/health`, `/schema`, `/openapi.json`, `/models`, `/hub/agents`), and A2A v1.0 (`/.well-known/agent-card.json`, `/a2a`).
+* **CORS by Default:** Frontend applications (Next.js, React, React Native) can invoke agents directly without extra proxy setup.
+* **Dynamic API Key Injection:** Pass API keys on the fly via request body (`keys.SARVAM_API_KEY`) or process `.env` configuration.
+* **Edge & Cross-Runtime Ready:** Run on Bun (`src/runtime/hono.ts`), Node.js (`dist/runtime/index.js`), Deno (`deno task serve`), or pure Web-Standard Edge WASM (`src/runtime/wasm.ts`).
+* **Scheduled Daemon Boot:** Automatically registers and starts cron schedules (`agent.schedule`) when loaded via `bootScheduledAgent()`.

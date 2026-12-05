@@ -1,3 +1,6 @@
+import type { AgentLogger, LogsConfig } from "@/layers/environment/logs";
+import type { SandboxConfig } from "@/layers/environment/types";
+
 export interface ToolCall {
   id: string;
   name: string;
@@ -22,6 +25,7 @@ export interface AgentContext {
   intent: string;
   sessionId?: string;
   state: Record<string, any>;
+  sandbox?: Partial<SandboxConfig>;
 }
 
 export interface AgentStep {
@@ -82,8 +86,81 @@ export interface AgentExecutionOptions {
   durable?: boolean;
   /** Explicit durable run ID for resuming or idempotent replay */
   runId?: string;
+  /** Internal flag: fail loudly if runId is missing when resuming explicitly */
+  resumeOnly?: boolean;
   /** Skip declarative Layer [A].workflow and execute a direct ReAct loop */
   bypassWorkflow?: boolean;
+  /** Skip declarative Layer [A].dag */
+  bypassDAG?: boolean;
+  /** Skip declarative Layer [A].graph */
+  bypassGraph?: boolean;
+  /** Skip declarative Layer [A].plan */
+  bypassPlan?: boolean;
+  /** Skip declarative Layer [A].team multi-agent orchestration */
+  bypassTeam?: boolean;
+  /** Optional Layer [E] sandbox policy override (paths, read-only, network) */
+  sandbox?: Partial<SandboxConfig>;
+  /** Optional structured logger override for this execution */
+  logger?: AgentLogger;
+}
+
+export type MultiAgentMode = "supervisor" | "handoff" | "swarm" | "broadcast" | "pipeline";
+export type MultiAgentSwarmStrategy = "round-robin" | "moderator";
+
+export interface MultiAgentMemberMeta {
+  role?: string;
+  intent?: string;
+  modelTag?: string;
+}
+
+export interface BlackboardMessage {
+  from: string;
+  to?: string;
+  round: number;
+  content: string;
+  handoffTo?: string;
+  timestamp: string;
+}
+
+export interface MultiAgentTurn {
+  agent: string;
+  role: string;
+  input: string;
+  output: string;
+  data?: any;
+  model: string;
+  durationMs: number;
+  round: number;
+  handoffTo?: string;
+}
+
+export interface MultiAgentSpec {
+  name?: string;
+  mode: MultiAgentMode;
+  agents: Record<string, any>;
+  supervisor?: any;
+  moderator?: any;
+  synthesizer?: any;
+  entry?: string;
+  order?: string[];
+  strategy?: MultiAgentSwarmStrategy;
+  maxTurns?: number;
+  maxHandoffs?: number;
+  maxRounds?: number;
+  maxConcurrency?: number;
+  blackboard?: Record<string, any>;
+  roles?: Record<string, MultiAgentMemberMeta>;
+}
+
+export interface MultiAgentResult extends AgentRunResult {
+  mode: MultiAgentMode;
+  turns: MultiAgentTurn[];
+  handoffChain: string[];
+  blackboard: {
+    state: Record<string, any>;
+    messages: BlackboardMessage[];
+  };
+  agentOutputs: Record<string, { text: string; data?: any; model: string; durationMs: number }>;
 }
 
 export interface SubAgentSpec {
@@ -109,8 +186,16 @@ export interface AgentConfig {
   requireApproval?: boolean | string[];
   outputSchema?: any;
   durable?: boolean | string;
+  plan?: any;
   workflow?: any[];
+  dag?: any;
+  graph?: any;
+  team?: any;
   schedule?: any;
+  logs?: boolean | string | LogsConfig;
+  logger?: AgentLogger;
+  logSecrets?: string[];
+  sandbox?: Partial<SandboxConfig>;
 }
 
 export interface AgentVersionSnapshot {

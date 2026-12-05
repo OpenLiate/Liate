@@ -1,5 +1,6 @@
 import type { AgentTool } from "@/layers/agent/types";
 import { builtinDatetimeTool } from "@/layers/tools/builtin/datetime";
+import { builtinFsTool } from "@/layers/tools/builtin/fs";
 import { builtinMathTool } from "@/layers/tools/builtin/math";
 
 /**
@@ -8,6 +9,7 @@ import { builtinMathTool } from "@/layers/tools/builtin/math";
  */
 export const BUILTIN_TOOLS: Record<string, AgentTool> = {
   datetime: builtinDatetimeTool,
+  fs: builtinFsTool,
   math: builtinMathTool
 };
 

@@ -1,6 +1,7 @@
-import { existsSync, mkdirSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
+import { ensureDirSync, resolveLiateFile } from "@/core/fs";
+import { openSqliteDatabase } from "@/core/sqlite";
 
 export type DurableRunStatus = "running" | "paused" | "completed" | "failed";
 
@@ -19,6 +20,7 @@ export interface DurableRunRecord {
   input: string;
   currentStepIndex: number;
   stepOutputs: Record<string, DurableStepRecord>;
+  sharedState?: Record<string, any>;
   finalOutput?: string;
   error?: string;
   createdAt: string;
@@ -57,21 +59,23 @@ export class DurableRunStore {
       : ".liate/durable.db";
     if (raw === ":memory:") {
       this.dbPath = ":memory:";
+    } else if (raw === ".liate/durable.db" || raw === ".liate\\durable.db") {
+      this.dbPath = resolveLiateFile("durable.db");
     } else {
       this.dbPath = isAbsolute(raw) ? raw : resolve(process.cwd(), raw);
     }
   }
 
+  public getDbPath(): string {
+    return this.dbPath;
+  }
+
   private async getDb() {
     if (this.dbInstance) return this.dbInstance;
     if (this.dbPath !== ":memory:") {
-      const dir = dirname(this.dbPath);
-      if (!existsSync(dir)) {
-        mkdirSync(dir, { recursive: true });
-      }
+      ensureDirSync(dirname(this.dbPath));
     }
-    const mod = await import("bun:sqlite");
-    const db = new mod.Database(this.dbPath);
+    const db = await openSqliteDatabase(this.dbPath);
     db.run(`
       CREATE TABLE IF NOT EXISTS liate_workflow_runs (
         run_id TEXT PRIMARY KEY,
@@ -80,12 +84,17 @@ export class DurableRunStore {
         input TEXT NOT NULL,
         current_step_index INTEGER NOT NULL DEFAULT 0,
         step_outputs TEXT NOT NULL DEFAULT '{}',
+        shared_state TEXT NOT NULL DEFAULT '{}',
         final_output TEXT,
         error TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       )
     `);
+    const runCols = db.query("PRAGMA table_info(liate_workflow_runs)").all() as Array<{ name: string }>;
+    if (!runCols.some((c) => c.name === "shared_state")) {
+      db.run("ALTER TABLE liate_workflow_runs ADD COLUMN shared_state TEXT NOT NULL DEFAULT '{}'");
+    }
     db.run(`
       CREATE TABLE IF NOT EXISTS liate_cron_jobs (
         job_id TEXT PRIMARY KEY,
@@ -121,6 +130,7 @@ export class DurableRunStore {
       input: row.input,
       currentStepIndex: Number(row.current_step_index ?? 0),
       stepOutputs: JSON.parse(row.step_outputs || "{}"),
+      sharedState: JSON.parse(row.shared_state || "{}"),
       finalOutput: row.final_output ?? undefined,
       error: row.error ?? undefined,
       createdAt: row.created_at,
@@ -183,7 +193,8 @@ export class DurableRunStore {
   public async saveStepResult(
     runId: string,
     stepIndex: number,
-    record: DurableStepRecord
+    record: DurableStepRecord,
+    sharedState?: Record<string, any>
   ): Promise<DurableRunRecord> {
     const db = await this.getDb();
     const existing = await this.getRun(runId);
@@ -194,12 +205,13 @@ export class DurableRunStore {
       ...existing.stepOutputs,
       [record.stepId]: record
     };
+    const nextSharedState = sharedState !== undefined ? sharedState : (existing.sharedState || {});
     const now = new Date().toISOString();
     db.run(
       `UPDATE liate_workflow_runs
-       SET current_step_index = ?, step_outputs = ?, updated_at = ?
+       SET current_step_index = ?, step_outputs = ?, shared_state = ?, updated_at = ?
        WHERE run_id = ?`,
-      [stepIndex + 1, JSON.stringify(updatedOutputs), now, runId]
+      [stepIndex + 1, JSON.stringify(updatedOutputs), JSON.stringify(nextSharedState), now, runId]
     );
     return (await this.getRun(runId))!;
   }
@@ -207,7 +219,7 @@ export class DurableRunStore {
   public async updateRunStatus(
     runId: string,
     status: DurableRunStatus,
-    extra?: { finalOutput?: string; error?: string; currentStepIndex?: number }
+    extra?: { finalOutput?: string; error?: string; currentStepIndex?: number; sharedState?: Record<string, any> }
   ): Promise<DurableRunRecord> {
     const db = await this.getDb();
     const existing = await this.getRun(runId);
@@ -215,15 +227,17 @@ export class DurableRunStore {
       throw new Error(`[Liate Durable Error]: Run '${runId}' not found.`);
     }
     const now = new Date().toISOString();
+    const nextSharedState = extra?.sharedState !== undefined ? extra.sharedState : (existing.sharedState || {});
     db.run(
       `UPDATE liate_workflow_runs
-       SET status = ?, final_output = ?, error = ?, current_step_index = ?, updated_at = ?
+       SET status = ?, final_output = ?, error = ?, current_step_index = ?, shared_state = ?, updated_at = ?
        WHERE run_id = ?`,
       [
         status,
         extra?.finalOutput ?? existing.finalOutput ?? null,
         extra?.error ?? null,
         extra?.currentStepIndex ?? existing.currentStepIndex,
+        JSON.stringify(nextSharedState),
         now,
         runId
       ]

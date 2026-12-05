@@ -1,5 +1,5 @@
 import fs from "fs/promises";
-import path from "path";
+import { writeJsonAtomic } from "@/core/fs";
 import type { AgentMessage, MemoryProvider, RemoteSessionAdapter, SessionData } from "@/layers/integration/types";
 import { resolveSessionAdapter } from "@/layers/integration/memory/adapters/registry";
 
@@ -86,13 +86,7 @@ export class Session implements MemoryProvider {
       return;
     }
 
-    try {
-      const dir = path.dirname(this.filePath);
-      await fs.mkdir(dir, { recursive: true });
-      await fs.writeFile(this.filePath, JSON.stringify(this.data, null, 2), "utf-8");
-    } catch {
-      // In read-only or restricted environments, gracefully persist in memory
-    }
+    await writeJsonAtomic(this.filePath, this.data, true);
   }
 
   public getMessages(): AgentMessage[] {

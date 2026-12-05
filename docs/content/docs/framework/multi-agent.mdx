@@ -1,0 +1,183 @@
+---
+title: "Multi-Agent Teams & Topologies"
+description: "First-class MultiAgent and Team orchestration across 5 coordination topologies, shared blackboard state, heterogeneous targets, and TypeScript/Python parity"
+icon: "users"
+---
+
+## Overview
+
+OpenLiate provides first-class multi-agent collaboration via **`MultiAgent`** (aliased as **`Team`**) in both TypeScript (`@openliate/liate`) and Python (`liate.orchestration` / `liate`), wired directly into Layer `agent` (`agent.team`) and `agent.runTeam()`.
+
+Teams keep each specialist member's local memory and tools isolated while coordinating through explicit messages and a **shared blackboard** (`state` + `messages`).
+
+---
+
+## 1. Five Coordination Topologies (`MultiAgentMode`)
+
+| Topology | Constructor | How Control Flows | Key Options |
+| :--- | :--- | :--- | :--- |
+| **`supervisor`** | `MultiAgent.supervisor(...)` | Coordinator delegates via auto-generated `delegate_to_<member>` tools and writes shared state with `update_blackboard` | `supervisor`, `maxTurns`, `roles` |
+| **`handoff`** | `MultiAgent.handoff(...)` | Direct peer-to-peer control transfers starting from `entry` until final answer or `maxHandoffs` | `entry`, `maxHandoffs` |
+| **`swarm`** | `MultiAgent.swarm(...)` | Shared-blackboard group rounds via `round-robin` or dynamic `moderator` selection | `strategy` (`"round-robin"` \| `"moderator"`), `moderator`, `maxRounds` |
+| **`broadcast`** | `MultiAgent.broadcast(...)` | Concurrent fan-out across specialists, optionally merged by a `synthesizer` agent | `synthesizer`, `maxConcurrency` |
+| **`pipeline`** | `MultiAgent.pipeline(order, agents)` | Deterministic sequential chain passing prior outputs forward along `order` | `order` |
+
+---
+
+## 2. Heterogeneous Member Targets (`MultiAgentTarget`)
+
+Any member inside `agents: { ... }` (TS) or `agents={ ... }` (Python) can be any of five target types:
+
+1. **Instantiated `liate` object** (`new ResearcherAgent()`)
+2. **OOP class reference** (`ResearcherAgent`)
+3. **Sync / Async function callable** (`(input, ctx) => ...`)
+4. **Declarative AUM spec object** (`{ llm, integration, agent, tools, environment }`)
+5. **Remote A2A v1.0 Peer URL** (`"https://cold-chain.openliate.tech"` or `{ a2aUrl: "..." }`)
+
+---
+
+## 3. TypeScript Example (`MultiAgent` + `Team`)
+
+```typescript
+import { liate, MultiAgent, Team } from "@openliate/liate";
+
+class ResearcherAgent extends liate {
+  llm = "sarvam/sarvam-105b";
+  integration = { memory: "ephemeral" };
+  agent = { name: "researcher", intent: "Inspect workspace facts accurately.", maxSteps: 5 };
+  tools = ["builtin:fs"];
+  environment = { SARVAM_API_KEY: "$SARVAM_API_KEY" };
+}
+
+class WriterAgent extends liate {
+  llm = "sarvam/sarvam-105b";
+  integration = { memory: "ephemeral" };
+  agent = { name: "writer", intent: "Summarize verified findings cleanly.", maxSteps: 4 };
+  environment = { SARVAM_API_KEY: "$SARVAM_API_KEY" };
+}
+
+// Standalone supervisor team mixing OOP class + inline callable + A2A peer:
+const opsTeam = MultiAgent.supervisor({
+  name: "release-ops-team",
+  agents: {
+    researcher: new ResearcherAgent(),
+    writer: WriterAgent,
+    metrics: async (goal, ctx) => ({ text: `Checked goal '${goal}' (round ${ctx.round})` })
+  },
+  roles: {
+    researcher: { role: "researcher", intent: "Inspect files and configs" },
+    writer: { role: "writer", intent: "Write final concise brief" }
+  },
+  maxTurns: 8,
+  blackboard: { repo: "OpenLiate/Liate" }
+});
+
+const directResult = await opsTeam.run("Verify package.json version and summarize.");
+console.log(directResult.text, directResult.handoffChain, directResult.blackboard?.state);
+
+// Attach directly to an OOP coordinator class (`agent.team`):
+export class ReleaseCoordinator extends liate {
+  llm = "sarvam/sarvam-105b";
+  agent = {
+    name: "release-coordinator",
+    intent: "Coordinate specialist team members and produce an accurate status report.",
+    maxSteps: 8,
+    team: Team.pipeline(["researcher", "writer"], {
+      researcher: ResearcherAgent,
+      writer: WriterAgent
+    })
+  };
+  environment = { SARVAM_API_KEY: "$SARVAM_API_KEY" };
+}
+
+const coordinator = new ReleaseCoordinator();
+const teamResult = await coordinator.runTeam("Audit repository layout.");
+```
+
+---
+
+## 4. Python SDK Parity (`MultiAgent` / `Team` + `run_team`)
+
+```python
+from liate import liate, MultiAgent, Team
+
+class InspectorAgent(liate):
+    llm = "sarvam/sarvam-105b"
+    integration = {"memory": "ephemeral"}
+    agent = {"name": "inspector", "intent": "Inspect workspace configs.", "maxSteps": 4}
+    tools = ["builtin:fs"]
+    environment = {"SARVAM_API_KEY": "$SARVAM_API_KEY"}
+
+def verifier_step(goal: str, ctx: dict):
+    return {"text": f"Verified criteria for: {goal}", "state": {"verified": True}}
+
+team = MultiAgent.supervisor(
+    name="py-release-team",
+    agents={"inspector": InspectorAgent, "verifier": verifier_step},
+    max_turns=6,
+    blackboard={"release": "0.5.0"},
+)
+
+res = team.run("Check workspace files and report readiness.")
+print(res.text)
+
+class TeamCoordinator(liate):
+    llm = "sarvam/sarvam-105b"
+    agent = {
+        "name": "team-coordinator",
+        "intent": "Coordinate multi-agent release check.",
+        "team": Team.pipeline(["inspector", "verifier"], {"inspector": InspectorAgent, "verifier": verifier_step}),
+    }
+    environment = {"SARVAM_API_KEY": "$SARVAM_API_KEY"}
+
+print(TeamCoordinator().run_team("Audit repo").text)
+```
+
+---
+
+## 5. Declarative `agent.team` in `agent.json` & Hub Reference
+
+You can declare teams declaratively in `agent.json` (used live in `hub/agents/multi-agent/agent.json` and `hub/agents/multi-agent/agent.ts`):
+
+```json agent.json
+{
+  "$schema": "./liate.schema.json",
+  "llm": "sarvam/sarvam-105b",
+  "integration": { "memory": "ephemeral" },
+  "agent": {
+    "name": "multi-agent",
+    "version": "1.0.0",
+    "intent": "Supervisor coordinator over specialist agents.",
+    "maxSteps": 8,
+    "team": {
+      "name": "liate-sarvam-hub-team",
+      "mode": "supervisor",
+      "maxTurns": 6,
+      "agents": {
+        "architect": {
+          "llm": "sarvam/sarvam-105b",
+          "integration": { "memory": "ephemeral" },
+          "agent": { "name": "architect", "intent": "Analyze system structure.", "maxSteps": 4 }
+        },
+        "writer": {
+          "llm": "sarvam/sarvam-105b",
+          "integration": { "memory": "ephemeral" },
+          "agent": { "name": "writer", "intent": "Summarize specialist findings.", "maxSteps": 4 }
+        }
+      },
+      "roles": {
+        "architect": { "role": "architect", "intent": "Technical analyst" },
+        "writer": { "role": "writer", "intent": "Summary writer" }
+      }
+    }
+  },
+  "environment": { "SARVAM_API_KEY": "$SARVAM_API_KEY" }
+}
+```
+
+```bash
+# Run the live Hub multi-agent team directly via CLI:
+liate run multi-agent "Inspect package.json and write a 4-line status brief."
+```
+
+Execution emits redacted `team.*` events to `.liate/logs/` and exposes `mode`, `turns`, `handoffChain`, `blackboard`, and `agentOutputs` in both `AgentRunResult` and `POST /run` responses.

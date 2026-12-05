@@ -6,7 +6,7 @@ icon: "bolt"
 
 ## Prerequisites
 
-OpenLiate is powered by [Bun](https://bun.sh) for ultra-fast startup and native TypeScript execution.
+OpenLiate runs on [Bun](https://bun.sh) for fast startup and native TypeScript execution.
 
 ```bash
 # Verify Bun is installed
@@ -65,25 +65,25 @@ liate key set SARVAM_API_KEY="your-sarvam-api-key"
 
 ## 3. The `agent.json` Module
 
-OpenLiate defines agents in a minimal `agent.json` module following the **L · I · A · T · E** layers:
+OpenLiate defines agents in an `agent.json` module following 5 clear layers (`llm`, `integration`, `agent`, `tools`, `environment` — optional 1-letter `L`, `I`, `A`, `T`, `E` shorthand also works):
 
 ```json agent.json
 {
-  "L": "sarvam/sarvam-105b",
-  "I": {
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
     "memory": "sessions/my-agent"
   },
-  "A": {
+  "agent": {
     "name": "my_agent",
     "version": "1.0.0",
     "intent": "Autonomous assistant for research and identity verification",
     "maxSteps": 5
   },
-  "T": [
+  "tools": [
     "mcp:fetch",
     "verify_identity"
   ],
-  "E": {
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY"
   }
 }

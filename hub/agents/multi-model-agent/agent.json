@@ -1,15 +1,15 @@
 {
-  "L": {
+  "llm": {
     "default": "sarvam/sarvam-105b",
     "fast": "ollama/gemma4:e2b",
     "reason": "openrouter/nvidia/nemotron-3.5-lightning:free"
   },
-  "A": {
+  "agent": {
     "name": "multi-model-agent",
     "intent": "An agent that selects the right model for the task — fast for quick answers, reasoning for complex thought, and default for balanced work.",
     "maxSteps": 8
   },
-  "E": {
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY",
     "OPENROUTER_API_KEY": "$OPENROUTER_API_KEY"
   }

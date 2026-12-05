@@ -1,22 +1,22 @@
 ---
-title: "[I] Integration Layer"
+title: "integration — Integration & Memory"
 description: "Universal integration: JSON, SQLite/Turso & Postgres/Neon/Supabase memory, 2026 pgvector/Pinecone RAG, context, libs, repos, APIs & webhooks"
 icon: "database"
 ---
 
 ## Overview
 
-Layer **`[I]`** (`src/layers/integration/`) handles all external and persistent integrations via dedicated subfolders:
+Layer **`integration`** *(or shorthand `I`)* in `src/layers/integration/` handles all external and persistent integrations via dedicated subfolders:
 - `memory/` + `memory/adapters/` — Session & state persistence
 - `knowledge/` + `knowledge/sources/` + `embeddings.ts` — Local docs & 2026 Vector RAG
-- `context/context.ts` — `ContextManager` (`I.context`)
+- `context/context.ts` — `ContextManager` (`integration.context`)
 - `lib/loader.ts` — Dynamic `npm`, local, and builtin module loading as `AgentTool`s
 - `repo/` — Local Git & remote GitHub repository context
-- `connectors/` — Direct REST/HTTP APIs (`I.apis`) and outbound Webhooks (`I.webhooks`)
+- `connectors/` — Direct REST/HTTP APIs (`integration.apis`) and outbound Webhooks (`integration.webhooks`)
 
 ---
 
-## 1. Memory Backends (`I.memory`)
+## 1. Memory Backends (`integration.memory`)
 
 | Backend | Target Example | Storage Engine |
 |---|---|---|
@@ -28,13 +28,13 @@ Layer **`[I]`** (`src/layers/integration/`) handles all external and persistent 
 
 ---
 
-## 2. Knowledge & 2026 Vector RAG (`I.knowledge`)
+## 2. Knowledge & 2026 Vector RAG (`integration.knowledge`)
 
 Supports local `.md`/`.txt`/`.json` files **and** semantic vector search via `search_knowledge`:
 
 ```ts
 // Local / Cloud pgvector (Docker pgvector 0.8+, Neon, Supabase) — HNSW cosine <=>
-I = {
+integration = {
   knowledge: {
     vector: "neon", // or "supabase" or "postgresql://..."
     embedModel: "sarvam/embeddinggemma-2",
@@ -44,7 +44,7 @@ I = {
 };
 
 // Open-source pg_pinecone (PostgreSQL extension: CREATE EXTENSION pg_pinecone + USING pinecone)
-I = {
+integration = {
   knowledge: {
     vector: "pg_pinecone", // reads $PINECONE_POSTGRES_URL or $DATABASE_URL
     pineconeMode: "local", // "local" (open-source PG vector index) | "remote"
@@ -55,7 +55,7 @@ I = {
 };
 
 // Keyless Pinecone Local Docker (ghcr.io/pinecone-io/pinecone-index -> http://127.0.0.1:5081)
-I = {
+integration = {
   knowledge: {
     vector: "pinecone-local", // no API key required for local Docker HTTP
     indexHost: "http://127.0.0.1:5081",
@@ -65,7 +65,7 @@ I = {
 };
 
 // Cloud Pinecone (2026-07 REST API with X-Pinecone-Api-Version)
-I = {
+integration = {
   knowledge: {
     vector: "pinecone",
     indexHost: "$PINECONE_INDEX_HOST",
@@ -77,10 +77,10 @@ I = {
 
 ---
 
-## 3. Runtime Context (`I.context`), Direct APIs (`I.apis`) & Webhooks (`I.webhooks`)
+## 3. Runtime Context (`integration.context`), Direct APIs & Webhooks
 
 ```ts
-I = {
+integration = {
   memory: "sqlite://.liate/ops.db#main",
   context: { org: "OpenLiate", region: "India" },
   apis: {
@@ -92,4 +92,4 @@ I = {
 };
 ```
 
-`ContextManager` merges `I.context` with per-run `options.context` into `<context>...</context>` and `AgentContext.state.context`, while `connectors/registry.ts` exposes `api_<name>` and `webhook_<name>` tools automatically.
+`ContextManager` merges `integration.context` with per-run `options.context` into `<context>...</context>` and `AgentContext.state.context`, while `connectors/registry.ts` exposes `api_<name>` and `webhook_<name>` tools automatically.

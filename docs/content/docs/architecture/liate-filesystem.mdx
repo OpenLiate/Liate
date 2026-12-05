@@ -1,0 +1,131 @@
+---
+title: ".liate Filesystem & Sandbox"
+description: "Unified .liate directory layout, LIATE_HOME resolution, resolveSafePath traversal guards, builtin:fs workspace tool, and SandboxConfig policies"
+icon: "folder-open"
+---
+
+## Overview
+
+OpenLiate stores runtime state cleanly inside a workspace `.liate/` directory (`src/core/fs.ts` in TypeScript and `sdk/python/src/liate/fs.py` in Python) while protecting files with strict confinement and Layer `environment` `SandboxConfig` rules.
+
+---
+
+## 1. Standard `.liate/` Directory Layout
+
+`resolveLiateRoot()` checks `process.env.LIATE_HOME` (or Python `os.environ.get("LIATE_HOME")`) first and defaults to `<cwd>/.liate/`. Use `resolveUserLiateRoot()` for `~/.liate/`.
+
+| Path (`resolveLiateSubdir`) | Purpose | Managed By |
+| :--- | :--- | :--- |
+| `.liate/logs/` | Append-only redacted JSONL audit logs per agent | `AgentLogger` (`logs.ts` / `logs.py`) |
+| `.liate/checkpoints/` | Disk-persisted HITL tool & plan approval checkpoints | `CheckpointStore` |
+| `.liate/sessions/` | Local JSON and SQLite session / durable run stores | `integration.memory`, `DurableRunStore` |
+| `.liate/versions/` | Immutable SHA-256 agent spec snapshots (zero secrets) | `AgentVersionControl` |
+| `.liate/skills/` | Resolved and installed `SKILL.md` directories | `SkillResolver` |
+
+> **Sensitive Configuration Files:** `.liate/.env`, `.liate/config.json`, `.liate/config.env`, and `.liate/mcp.json` (alongside `.env`, `.env.*`, `.npmrc`, `.netrc`, `.git-credentials`, SSH keys, `.pem`/`.key`/`.p12`/`.pfx`, `/.ssh/`, and `/.git/config`) are blocked automatically by `isSensitiveFilePath()` unless `allowSensitiveFiles: true` is explicitly configured.
+
+---
+
+## 2. Core Filesystem & Confinement Helpers (`src/core/fs.ts` / `fs.py`)
+
+Both SDKs expose identical confinement and atomic-write utilities:
+
+```typescript TypeScript
+import {
+  resolveLiateRoot,
+  resolveLiateSubdir,
+  resolveLiateFile,
+  resolveSafePath,
+  isSensitiveFilePath,
+  writeFileAtomic,
+  writeJsonAtomic
+} from "@openliate/liate";
+
+const logsDir = resolveLiateSubdir("logs");          // <cwd>/.liate/logs (or $LIATE_HOME/logs)
+const target = resolveSafePath("docs/report.md");    // Blocks .. traversal, cross-drive, and symlink escapes
+await writeJsonAtomic(resolveLiateFile("state.json"), { ready: true });
+```
+
+```python Python
+from liate import (
+    resolve_liate_root,
+    resolve_liate_subdir,
+    resolve_liate_file,
+    resolve_safe_path,
+    write_file_atomic,
+    write_json_atomic,
+)
+
+logs_dir = resolve_liate_subdir("logs")
+safe_target = resolve_safe_path("docs/report.md")
+write_json_atomic(resolve_liate_file("state.json"), {"ready": True})
+```
+
+---
+
+## 3. Built-In Workspace Tool (`builtin:fs`)
+
+Add `"builtin:fs"` inside Layer `tools` (or `"builtin:*"`) so an agent can safely inspect and edit files inside the active workspace without spawning an external MCP process:
+
+```typescript TypeScript
+import { liate } from "@openliate/liate";
+
+export class WorkspaceAuditorAgent extends liate {
+  llm = "sarvam/sarvam-105b";
+  integration = { memory: "sessions/workspace-auditor" };
+  agent = {
+    name: "workspace-auditor",
+    intent: "Inspect workspace files, read configs, and locate symbols safely.",
+    maxSteps: 6
+  };
+  tools = ["builtin:fs"];
+  environment = {
+    SARVAM_API_KEY: "$SARVAM_API_KEY",
+    sandbox: {
+      readOnlyFs: true,
+      allowedPaths: ["src", "docs", "package.json"],
+      deniedPaths: [".env", "secrets"]
+    }
+  };
+}
+```
+
+### Supported `fs` Tool Actions
+
+| Action | Key Arguments | Behavior |
+| :--- | :--- | :--- |
+| `list` | `path`, `recursive`, `maxEntries` (default `80`, max `250`) | Lists files and directories while skipping `node_modules`, `.git`, `dist`, `__pycache__`, and `.venv` |
+| `read` | `path`, `startLine`, `endLine`, `maxChars` (default `32768`, max `262144`) | Reads UTF-8 text files with optional 1-based line slicing |
+| `stat` | `path` | Reports existence, `file` / `dir` kind, size in bytes, and ISO modification timestamp |
+| `search` | `path`, `query`, `maxEntries` (default `40`, max `200`) | Case-insensitive search across text files (`<= 512 KB`, skipping binaries and sandbox-blocked paths) |
+| `write` | `path`, `content` | Atomic temp-file-and-rename UTF-8 write; requires writes enabled (`readOnlyFs: false` or `LIATE_FS_ALLOW_WRITE=true`) |
+| `mkdir` | `path` | Recursive directory creation inside workspace; requires write permission |
+
+---
+
+## 4. Layer `environment` `SandboxConfig` Policy
+
+Configure `SandboxConfig` under `environment.sandbox` (or pass `sandbox` per execution in `options`) — enforced purely via Web-Standard rules (`src/layers/environment/sandbox/guard.ts`) alongside runtime confinement:
+
+```typescript
+environment = {
+  SARVAM_API_KEY: "$SARVAM_API_KEY",
+  sandbox: {
+    denyNetwork: false,
+    allowedDomains: ["api.sarvam.ai", "api.github.com"],
+    denyFs: false,
+    readOnlyFs: true,
+    allowedPaths: ["src", "docs"],
+    deniedPaths: ["secrets", "private"],
+    allowSensitiveFiles: false,
+    timeoutMs: 30000
+  }
+};
+```
+
+### Environment Variable Overrides for `builtin:fs`
+
+* `LIATE_HOME`: Custom directory root replacing `<cwd>/.liate`.
+* `LIATE_FS_ALLOW_WRITE=true`: Enables `write` and `mkdir` actions when no explicit `sandbox.readOnlyFs` override is set.
+* `LIATE_FS_DENY=true`: Disables all filesystem tool operations (`denyFs: true`).
+* `LIATE_FS_ALLOWED_PATHS=src,docs`: Comma-separated list of permitted workspace prefixes.

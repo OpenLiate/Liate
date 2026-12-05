@@ -1,16 +1,16 @@
 {
-  "L": "sarvam/sarvam-105b",
-  "I": {
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
     "memory": "sessions/zod-validation-session"
   },
-  "A": {
+  "agent": {
     "name": "zod-guard-agent",
     "version": "1.0.0",
     "intent": "Autonomous Schema Integrity & Data Validation Guard Agent powered by Zod via OpenLiate.",
     "maxSteps": 5
   },
-  "T": {},
-  "E": {
+  "tools": {},
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY",
     "MAX_TURNS": "5"
   }

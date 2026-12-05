@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { readJsonSafeSync, resolveLiateSubdir, sanitizeFileSlug, writeJsonAtomicSync } from "@/core/fs";
 import type { AgentVersionDiff, AgentVersionSnapshot } from "@/layers/agent/types";
 import { diffAgentSnapshots } from "@/layers/agent/versioning/diff";
 
@@ -33,27 +34,31 @@ export class AgentVersionControl {
     if (baseDir !== ":memory:") {
       this.baseDir = baseDir
         ? resolve(process.cwd(), baseDir)
-        : resolve(process.cwd(), ".liate", "versions");
+        : resolveLiateSubdir("versions");
     }
   }
 
   /**
-   * Strips Layer [E] secrets and normalizes L · I · A · T into a snapshot-safe spec.
+   * Strips Layer [E] secrets and normalizes L · I · A · T (or lowercase/TitleCase aliases) into a snapshot-safe spec.
    */
-  public static sanitizeSpec(spec: { L: any; I?: any; A: any; T?: any }): AgentVersionSnapshot["spec"] {
-    const aObj = typeof spec.A === "string" ? { name: spec.A } : { ...(spec.A || {}) };
+  public static sanitizeSpec(spec: Record<string, any>): AgentVersionSnapshot["spec"] {
+    const rawL = spec.L ?? spec.LLM ?? spec.llm;
+    const rawI = spec.I ?? spec.Integration ?? spec.integration;
+    const rawA = spec.A ?? spec.Agent ?? spec.agent;
+    const rawT = spec.T ?? spec.Tools ?? spec.tools;
+    const aObj = typeof rawA === "string" ? { name: rawA } : { ...(rawA || {}) };
     return {
-      L: canonicalize(spec.L),
-      I: spec.I ? canonicalize(spec.I) : {},
+      L: canonicalize(rawL),
+      I: rawI ? canonicalize(rawI) : {},
       A: canonicalize(aObj),
-      T: spec.T ? canonicalize(spec.T) : []
+      T: rawT ? canonicalize(rawT) : []
     };
   }
 
   /**
    * Computes a deterministic 12-char SHA-256 fingerprint of an agent's L · I · A · T spec.
    */
-  public static hashSpec(spec: { L: any; I?: any; A: any; T?: any }): string {
+  public static hashSpec(spec: Record<string, any>): string {
     const clean = AgentVersionControl.sanitizeSpec(spec);
     return createHash("sha256")
       .update(JSON.stringify(clean))
@@ -63,15 +68,14 @@ export class AgentVersionControl {
 
   private getAgentDir(agentName: string): string | undefined {
     if (!this.baseDir) return undefined;
-    const safeName = agentName.replace(/[^a-zA-Z0-9._-]/g, "_");
-    return join(this.baseDir, safeName);
+    return join(this.baseDir, sanitizeFileSlug(agentName, "agent"));
   }
 
   /**
    * Commits a new immutable version snapshot for an agent.
    */
   public commit(
-    spec: { L: any; I?: any; A: any; T?: any },
+    spec: Record<string, any>,
     options: { version?: string; message?: string } = {}
   ): AgentVersionSnapshot {
     const sanitized = AgentVersionControl.sanitizeSpec(spec);
@@ -102,13 +106,8 @@ export class AgentVersionControl {
 
     const agentDir = this.getAgentDir(agentName);
     if (agentDir) {
-      mkdirSync(agentDir, { recursive: true });
-      const safeVer = version.replace(/[^a-zA-Z0-9._-]/g, "_");
-      writeFileSync(
-        join(agentDir, `${safeVer}.json`),
-        JSON.stringify(snapshot, null, 2) + "\n",
-        "utf-8"
-      );
+      const safeVer = sanitizeFileSlug(version, "0.0.1");
+      writeJsonAtomicSync(join(agentDir, `${safeVer}.json`), snapshot, true);
     }
 
     return snapshot;
@@ -122,13 +121,7 @@ export class AgentVersionControl {
     if (agentDir && existsSync(agentDir)) {
       const files = readdirSync(agentDir).filter((f) => f.endsWith(".json"));
       const loaded = files
-        .map((f) => {
-          try {
-            return JSON.parse(readFileSync(join(agentDir, f), "utf-8")) as AgentVersionSnapshot;
-          } catch {
-            return null;
-          }
-        })
+        .map((f) => readJsonSafeSync<AgentVersionSnapshot>(join(agentDir, f)))
         .filter((s): s is AgentVersionSnapshot => Boolean(s));
 
       loaded.sort((a, b) => a.timestamp.localeCompare(b.timestamp));

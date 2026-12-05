@@ -9,6 +9,7 @@ import { gnaniProvider } from "@/layers/llm/providers/gnani";
 import { ollamaProvider } from "@/layers/llm/providers/ollama";
 import { openrouterProvider } from "@/layers/llm/providers/openrouter";
 import { groqProvider } from "@/layers/llm/providers/groq";
+import { openaiProvider } from "@/layers/llm/providers/openai";
 import {
   deepgramProvider,
   deepgramIndiaProvider,
@@ -26,6 +27,7 @@ export const BUILTIN_PROVIDERS: ProviderDefinition[] = [
   ollamaProvider,
   openrouterProvider,
   groqProvider,
+  openaiProvider,
   deepgramProvider
 ];
 
@@ -46,7 +48,7 @@ export function listProviders(): ProviderDefinition[] {
 
 /**
  * Detects a provider slug from an unprefixed model name using registered modelPrefixes.
- * Defaults to "sarvam" when no registered prefix matches.
+ * Throws if no registered prefix matches so unprefixed models never silently route to the wrong provider.
  */
 export function detectProviderFromModel(modelName: string): string {
   const lower = modelName.toLowerCase();
@@ -55,11 +57,14 @@ export function detectProviderFromModel(modelName: string): string {
       return p.id;
     }
   }
-  return "sarvam";
+  const registered = BUILTIN_PROVIDERS.map((p) => p.id).join(", ");
+  throw new Error(
+    `[Liate Error]: Cannot infer provider for model '${modelName}'. Declare '<provider>/<model>' explicitly (registered: ${registered}).`
+  );
 }
 
 /**
- * Hub Resolver: Gateways for built-in providers and OpenAI-compatible custom gateways.
+ * Hub Resolver: Gateways for built-in providers and explicitly configured OpenAI-compatible gateways.
  */
 export class HubResolver {
   public static getBuiltinGateways(): Record<string, HubLLMDefinition> {
@@ -75,6 +80,14 @@ export class HubResolver {
     if (provider) {
       return toHubLLMDefinition(provider);
     }
-    return createOpenAICompatDefinition(providerName);
+    const upper = providerName.replace(/[^a-z0-9]/gi, "_").toUpperCase();
+    const envBaseUrl = typeof process !== "undefined" ? process.env[`${upper}_BASE_URL`]?.trim() : undefined;
+    if (envBaseUrl) {
+      return createOpenAICompatDefinition(providerName, envBaseUrl);
+    }
+    const registered = Array.from(PROVIDER_MAP.keys()).join(", ");
+    throw new Error(
+      `[Liate Error]: Unknown LLM provider '${providerName}'. Use a registered provider (${registered}) or pass explicit baseUrl/endpoint (or set ${upper}_BASE_URL).`
+    );
   }
 }

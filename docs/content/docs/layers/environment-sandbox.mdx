@@ -1,13 +1,14 @@
 ---
-title: "[E] Environment & Sandbox Layer"
+title: "environment — Environment & Sandbox"
 description: "Safe environment variable resolution, secret masking, and execution sandboxing"
 icon: "lock"
 ---
 
 ## Overview
 
-Layer **`[E]`** (`src/layers/environment/`) is modularized into:
+Layer **`environment`** *(or shorthand `E`)* in `src/layers/environment/` is modularized into:
 - `env/loader.ts` — `.env` / `.env.local` / `~/.liate` loading, `$VAR` expansion, and secret masking
+- `logs.ts` — `AgentLogger` structured JSONL agent logs (`.liate/logs`) with automatic secret redaction
 - `sandbox/guard.ts` — `assertSandboxNetworkAllowed()` and `runWithSandboxTimeout()`
 - `resolver.ts` — `EnvironmentResolver` facade
 
@@ -20,7 +21,7 @@ Variables prefixed with `$` are dynamically resolved from `process.env` or `.env
 
 ```json agent.json
 {
-  "E": {
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY",
     "GROQ_API_KEY": "$GROQ_API_KEY"
   }
@@ -30,6 +31,19 @@ Variables prefixed with `$` are dynamically resolved from `process.env` or `.env
 ### 2. Secret Masking
 `EnvironmentResolver.maskSecret()` redacts credentials (`sk_live_abcdef1234` → `sk_l***1234`) so secrets never leak in logs or snapshots.
 
-### 3. Sandboxing & Guardrails
-* **Domain Allowlisting & Network Lock**: `EnvironmentResolver.assertNetworkAllowed()` enforces `denyNetwork` and `allowedDomains`.
-* **Execution Timeouts**: `EnvironmentResolver.runWithTimeout()` and `sandboxTimeoutMs` in `ReActLoop` abort slow tool calls cleanly.
+### 3. Sandboxing & Guardrails (`SandboxConfig`)
+* **Network & Domain Allowlisting:** `assertSandboxNetworkAllowed()` enforces `denyNetwork` and `allowedDomains`.
+* **Filesystem & Path Policies:** `assertSandboxPathAllowed()` enforces `denyFs`, `readOnlyFs`, `allowedPaths`, `deniedPaths`, and credential file protection (`allowSensitiveFiles`). See [.liate Filesystem & Sandbox](/architecture/liate-filesystem).
+* **Execution Timeouts:** `runWithSandboxTimeout()` and `sandboxTimeoutMs` abort slow tool calls cleanly.
+
+### 4. Structured Agent Logs (`logs.ts`)
+Configure `environment.logs` (or `agent.logs`) cleanly:
+
+```ts
+environment = {
+  SARVAM_API_KEY: "$SARVAM_API_KEY",
+  logs: { target: ".liate/logs", level: "info" } // true | false | path | LogsConfig
+};
+```
+
+Inspect logs from code (`await agent.getLogs()`), CLI (`liate logs [agent] --run <id> --json`), or Hono server (`GET /logs?agent=...&minLevel=info`). All `$VAR` secret values and sensitive keys (`apiKey`, `token`, `Bearer ...`) are redacted automatically.

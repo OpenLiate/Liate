@@ -5,6 +5,7 @@
  */
 
 import { randomBytes } from "node:crypto";
+import { VERSION } from "@/core/version";
 
 export type SpanKind = "agent" | "llm" | "tool" | "eval" | "internal";
 
@@ -219,7 +220,7 @@ export class Tracer {
           },
           scopeSpans: [
             {
-              scope: { name: "@openliate/liate", version: "0.3.5" },
+              scope: { name: "@openliate/liate", version: VERSION },
               spans: this.spans.map((s) => ({
                 traceId: s.traceId,
                 spanId: s.spanId,

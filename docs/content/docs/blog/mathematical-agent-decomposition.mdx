@@ -16,20 +16,24 @@ We apply this mathematical philosophy to autonomous artificial intelligence.
 Agent = L ∘ I ∘ A ∘ T ∘ E
 ```
 
-1. **L — Large Models Layer**: Pluggable reasoning backends (Sarvam AI, Ollama, OpenAI, Anthropic).
-2. **I — Integration & Memory**: Short-term conversation buffers, long-term episodic vector storage, and structured SQL state.
-3. **A — Agent Reasoning Loop**: Explicit ReAct (Thought → Action → Observation) cycle with bounded recursion guards.
-4. **T — Tools & MCP**: Native Model Context Protocol (v2) client supporting local stdio processes and remote SSE/HTTP tool servers.
-5. **E — Environment & Sandbox**: Isolated process sandboxes, secret masking, and deterministic ephemeral filesystems.
+1. **`llm` (`L` — Large Models):** Pluggable reasoning backends (Sarvam AI, Ollama, OpenAI, Anthropic, Groq).
+2. **`integration` (`I` — Integration & Memory):** Short-term conversation buffers, vector knowledge storage, and SQLite/Postgres state.
+3. **`agent` (`A` — Agent Reasoning Loop):** Explicit ReAct, `Step`, `Workflow`, `DAG`, `Graph`, and `Plan` execution with bounded guardrails.
+4. **`tools` (`T` — Tools & MCP):** Native Model Context Protocol (v2) client supporting local stdio processes and remote SSE/HTTP servers.
+5. **`environment` (`E` — Environment & Sandbox):** Isolated sandboxes, secret masking, and structured JSONL logs.
 
 ```json title="agent.json"
 {
-  "name": "RepoAuditor",
-  "L": "openai/gpt-4o",
-  "T": {
-    "fetch": { "command": "uvx", "args": ["mcp-server-fetch"] }
+  "llm": "openai/gpt-4o",
+  "integration": { "memory": "sessions/repo-auditor" },
+  "agent": {
+    "name": "repo_auditor",
+    "intent": "Audit repository architecture and dependencies."
   },
-  "A": { "strategy": "react" }
+  "tools": {
+    "fetch": { "command": "uvx", "args": ["mcp-server-fetch"], "tools": ["*"] }
+  },
+  "environment": { "OPENAI_API_KEY": "$OPENAI_API_KEY" }
 }
 ```
 

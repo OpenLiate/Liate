@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "openliate"
-version = "0.4.5"
+version = "0.5.0"
 description = "OpenLiate — Open Source OOP Framework for AI Agents · A Class is an Agent"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -23,7 +23,7 @@ keywords = [
     "liate",
     "agent",
     "autonomous-agents",
-    "sovereign-ai",
+    "agent-runtime",
     "mcp",
     "sarvamai",
     "aum",

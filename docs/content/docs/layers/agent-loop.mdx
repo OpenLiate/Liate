@@ -1,30 +1,30 @@
 ---
-title: "[A] Agent Harness, Skills, Sub-Agents & Versioning"
-description: "Autonomous ReAct loop, skills.sh integration, A.subAgents, and AI Agent Version Control"
+title: "agent — Harness, Skills & Sub-Agents"
+description: "Autonomous ReAct loop, skills.sh integration, agent.subAgents, and AI Agent Version Control"
 icon: "repeat"
 ---
 
 ## Overview
 
-Layer **`[A]`** (`src/layers/agent/`) defines the agent's identity, reasoning loop, skills, sub-agent orchestration, and version control:
+Layer **`agent`** *(or shorthand `A`)* in `src/layers/agent/` defines the agent's identity, reasoning loop, skills, sub-agent orchestration, and version control:
 - `harness/agent.ts` — `Agent` / `Harness` / `AgentHarness`
 - `loop/react.ts` — `ReActLoop` (Thought → Action → Observation → Final Answer + live SSE streaming)
 - `skills/` — `SkillResolver` + `sources/` (`local.ts`, `https.ts`, `skills-sh.ts`, `github.ts`)
-- `orchestration/subagent.ts` — `SubAgentRunner` (`A.subAgents`)
+- `orchestration/subagent.ts` — `SubAgentRunner` (`agent.subAgents`)
 - `versioning/` — `AgentVersionControl` (`commit`, `log`, `diff`, `checkout`)
 
 ---
 
-## Sub-Agents Under `A` (`A.subAgents`)
+## Sub-Agents Under `agent` (`agent.subAgents`)
 
-Sub-agents live cleanly under **`A`** and reference models in **`L`** via `modelTag` (never duplicating `L` inside `A`):
+Sub-agents live cleanly under **`agent`** *(or shorthand `A`)* and reference models in **`llm`** *(or `L`)* via `modelTag` (never duplicating model definitions inside `agent`):
 
 ```ts
 export class Coordinator extends liate {
-  L = { default: "sarvam/sarvam-105b", fast: "groq/qwen/qwen3.8-27b" };
-  A = {
+  llm = { default: "sarvam/sarvam-105b", fast: "groq/qwen/qwen3.8-27b" };
+  agent = {
     name: "Coordinator",
-    version: "0.3.5",
+    version: "0.5.0",
     intent: "Delegate research to subagent_researcher and write the final answer.",
     subAgents: [
       { name: "researcher", intent: "Gather verified facts.", modelTag: "fast", maxSteps: 3 },
@@ -38,7 +38,7 @@ Sub-agents run in isolated `:memory:` sessions — either autonomously as `subag
 
 ---
 
-## Skills (`A.skills` & `skills.sh`)
+## Skills (`agent.skills` & `skills.sh`)
 
 Resolve, install, and inject `SKILL.md` instructions (`agentskills.io` folder & YAML frontmatter `name:` convention) from local files/directories (e.g. `./skills/liate`), HTTPS URLs, GitHub, or the `skills.sh` ecosystem:
 
@@ -58,7 +58,7 @@ For LLM/agent documentation indexing, see `/llms.txt` in both the repository roo
 
 ## AI Agent Version Control (`AgentVersionControl`)
 
-Track immutable SHA-256 snapshots of an agent's `L · I · A · T` spec (never storing `E` secrets):
+Track immutable SHA-256 snapshots of an agent's `llm · integration · agent · tools` spec (never storing `environment` secrets):
 
 ```ts
 const vc = new AgentVersionControl();

@@ -1,6 +1,6 @@
 # OpenLiate (`Liate`) — Agent & Contributor Instructions
 
-**Doctrine:** `A Class is an Agent` · 5 canonical layers: **`L` (LLM) · `I` (Integration) · `A` (Agent) · `T` (Tools) · `E` (Environment)**.
+**Doctrine:** `A Class is an Agent` · 5 **LIATE** layers: standard properties **`llm` · `integration` · `agent` · `tools` · `environment`** *(1-letter shorthand `L` · `I` · `A` · `T` · `E` equally supported)*.
 
 - For authoring AI agents with OpenLiate (TypeScript/Python/JSON), follow [`skills/liate/SKILL.md`](./skills/liate/SKILL.md).
 - **Strict Layer `[L]` Rule:** Never add silent or hardcoded fallback LLM models anywhere in `src/` or `sdk/python/`. Models must always be declared explicitly or discovered dynamically from configured provider keys.

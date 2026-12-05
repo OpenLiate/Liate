@@ -1,6 +1,7 @@
-import fs from "node:fs";
 import path from "node:path";
+import { ensureDirSync, resolveLiateFile } from "@/core/fs";
 import type { RemoteSessionAdapter, SessionAdapterDefinition, SessionData } from "@/layers/integration/types";
+import { openSqliteDatabase } from "@/core/sqlite";
 
 function parseSqliteTarget(target: string): { isCloud: boolean; location: string; sessionId: string } {
   const [rawLocation, fragment] = target.split("#");
@@ -14,7 +15,9 @@ function parseSqliteTarget(target: string): { isCloud: boolean; location: string
   }
 
   let filePath = rawLocation.replace(/^sqlite:\/\//, "");
-  if (filePath !== ":memory:" && !path.isAbsolute(filePath)) {
+  if (filePath === ".liate/sessions.db" || filePath === ".liate\\sessions.db") {
+    filePath = resolveLiateFile("sessions.db");
+  } else if (filePath !== ":memory:" && !path.isAbsolute(filePath)) {
     filePath = path.resolve(process.cwd(), filePath);
   }
   return {
@@ -30,10 +33,9 @@ function createLocalSqliteAdapter(dbPath: string): RemoteSessionAdapter {
   async function getDb() {
     if (dbInstance) return dbInstance;
     if (dbPath !== ":memory:") {
-      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+      ensureDirSync(path.dirname(dbPath));
     }
-    const mod = await import("bun:sqlite");
-    const db = new mod.Database(dbPath);
+    const db = await openSqliteDatabase(dbPath);
     db.run(`
       CREATE TABLE IF NOT EXISTS liate_sessions (
         session_id TEXT PRIMARY KEY,

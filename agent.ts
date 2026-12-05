@@ -1,28 +1,29 @@
 import { liate } from "./src/liate";
 
-export class FrontierAgent extends liate {
-  // [L] Large Models: Native Routing across Sovereign & 65+ Frontier AI Models:
+export class StarterAgent extends liate {
+  // Large Models: Native Routing across Indic & 65+ Multi-Provider AI Models:
   // - "sarvam/sarvam-105b" (Sarvam AI Indic Foundation Model - Startup Program 2026)
-  // - "sarvam/sarvam-prism" (Sarvam AI Nov 2026 Frontier Decision & System-1 LoRA Model ~44ms)
+  // - "sarvam/sarvam-prism" (Sarvam AI System-1 Decision & LoRA Model ~44ms)
   // - "sarvam/sarvam-30b" | "sarvam/bulbul-v4" | "sarvam/saaras-v4"
   // - "gnani/prisma-v3" (Gnani AI STT 10+ Indic Languages) | "gnani/timbre-v3" (Gnani AI TTS Multilingual)
-  // - "neon/gemini-2.5-pro" | "neon/gemini-2.5-flash" (Google Gemini Frontier Series)
-  // - "neon/claude-3-7-sonnet" | "neon/claude-3-5-haiku" (Anthropic Frontier Series)
-  // - 65+ Frontier AI Models via Neon AI Gateway with JEV System-One Heuristic Routing
-  L = "sarvam/sarvam-105b";
+  // - "neon/gemini-2.5-pro" | "neon/gemini-2.5-flash" (Google Gemini Series)
+  // - "neon/claude-3-7-sonnet" | "neon/claude-3-5-haiku" (Anthropic Series)
+  // - 65+ AI Models via Neon AI Gateway with JEV System-One Heuristic Routing
+  llm = "sarvam/sarvam-105b";
 
-  // [I] Integration: Co-located Persistent Memory & Knowledge Context
-  I = { memory: "sessions/agentyaan" };
+  // Integration: Co-located Persistent Memory & Knowledge Context
+  integration = { memory: "sessions/agentyaan" };
 
-  // [A] Agent Harness: Autonomous ReAct Loop Layer (OOP Encapsulated)
-  A = { 
+  // Agent Harness: Autonomous ReAct Loop Layer (OOP Encapsulated)
+  agent = { 
     name: "agentyaan", 
-    intent: "Frontier Sovereign AI Agent · Built on Liate · Selected for India's Sarvam AI Startup Program 2026", 
+    version: "0.5.0",
+    intent: "OOP AI Agent · Built on Liate · Selected for India's Sarvam AI Startup Program 2026", 
     maxSteps: 5 
   };
 
-  // [T] Tools: Model Context Protocol (Anthropic MCP v2 stdio uvx/npx & Remote HTTP/SSE)
-  T = {
+  // Tools: Model Context Protocol (Anthropic MCP v2 stdio uvx/npx & Remote HTTP/SSE)
+  tools = {
     // Local Stdio MCP: Sarvam AI Indic STT, TTS & Document tools
     sarvam_ai: {
       command: "uvx",
@@ -40,8 +41,8 @@ export class FrontierAgent extends liate {
     }
   };
 
-  // [E] Environment: Enterprise Sandbox Guardrails & Secret Masking
-  E = { 
+  // Environment: Enterprise Sandbox Guardrails & Secret Masking
+  environment = { 
     SARVAM_API_KEY: "$SARVAM_API_KEY",
     BOLNA_API_KEY: "$BOLNA_API_KEY",
     GNANI_API_KEY: "$GNANI_API_KEY",
@@ -50,12 +51,12 @@ export class FrontierAgent extends liate {
 }
 
 async function main() {
-  const agent = new FrontierAgent();
+  const agent = new StarterAgent();
   console.log("=== [agent.ts] Agent Unified Module (AUM) ===");
   console.log(JSON.stringify(agent.toModule(), null, 2));
 
-  console.log("\n=== [agent.ts] Executing Frontier Agent 'agentyaan' via OM Runtime ===");
-  const result = await agent.run("Introduce Mission AgentYaan and explain why sovereign OOP AI agents matter for India.");
+  console.log("\n=== [agent.ts] Executing Agent 'agentyaan' via OM Runtime ===");
+  const result = await agent.run("Introduce Mission AgentYaan and explain how modular OOP AI agents work in Liate.");
   console.log("\nAgent Output:\n" + result.text);
   console.log(`\nModel: ${result.model} | Latency: ${result.durationMs}ms | Steps: ${result.totalSteps}`);
 }

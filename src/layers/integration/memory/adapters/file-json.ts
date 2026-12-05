@@ -1,4 +1,5 @@
 import path from "node:path";
+import { resolveLiateSubdir } from "@/core/fs";
 import type { SessionAdapterDefinition } from "@/layers/integration/types";
 
 export const fileJsonSessionAdapter: SessionAdapterDefinition = {
@@ -7,16 +8,18 @@ export const fileJsonSessionAdapter: SessionAdapterDefinition = {
   matches: (target?: string) => Boolean(target && target.trim().length > 0),
   create: (target?: string) => {
     const raw = (target || "default").trim();
-    let normalized = raw.endsWith(".json") ? raw : `${raw}.json`;
+    const normalized = raw.endsWith(".json") ? raw : `${raw}.json`;
 
     let filePath: string;
     if (!path.isAbsolute(normalized)) {
-      if (normalized.startsWith("sessions/") || normalized.startsWith("sessions\\")) {
-        normalized = path.join(".liate", normalized);
-      } else if (!normalized.startsWith(".liate")) {
-        normalized = path.join(".liate", "sessions", normalized);
+      if (normalized.startsWith(".liate/") || normalized.startsWith(".liate\\")) {
+        filePath = path.resolve(process.cwd(), normalized);
+      } else if (normalized.startsWith("sessions/") || normalized.startsWith("sessions\\")) {
+        const sub = normalized.slice("sessions/".length);
+        filePath = path.join(resolveLiateSubdir("sessions"), sub);
+      } else {
+        filePath = path.join(resolveLiateSubdir("sessions"), normalized);
       }
-      filePath = path.resolve(process.cwd(), normalized);
     } else {
       filePath = normalized;
     }

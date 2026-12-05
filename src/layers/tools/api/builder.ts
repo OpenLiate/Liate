@@ -11,7 +11,7 @@ function interpolateEnv(value: string, env: Record<string, string | undefined>):
  */
 export function createApiTool(
   spec: ApiToolSpec,
-  customEnv: Record<string, string | undefined> = process.env
+  customEnv: Record<string, string | undefined> = (typeof process !== "undefined" && process.env ? process.env : {})
 ): AgentTool {
   const method = (spec.method || "GET").toUpperCase();
   const placeholders = Array.from(spec.url.matchAll(/\{([a-zA-Z0-9_]+)\}/g)).map((m) => m[1]);

@@ -7,6 +7,7 @@ export const sarvamProvider: ProviderDefinition = {
   baseUrl: () => "https://api.sarvam.ai/v2",
   systemOneEndpoint: () => "https://api.sarvam.ai/v2/systemone",
   envKeys: ["SARVAM_API_KEY"],
+  modelPrefixes: ["sarvam", "bulbul", "saaras", "mayura"],
   defaultHeaders: () => ({
     "api-subscription-key": "$SARVAM_API_KEY",
     Authorization: "Bearer $SARVAM_API_KEY",

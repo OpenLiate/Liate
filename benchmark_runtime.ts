@@ -1,12 +1,12 @@
 import { liate } from "./src/liate";
 import { performance } from "perf_hooks";
 
-class SovereignAgent extends liate {
-  L = "sarvam/sarvam-105b";
-  I = { memory: "sessions/benchmark-agent" };
-  A = { name: "benchmark_agent", intent: "Benchmark Agent Performance", maxSteps: 3 };
-  T = {};
-  E = { SARVAM_API_KEY: "$SARVAM_API_KEY" };
+class BenchAgent extends liate {
+  llm = "sarvam/sarvam-105b";
+  integration = { memory: "sessions/benchmark-agent" };
+  agent = { name: "benchmark_agent", intent: "Benchmark Agent Performance", maxSteps: 3 };
+  tools = {};
+  environment = { SARVAM_API_KEY: "$SARVAM_API_KEY" };
 }
 
 async function runRuntimeFrameworkBenchmark() {
@@ -25,7 +25,7 @@ async function runRuntimeFrameworkBenchmark() {
   const bootStart = performance.now();
 
   for (let i = 0; i < BOOT_ITERATIONS; i++) {
-    const a = new SovereignAgent();
+    const a = new BenchAgent();
     const mod = a.toModule();
     if (!mod.L) throw new Error("AUM serialization failed");
   }
@@ -51,11 +51,11 @@ async function runRuntimeFrameworkBenchmark() {
   const agents = await Promise.all(
     Array.from({ length: SWARM_SIZE }, async (_, idx) => {
       class WorkerAgent extends liate {
-        L = "sarvam/sarvam-105b";
-        I = { memory: `sessions/swarm-worker-${idx}` };
-        A = { name: `worker_${idx}`, intent: "Swarm Worker", maxSteps: 2 };
-        T = {};
-        E = {};
+        llm = "sarvam/sarvam-105b";
+        integration = { memory: `sessions/swarm-worker-${idx}` };
+        agent = { name: `worker_${idx}`, intent: "Swarm Worker", maxSteps: 2 };
+        tools = {};
+        environment = {};
       }
       const worker = new WorkerAgent();
       return worker.toModule();
@@ -69,8 +69,8 @@ async function runRuntimeFrameworkBenchmark() {
   // TEST 3: REAL LIVE INFERENCE & EXECUTION (SARVAM 105B LIVE NETWORK CALL)
   // ---------------------------------------------------------------------------
   console.log("🧪 TEST 3: Real Live Model Inference & OM Step-Loop Execution (Sarvam 105B)...");
-  const agent = new SovereignAgent();
-  const prompt = "Explain in exactly 2 bullet points why sovereign AI matters for India.";
+  const agent = new BenchAgent();
+  const prompt = "Explain in 2 bullet points why self-hosted Indic OOP AI agents matter.";
   console.log(`   💬 Live Prompt: "${prompt}"`);
 
   const liveStart = performance.now();
@@ -98,7 +98,7 @@ async function runRuntimeFrameworkBenchmark() {
       "Framework Boot Overhead": `${avgBootMicroseconds.toFixed(2)} µs`,
       "Throughput (Agents/sec)": `${opsPerSec.toLocaleString()} ops/s`,
       "Cold Start Footprint": "< 25 KB",
-      Architecture: "Zero-dependency OOP (L.I.A.T.E)"
+      Architecture: "Zero-dependency OOP (llm · integration · agent · tools · environment)"
     },
     {
       Framework: "LangChain (AgentExecutor)",

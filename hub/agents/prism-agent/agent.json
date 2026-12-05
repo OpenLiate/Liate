@@ -1,16 +1,16 @@
 {
-  "L": "sarvam/sarvam-prism",
-  "I": {
+  "llm": "sarvam/sarvam-prism",
+  "integration": {
     "memory": "sessions/prism-agent"
   },
-  "A": {
+  "agent": {
     "name": "prism-agent",
     "version": "1.0.0",
     "intent": "Evaluate user login attempts and security context to detect anomalies, credential risk, and authorize secure access",
     "maxSteps": 1
   },
-  "T": [],
-  "E": {
+  "tools": [],
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@openliate/liate",
-  "version": "0.4.5",
+  "version": "0.5.0",
   "description": "LIATE — Open Source OOP Framework for AI Agents · A Class is an Agent",
   "type": "module",
   "main": "./dist/liate.js",
@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/types/liate.d.ts",
       "import": "./dist/liate.js"
+    },
+    "./wasm": {
+      "types": "./dist/types/runtime/wasm.d.ts",
+      "import": "./dist/runtime/wasm.js"
     }
   },
   "bin": {
@@ -19,16 +23,19 @@
     "dist/liate.js",
     "dist/runtime",
     "dist/types",
+    "liate.schema.json",
     "src",
     "hub"
   ],
   "scripts": {
     "test": "bun test",
-    "build": "bun run build:bin && bun run build:cli && bun run build:runtime && bun run build:hono && bun run build:sdk && bun run build:types",
+    "build": "bun run build:bin && bun run build:cli && bun run build:runtime && bun run build:hono && bun run build:wasm && bun run build:sdk && bun run build:types && bun run build:schema",
+    "build:schema": "bun run scripts/build-schema.mjs",
     "build:types": "node scripts/build-types.mjs",
     "build:bin": "bun build ./src/cli/index.ts --target node --format esm --outfile dist/bin.js",
     "build:cli": "bun build ./src/cli/index.ts --compile --outfile dist/cli/liate",
     "build:runtime": "bun build ./src/runtime/hono.ts --target node --format esm --outfile dist/runtime/index.js",
+    "build:wasm": "bun build ./src/runtime/wasm.ts --target browser --format esm --outfile dist/runtime/wasm.js",
     "build:sdk": "bun build ./src/liate.ts --target node --format esm --outfile dist/liate.js",
     "build:compile": "bun build ./src/liate.ts --compile --outfile dist/liate",
     "compile": "bun run build:compile",
@@ -37,7 +44,8 @@
     "build:hono": "bun build ./src/runtime/hono.ts --target bun --format esm --outfile dist/runtime/hono.js",
     "pack:all": "node scripts/packer.mjs",
     "publish:all": "node scripts/publisher.mjs",
-    "bump": "node scripts/bump.mjs"
+    "bump": "node scripts/bump.mjs",
+    "version:check": "node scripts/bump.mjs --check"
   },
   "dependencies": {
     "@hono/node-server": "2.1.5",
@@ -59,7 +67,7 @@
     "ai-agents",
     "oop-framework",
     "autonomous-agents",
-    "sovereign-ai",
+    "agent-runtime",
     "agent-platform",
     "runtime",
     "mcp",

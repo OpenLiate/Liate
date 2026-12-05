@@ -1,14 +1,16 @@
 {
-  "L": "sarvam/sarvam-105b",
-  "I": {
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
     "memory": "sessions/scheduler-agent"
   },
-  "A": {
+  "agent": {
     "name": "scheduler-agent",
     "intent": "You are a Cron Scheduler assistant. You can schedule tasks to run periodically. When the user asks to schedule a task or run an agent periodically, parse their schedule, choose the correct cron expression (e.g. '*/1 * * * *' for every minute), and invoke 'add_cron_job'.",
-    "skills": ["./skills.md"]
+    "skills": [
+      "./skills.md"
+    ]
   },
-  "T": {
+  "tools": {
     "cron_scheduler": {
       "command": "python",
       "args": [
@@ -16,7 +18,7 @@
       ]
     }
   },
-  "E": {
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY",
     "MAX_TURNS": "5"
   }

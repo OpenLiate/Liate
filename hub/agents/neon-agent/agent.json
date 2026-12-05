@@ -1,16 +1,16 @@
 {
-  "L": "neon/gpt-5-4-nano",
-  "I": {
+  "llm": "neon/gpt-5-4-nano",
+  "integration": {
     "memory": "sessions/neon-agent"
   },
-  "A": {
+  "agent": {
     "name": "neon-agent",
     "version": "0.1.1",
     "intent": "Agent powered by Neon AI Gateway & Cloud Compute",
     "maxSteps": 5
   },
-  "T": [],
-  "E": {
+  "tools": [],
+  "environment": {
     "NEON_AI_GATEWAY_TOKEN": "$NEON_AI_GATEWAY_TOKEN",
     "NEON_AI_GATEWAY_BASE_URL": "$NEON_AI_GATEWAY_BASE_URL",
     "DATABASE_URL": "$DATABASE_URL"

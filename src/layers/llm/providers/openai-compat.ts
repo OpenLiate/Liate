@@ -18,8 +18,8 @@ export function resolveProviderApiKey(
 
   if (!key && typeof process !== "undefined" && process.env) {
     if (typeof provider === "string") {
-      const upper = provider.toUpperCase();
-      key = process.env[`${upper}_API_KEY`] || process.env.OPENAI_API_KEY || process.env.SARVAM_API_KEY;
+      const upper = provider.replace(/[^a-z0-9]/gi, "_").toUpperCase();
+      key = process.env[`${upper}_API_KEY`];
     } else {
       for (const envVar of provider.envKeys) {
         if (process.env[envVar]) {
@@ -89,18 +89,20 @@ export function toHubLLMDefinition(provider: ProviderDefinition): HubLLMDefiniti
 }
 
 /**
- * Generic OpenAI-compatible fallback definition for custom or unlisted providers.
+ * Builds an explicit OpenAI-compatible HubLLMDefinition for a custom baseUrl.
  */
-export function createOpenAICompatDefinition(providerName: string): HubLLMDefinition {
+export function createOpenAICompatDefinition(providerName: string, baseUrl: string): HubLLMDefinition {
+  const clean = cleanUrl(baseUrl);
+  const v1 = clean.endsWith("/v1") ? clean : `${clean}/v1`;
   return {
     name: providerName,
     provider: providerName,
     version: "v1",
-    base_url: "https://api.openai.com/v1",
-    endpoint: "https://api.openai.com/v1/chat/completions",
-    models_endpoint: "https://api.openai.com/v1/models",
+    base_url: v1,
+    endpoint: `${v1}/chat/completions`,
+    models_endpoint: `${v1}/models`,
     headers: {
-      Authorization: `Bearer $${providerName.toUpperCase()}_API_KEY`,
+      Authorization: `Bearer $${providerName.replace(/[^a-z0-9]/gi, "_").toUpperCase()}_API_KEY`,
       "Content-Type": "application/json"
     },
     features: {

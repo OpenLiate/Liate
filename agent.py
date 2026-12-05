@@ -16,29 +16,30 @@ sys.path.insert(0, os.path.abspath("sdk/python/src"))
 
 from liate import liate
 
-class FrontierAgent(liate):
-    # [L] Large Models: Native Routing across Sovereign & 65+ Frontier AI Models:
+class StarterAgent(liate):
+    # Large Models: Native Routing across Indic & 65+ Multi-Provider AI Models:
     # - "sarvam/sarvam-105b" (Sarvam AI Indic Foundation Model - Startup Program 2026)
-    # - "sarvam/sarvam-prism" (Sarvam AI Nov 2026 Frontier Decision & System-1 LoRA Model ~44ms)
+    # - "sarvam/sarvam-prism" (Sarvam AI System-1 Decision & LoRA Model ~44ms)
     # - "sarvam/sarvam-30b" | "sarvam/bulbul-v4" | "sarvam/saaras-v4"
     # - "gnani/prisma-v3" (Gnani AI STT 10+ Indic Languages) | "gnani/timbre-v3" (Gnani AI TTS Multilingual)
-    # - "neon/gemini-2.5-pro" | "neon/gemini-2.5-flash" (Google Gemini Frontier Series)
-    # - "neon/claude-3-7-sonnet" | "neon/claude-3-5-haiku" (Anthropic Frontier Series)
-    # - 65+ Frontier AI Models via Neon AI Gateway with JEV System-One Heuristic Routing
-    L = "sarvam/sarvam-105b"
+    # - "neon/gemini-2.5-pro" | "neon/gemini-2.5-flash" (Google Gemini Series)
+    # - "neon/claude-3-7-sonnet" | "neon/claude-3-5-haiku" (Anthropic Series)
+    # - 65+ AI Models via Neon AI Gateway with JEV System-One Heuristic Routing
+    llm = "sarvam/sarvam-105b"
 
-    # [I] Integration: Co-located Persistent Memory & Knowledge Context
-    I = {"memory": "sessions/agentyaan"}
+    # Integration: Co-located Persistent Memory & Knowledge Context
+    integration = {"memory": "sessions/agentyaan"}
 
-    # [A] Agent Harness: Autonomous ReAct Loop Layer (OOP Encapsulated)
-    A = {
+    # Agent Harness: Autonomous ReAct Loop Layer (OOP Encapsulated)
+    agent = {
         "name": "agentyaan",
-        "intent": "Frontier Sovereign AI Agent · Built on Liate · Selected for India's Sarvam AI Startup Program 2026",
+        "version": "0.5.0",
+        "intent": "OOP AI Agent · Built on Liate · Selected for India's Sarvam AI Startup Program 2026",
         "maxSteps": 5
     }
 
-    # [T] Tools: Model Context Protocol (Anthropic MCP v2 stdio uvx/npx & Remote HTTP/SSE)
-    T = {
+    # Tools: Model Context Protocol (Anthropic MCP v2 stdio uvx/npx & Remote HTTP/SSE)
+    tools = {
         # Local Stdio MCP: Sarvam AI Indic STT, TTS & Document tools
         "sarvam_ai": {
             "command": "uvx",
@@ -56,8 +57,8 @@ class FrontierAgent(liate):
         }
     }
 
-    # [E] Environment: Enterprise Sandbox Guardrails & Secret Masking
-    E = {
+    # Environment: Enterprise Sandbox Guardrails & Secret Masking
+    environment = {
         "SARVAM_API_KEY": os.environ.get("SARVAM_API_KEY", "$SARVAM_API_KEY"),
         "BOLNA_API_KEY": os.environ.get("BOLNA_API_KEY", "$BOLNA_API_KEY"),
         "GNANI_API_KEY": os.environ.get("GNANI_API_KEY", "$GNANI_API_KEY"),
@@ -65,14 +66,14 @@ class FrontierAgent(liate):
     }
 
 def main():
-    agent = FrontierAgent()
+    agent = StarterAgent()
     print("=== [agent.py] Agent Unified Module (AUM) ===")
     print(json.dumps(agent.to_module(), indent=2))
 
-    print("\n=== [agent.py] Executing Frontier Agent 'agentyaan' via OM Runtime ===")
+    print("\n=== [agent.py] Executing Agent 'agentyaan' via OM Runtime ===")
     try:
-        result = agent.run("Introduce Mission AgentYaan and explain why sovereign OOP AI agents matter for India.")
-        print("\nAgent Output:\n" + result.response)
+        result = agent.run("Introduce Mission AgentYaan and explain how modular OOP AI agents work in Liate.")
+        print("\nAgent Output:\n" + result.text)
     except ConnectionError as e:
         print("\nNote: Liate API daemon connection notice:")
         print(str(e))

@@ -1,37 +1,74 @@
 ---
-title: "Invoke Agent"
+title: "Invoke & Stream Agent"
 api: "POST /run"
-description: "Execute an autonomous agent on the fly with input prompt, session ID, and dynamic keys"
+description: "Execute, stream SSE tokens/steps via POST /stream, or run stateful chat via POST /chat"
+icon: "play"
 ---
+
+## `POST /run`
 
 ### Request Body
 
 ```json
 {
   "input": "Introduce yourself in one sentence and say Namaste",
-  "sessionId": "0192e3a1-7b82-7f91-8abc-123456789abc"
+  "path": "sarvam-agent"
 }
 ```
 
----
+Or pass an inline AUM spec (`spec` / `module`) using lowercase keys:
+
+```json
+{
+  "input": "Summarize today's release readiness",
+  "spec": {
+    "llm": "sarvam/sarvam-105b",
+    "integration": { "memory": ":memory:" },
+    "agent": { "name": "release-helper", "maxSteps": 4 }
+  }
+}
+```
 
 ### Response
 
 ```json 200 OK
 {
   "success": true,
-  "output": "Namaste! I am an autonomous sovereign agent powered by Sarvam AI.",
-  "thought": "The user requested an introduction in one sentence.",
+  "output": "Namaste! I am an autonomous AI agent powered by Sarvam AI.",
+  "thought": "The user requested a short introduction.",
   "steps": [
     {
       "step": 1,
       "thought": "Generating introduction with Sarvam 105B",
       "action": "answer",
-      "observation": "Namaste! I am an autonomous sovereign agent powered by Sarvam AI."
+      "observation": "Namaste! I am an autonomous AI agent powered by Sarvam AI."
     }
   ],
   "totalSteps": 1,
   "model": "sarvam/sarvam-105b",
+  "finishReason": "stop",
   "durationMs": 340
+}
+```
+
+> When executing a `MultiAgent` team (`agent.team`), the response also includes `mode`, `turns`, `handoffChain`, `blackboard`, and `agentOutputs`. When paused for HITL approval, `finishReason` is `"paused_for_approval"` alongside `checkpointId` and `pendingApproval`.
+
+---
+
+## `POST /stream` (Server-Sent Events)
+
+Emits real-time SSE frames for `start`, `token` (`{ text }`), `step` (`{ step, thought, toolCalls, toolResults }`), `message`, `done`, and `error`.
+
+---
+
+## `POST /chat` (Multi-Turn Session)
+
+Maintains per-`sessionId` in-memory `Session` history across repeated requests:
+
+```json
+{
+  "sessionId": "session-1",
+  "message": "Continue summarizing the test suite results",
+  "path": "sarvam-agent"
 }
 ```

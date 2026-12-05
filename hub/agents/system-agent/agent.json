@@ -1,15 +1,17 @@
 {
-  "L": "sarvam/sarvam-105b",
-  "I": {
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
     "memory": "sessions/system-agent"
   },
-  "A": {
+  "agent": {
     "name": "system-agent",
     "version": "1.0.0",
     "intent": "You are a system control assistant. You help manage OS power states, launch desktop applications, and perform searches on the local PC.",
-    "skills": ["./skills.md"]
+    "skills": [
+      "./skills.md"
+    ]
   },
-  "T": {
+  "tools": {
     "system_controller": {
       "command": "python",
       "args": [
@@ -17,7 +19,7 @@
       ]
     }
   },
-  "E": {
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY",
     "MAX_TURNS": "5"
   }

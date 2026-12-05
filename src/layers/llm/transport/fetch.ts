@@ -1,68 +1,62 @@
-import dns from "node:dns";
-import https from "node:https";
-import http from "node:http";
-
-try {
-  dns.setServers(["8.8.8.8", "1.1.1.1"]);
-} catch {}
-
 /**
- * Resilient HTTP client for Liate Layer [L].
- * Falls back to public DNS (8.8.8.8) with TLS SNI when local ISP DNS fails on branch hosts.
+ * HTTP fetch transport for Liate Layer [L] (pure Web-Standard: Bun, Node, Deno, Fastly Compute WASM).
+ * Retries transient 429 / 502 / 503 / 504 responses and transient network failures with bounded backoff.
+ * Never mutates global DNS or bypasses TLS certificate verification.
  */
-export async function resilientFetch(urlStr: string, options: any = {}): Promise<any> {
-  try {
-    return await fetch(urlStr, options);
-  } catch (err: any) {
-    if (err.message?.includes("ENOTFOUND") || err.code === "ENOTFOUND") {
-      try {
-        const u = new URL(urlStr);
-        const ips = await dns.promises.resolve4(u.hostname);
-        if (ips && ips.length > 0) {
-          return await new Promise((resolve, reject) => {
-            const isHttps = u.protocol === "https:";
-            const transport = isHttps ? https : http;
-            const port = u.port || (isHttps ? 443 : 80);
+const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
 
-            const req = transport.request({
-              host: ips[0],
-              servername: u.hostname,
-              port,
-              path: `${u.pathname}${u.search}`,
-              method: options.method || "GET",
-              headers: {
-                ...(options.headers || {}),
-                Host: u.hostname
-              }
-            }, (res) => {
-              let data = "";
-              res.on("data", (chunk) => data += chunk);
-              res.on("end", () => {
-                resolve({
-                  ok: res.statusCode ? res.statusCode >= 200 && res.statusCode < 300 : false,
-                  status: res.statusCode || 200,
-                  statusText: res.statusMessage || "",
-                  headers: {
-                    get: (name: string) => {
-                      const val = res.headers[name.toLowerCase()];
-                      return Array.isArray(val) ? val.join(", ") : (val ?? null);
-                    }
-                  },
-                  text: async () => data,
-                  json: async () => JSON.parse(data)
-                });
-              });
-            });
+export interface ResilientFetchOptions {
+  retries?: number;
+  baseDelayMs?: number;
+  maxDelayMs?: number;
+}
 
-            req.on("error", reject);
-            if (options.body) {
-              req.write(typeof options.body === "string" ? options.body : JSON.stringify(options.body));
-            }
-            req.end();
-          });
-        }
-      } catch {}
+function resolveDelayMs(res: Response | undefined, attempt: number, baseDelayMs: number, maxDelayMs: number): number {
+  const retryAfter = res?.headers?.get?.("retry-after");
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(seconds * 1000, maxDelayMs);
     }
-    throw err;
   }
+  return Math.min(baseDelayMs * 2 ** attempt, maxDelayMs);
+}
+
+export async function resilientFetch(
+  urlStr: string,
+  options: RequestInit = {},
+  retryConfig: ResilientFetchOptions = {}
+): Promise<Response> {
+  const maxRetries = Math.max(0, retryConfig.retries ?? 2);
+  const baseDelayMs = retryConfig.baseDelayMs ?? 250;
+  const maxDelayMs = retryConfig.maxDelayMs ?? 3000;
+
+  let lastResponse: Response | undefined;
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    if (options.signal?.aborted) {
+      return fetch(urlStr, options);
+    }
+    try {
+      const response = await fetch(urlStr, options);
+      if (!RETRYABLE_STATUSES.has(response.status) || attempt === maxRetries) {
+        return response;
+      }
+      lastResponse = response;
+      const delayMs = resolveDelayMs(response, attempt, baseDelayMs, maxDelayMs);
+      await response.body?.cancel?.().catch(() => {});
+      await new Promise((r) => setTimeout(r, delayMs));
+    } catch (err: any) {
+      lastError = err;
+      if (options.signal?.aborted || err?.name === "AbortError" || attempt === maxRetries) {
+        throw err;
+      }
+      const delayMs = resolveDelayMs(undefined, attempt, baseDelayMs, maxDelayMs);
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+
+  if (lastResponse) return lastResponse;
+  throw lastError;
 }

@@ -1,8 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } from "node:fs";
-import { resolve, join } from "node:path";
+import { existsSync, readdirSync, rmSync } from "node:fs";
+import { resolve, join, dirname, isAbsolute } from "node:path";
 import { randomUUID } from "node:crypto";
+import { readJsonSafeSync, resolveLiateSubdir, writeJsonAtomicSync } from "@/core/fs";
 import type { AgentStep, ToolCall } from "@/layers/agent/types";
 import type { AgentMessage } from "@/layers/integration/types";
+import { redactLogData } from "@/layers/environment/logs";
 
 export interface ApprovalDecision {
   approved: boolean;
@@ -37,9 +39,6 @@ export class CheckpointStore {
 
   constructor(dirPath?: string) {
     this.dirPath = dirPath ? resolve(process.cwd(), dirPath) : undefined;
-    if (this.dirPath && !existsSync(this.dirPath)) {
-      mkdirSync(this.dirPath, { recursive: true });
-    }
   }
 
   public createId(): string {
@@ -55,38 +54,59 @@ export class CheckpointStore {
 
     if (this.dirPath) {
       const file = join(this.dirPath, `${updated.checkpointId}.json`);
-      writeFileSync(file, JSON.stringify(updated, null, 2), "utf-8");
+      writeJsonAtomicSync(file, updated, true);
     }
     return updated;
   }
 
   public get(checkpointId: string): CheckpointSnapshot | null {
-    const mem = CheckpointStore.memoryMap.get(checkpointId);
-    if (mem) return mem;
-
     if (this.dirPath) {
       const file = join(this.dirPath, `${checkpointId}.json`);
-      if (existsSync(file)) {
-        const parsed = JSON.parse(readFileSync(file, "utf-8")) as CheckpointSnapshot;
+      const parsed = readJsonSafeSync<CheckpointSnapshot>(file);
+      if (parsed) {
         CheckpointStore.memoryMap.set(checkpointId, parsed);
         return parsed;
       }
+      return null;
     }
-    return null;
+
+    return CheckpointStore.memoryMap.get(checkpointId) || null;
   }
 
-  public list(): CheckpointSnapshot[] {
+  public list(filter?: { status?: CheckpointSnapshot["status"]; agentName?: string }): CheckpointSnapshot[] {
+    let items: CheckpointSnapshot[];
     if (this.dirPath && existsSync(this.dirPath)) {
+      const diskItems: CheckpointSnapshot[] = [];
       for (const f of readdirSync(this.dirPath)) {
         if (f.endsWith(".json")) {
-          const id = f.slice(0, -5);
-          if (!CheckpointStore.memoryMap.has(id)) {
-            this.get(id);
-          }
+          const item = this.get(f.slice(0, -5));
+          if (item) diskItems.push(item);
         }
       }
+      items = diskItems;
+    } else {
+      items = Array.from(CheckpointStore.memoryMap.values());
     }
-    return Array.from(CheckpointStore.memoryMap.values());
+
+    if (filter?.status) {
+      items = items.filter((s) => s.status === filter.status);
+    }
+    if (filter?.agentName) {
+      items = items.filter((s) => s.agentName === filter.agentName);
+    }
+    return items.sort((a, b) => (b.updatedAt || b.createdAt).localeCompare(a.updatedAt || a.createdAt));
+  }
+
+  public static redactSnapshot(
+    snapshot: CheckpointSnapshot,
+    secretValues: Iterable<string> = []
+  ): CheckpointSnapshot {
+    return {
+      ...snapshot,
+      pendingToolCalls: redactLogData(snapshot.pendingToolCalls, secretValues),
+      messages: redactLogData(snapshot.messages, secretValues),
+      steps: redactLogData(snapshot.steps, secretValues)
+    };
   }
 
   public delete(checkpointId: string): void {
@@ -100,4 +120,45 @@ export class CheckpointStore {
   }
 }
 
-export const defaultCheckpointStore = new CheckpointStore();
+export function isTestEnvironment(): boolean {
+  if (process.env.NODE_ENV === "test" || process.env.VITEST || process.env.JEST_WORKER_ID) {
+    return true;
+  }
+  const mainScript = String((globalThis as any).Bun?.main || process.argv[1] || "");
+  return /\.test\.[tj]sx?$/i.test(mainScript);
+}
+
+/**
+ * Resolves the default HITL checkpoint directory.
+ * Persists to `.liate/checkpoints` in real CLI/server/SDK usage (across restarts even without A.durable),
+ * while staying in-memory during automated test runs or when `LIATE_CHECKPOINT_DIR=:memory:`.
+ */
+export function resolveDefaultCheckpointDir(): string | undefined {
+  const envDir = process.env.LIATE_CHECKPOINT_DIR?.trim();
+  if (envDir) {
+    return envDir === ":memory:" ? undefined : resolve(process.cwd(), envDir);
+  }
+  return isTestEnvironment() ? undefined : resolveLiateSubdir("checkpoints");
+}
+
+export const defaultCheckpointStore = new CheckpointStore(resolveDefaultCheckpointDir());
+
+/**
+ * Resolves a disk-backed HITL checkpoint directory matching Layer [A].durable config.
+ * Returns undefined for non-durable or `:memory:` configurations so tests remain side-effect-free.
+ */
+export function resolveCheckpointDir(durableTarget?: boolean | string): string | undefined {
+  if (!durableTarget) return undefined;
+  if (durableTarget === true) {
+    return resolveLiateSubdir("checkpoints");
+  }
+  const cleaned = durableTarget.trim().replace(/^sqlite:\/\//, "");
+  if (!cleaned) {
+    return resolveLiateSubdir("checkpoints");
+  }
+  if (cleaned === ":memory:") {
+    return undefined;
+  }
+  const dbPath = isAbsolute(cleaned) ? cleaned : resolve(process.cwd(), cleaned);
+  return join(dirname(dbPath), "checkpoints");
+}

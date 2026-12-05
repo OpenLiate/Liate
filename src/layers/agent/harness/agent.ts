@@ -2,15 +2,37 @@ import { ReActLoop } from "@/layers/agent/loop/react";
 import { SkillResolver } from "@/layers/agent/skills/resolver";
 import { SubAgentRunner } from "@/layers/agent/orchestration/subagent";
 import { WorkflowRunner, type WorkflowRunResult } from "@/layers/agent/orchestration/workflow";
+import { DAGRunner, type DAGRunResult } from "@/layers/agent/orchestration/dag";
+import { GraphRunner, type GraphRunResult } from "@/layers/agent/orchestration/graph";
+import {
+  MultiAgent,
+  MultiAgentRunner,
+  type MultiAgentRunOptions
+} from "@/layers/agent/orchestration/multi-agent";
+import {
+  Plan,
+  PlannerRunner,
+  PLAN_APPROVAL_TOOL,
+  PLAN_CHECKPOINT_MARKER,
+  normalizePlanConfig,
+  type PlanRunResult
+} from "@/layers/agent/orchestration/plan";
 import { DurableRunStore } from "@/layers/agent/checkpoint/durable";
-import type { ApprovalDecision } from "@/layers/agent/checkpoint/store";
-import type { ScheduleSpec, WorkflowStepSpec } from "@/core/spec";
+import {
+  CheckpointStore,
+  defaultCheckpointStore,
+  resolveCheckpointDir,
+  type ApprovalDecision
+} from "@/layers/agent/checkpoint/store";
+import type { DAGSpec, GraphSpec, PlanConfig, PlanSpec, ScheduleSpec, WorkflowStepSpec } from "@/core/spec";
 import type {
   AgentTool,
   AgentContext,
   AgentRunResult,
   AgentExecutionOptions,
   AgentConfig,
+  MultiAgentResult,
+  MultiAgentSpec,
   SubAgentSpec
 } from "@/layers/agent/types";
 import type { MemoryProvider } from "@/layers/integration/types";
@@ -18,6 +40,14 @@ import { Session } from "@/layers/integration/memory/session";
 import { ContextManager } from "@/layers/integration/context/context";
 import { LLMRouter } from "@/layers/llm/model";
 import { isMultiModelMap, resolveModelTag } from "@/core/spec";
+import { createOrchestrationContext, createPlannerContext, type BuildHarnessContextInput } from "@/layers/agent/harness/context";
+import type { SandboxConfig } from "@/layers/environment/types";
+import {
+  AgentLogger,
+  defaultAgentLogger,
+  type AgentLogEntry,
+  type LogQueryFilter
+} from "@/layers/environment/logs";
 
 export interface AgentOptions extends AgentConfig {
   memory?: MemoryProvider | string;
@@ -55,9 +85,17 @@ export class Agent {
   private requireApproval?: boolean | string[];
   private outputSchema?: any;
   private durable?: boolean | string;
+  private planConfig?: PlanConfig;
+  private explicitPlan?: PlanSpec;
   private workflow?: WorkflowStepSpec[];
+  private dag?: DAGSpec;
+  private graph?: GraphSpec;
+  private team?: MultiAgent | MultiAgentSpec;
   private schedule?: string | ScheduleSpec | ScheduleSpec[];
   private durableStore?: DurableRunStore;
+  private checkpointStore?: CheckpointStore;
+  private logger: AgentLogger;
+  private sandbox?: Partial<SandboxConfig>;
 
   constructor(options: AgentOptions = { name: "agent" }) {
     const rawL = options.layerL ?? options.model;
@@ -87,8 +125,16 @@ export class Agent {
       requireApproval: _requireApproval,
       outputSchema: _outputSchema,
       durable: _durable,
+      plan: _plan,
       workflow: _workflow,
+      dag: _dag,
+      graph: _graph,
+      team: _team,
       schedule: _schedule,
+      logs: _logs,
+      logger: _logger,
+      logSecrets: _logSecrets,
+      sandbox: _sandbox,
       ...restOptions
     } = options as any;
     this.extraOptions = restOptions;
@@ -96,8 +142,22 @@ export class Agent {
     this.requireApproval = options.requireApproval;
     this.outputSchema = options.outputSchema;
     this.durable = options.durable;
-    this.workflow = options.workflow;
+    this.planConfig = normalizePlanConfig(options.plan);
+    if (options.plan && typeof options.plan === "object" && Array.isArray((options.plan as any).steps)) {
+      this.explicitPlan = Plan.from(options.plan as PlanSpec).toJSON();
+    }
+    this.workflow = Array.isArray(options.workflow)
+      ? options.workflow
+      : (options.workflow && typeof (options.workflow as any).toJSON === "function" ? (options.workflow as any).toJSON() : undefined);
+    this.dag = options.dag && typeof (options.dag as any).toJSON === "function"
+      ? (options.dag as any).toJSON()
+      : options.dag;
+    this.graph = options.graph && typeof (options.graph as any).toJSON === "function"
+      ? (options.graph as any).toJSON()
+      : options.graph;
+    this.team = options.team as MultiAgent | MultiAgentSpec | undefined;
     this.schedule = options.schedule;
+    this.sandbox = options.sandbox;
     if (this.durable) {
       this.durableStore = new DurableRunStore(this.durable);
     }
@@ -134,6 +194,20 @@ export class Agent {
         this.subAgents.set(sa.name, sa);
       }
     }
+
+    if (options.logger) {
+      this.logger = options.logger;
+    } else if (options.logs !== undefined) {
+      this.logger = new AgentLogger(options.logs, options.logSecrets || []);
+    } else {
+      this.logger = defaultAgentLogger;
+    }
+    if (options.logSecrets && options.logSecrets.length > 0) {
+      this.logger.registerSecrets(options.logSecrets);
+    }
+    if (options.apiKey) {
+      this.logger.registerSecrets([options.apiKey]);
+    }
   }
 
   /**
@@ -142,6 +216,29 @@ export class Agent {
   public addTool(tool: AgentTool): this {
     this.tools.set(tool.name, tool);
     return this;
+  }
+
+  /**
+   * Resolves HITL CheckpointStore: explicit option > disk directory tied to Layer [A].durable > default memory store.
+   */
+  private resolveCheckpointStore(options?: AgentExecutionOptions): CheckpointStore {
+    if (options?.checkpointStore) {
+      return options.checkpointStore as CheckpointStore;
+    }
+    if (typeof this.durable === "string" && this.durable.trim().replace(/^sqlite:\/\//, "") === ":memory:") {
+      if (!this.checkpointStore) {
+        this.checkpointStore = new CheckpointStore();
+      }
+      return this.checkpointStore;
+    }
+    const dir = resolveCheckpointDir(this.durable);
+    if (dir) {
+      if (!this.checkpointStore) {
+        this.checkpointStore = new CheckpointStore(dir);
+      }
+      return this.checkpointStore;
+    }
+    return defaultCheckpointStore;
   }
 
   /**
@@ -182,6 +279,8 @@ export class Agent {
       extraOptions: this.extraOptions
     };
 
+    const activeLogger = this.resolveLogger(options);
+
     if (options?.subAgent) {
       const spec = this.subAgents.get(options.subAgent);
       if (!spec) {
@@ -190,11 +289,44 @@ export class Agent {
           `[Liate Error]: Sub-agent '${options.subAgent}' not found under Layer [A].subAgents. Available: ${available || "none"}`
         );
       }
-      return SubAgentRunner.execute(spec, prompt, subExecCtx, options);
+      return this.runWithAudit(
+        "subagent",
+        { subAgent: options.subAgent, a2aUrl: spec.a2aUrl },
+        (res) => ({ subAgent: options.subAgent, finishReason: res.finishReason, totalSteps: res.totalSteps }),
+        () => SubAgentRunner.execute(spec, prompt, subExecCtx, { ...options, logger: activeLogger }),
+        options
+      );
+    }
+
+    if (this.dag && !options?.bypassDAG) {
+      return this.runDAG(prompt, options);
+    }
+
+    if (this.graph && !options?.bypassGraph) {
+      return this.runGraph(prompt, options);
+    }
+
+    if (this.team && !options?.bypassTeam) {
+      return this.runTeam(prompt, options);
     }
 
     if (this.workflow && this.workflow.length > 0 && !options?.bypassWorkflow) {
       return this.runWorkflow(prompt, options);
+    }
+
+    if (this.planConfig?.enabled && !options?.bypassPlan) {
+      const store = this.resolveCheckpointStore(options);
+      const planOpts = { ...options, checkpointStore: store, logger: activeLogger };
+      if (this.explicitPlan) {
+        return this.executePlan({ ...this.explicitPlan, goal: prompt || this.explicitPlan.goal }, planOpts);
+      }
+      return this.runWithAudit(
+        "plan",
+        { mode: "auto", goalPreview: prompt.slice(0, 200) },
+        (res) => ({ finishReason: res.finishReason, totalSteps: res.totalSteps }),
+        () => PlannerRunner.planAndExecute(prompt, this.buildPlannerContext(planOpts), this.planConfig, planOpts),
+        planOpts
+      );
     }
 
     const skillSlugs = [...new Set([...this.skills, ...(options?.skills || [])])];
@@ -204,6 +336,10 @@ export class Agent {
     const mergedContext = ContextManager.merge(this.baseContext, options?.context);
     const contextPromptBlock = ContextManager.format(mergedContext);
 
+    const mergedSandbox = this.sandbox || options?.sandbox
+      ? { ...(this.sandbox || {}), ...(options?.sandbox || {}) }
+      : undefined;
+
     const context: AgentContext = {
       agentName: this.name,
       intent: this.intent + contextPromptBlock + skillPromptBlock,
@@ -212,7 +348,8 @@ export class Agent {
         skills: resolvedSkills.map((s) => s.slug),
         version: this.version,
         ...(mergedContext !== undefined ? { context: mergedContext } : {})
-      }
+      },
+      ...(mergedSandbox ? { sandbox: mergedSandbox } : {})
     };
 
     const subAgentTools = this.subAgents.size > 0
@@ -223,25 +360,46 @@ export class Agent {
 
     const activeModel = options?.model || this.resolveModel(options?.modelTag);
 
-    const result = await ReActLoop.execute(
-      prompt,
-      LLMRouter,
-      this.memory,
-      combinedTools,
-      context,
+    const result = await this.runWithAudit(
+      "agent",
       {
-        ...this.extraOptions,
         model: activeModel,
         maxSteps: options?.maxSteps ?? this.maxSteps,
-        temperature: options?.temperature,
-        requireApproval: options?.requireApproval ?? this.requireApproval,
-        outputSchema: options?.outputSchema ?? this.outputSchema,
-        systemPrompt: options?.systemPrompt
-          ? options.systemPrompt + contextPromptBlock + skillPromptBlock
-          : undefined,
-        apiKey: options?.apiKey || this.apiKey,
-        ...(options as any)
-      }
+        toolCount: combinedTools.length,
+        skills: resolvedSkills.map((s) => s.slug),
+        promptPreview: prompt.slice(0, 200)
+      },
+      (res) => ({
+        model: res.model,
+        finishReason: res.finishReason,
+        totalSteps: res.totalSteps,
+        ...(res.checkpointId ? { checkpointId: res.checkpointId } : {})
+      }),
+      () =>
+        ReActLoop.execute(
+          prompt,
+          LLMRouter,
+          this.memory,
+          combinedTools,
+          context,
+          {
+            ...this.extraOptions,
+            model: activeModel,
+            maxSteps: options?.maxSteps ?? this.maxSteps,
+            temperature: options?.temperature,
+            requireApproval: options?.requireApproval ?? this.requireApproval,
+            outputSchema: options?.outputSchema ?? this.outputSchema,
+            systemPrompt: options?.systemPrompt
+              ? options.systemPrompt + contextPromptBlock + skillPromptBlock
+              : undefined,
+            apiKey: options?.apiKey || this.apiKey,
+            ...(options as any),
+            logger: activeLogger,
+            checkpointStore: this.resolveCheckpointStore(options)
+          }
+        ),
+      options,
+      { model: activeModel }
     );
 
     return {
@@ -258,6 +416,48 @@ export class Agent {
     decision: ApprovalDecision,
     options?: AgentExecutionOptions
   ): Promise<AgentRunResult> {
+    const activeLogger = this.resolveLogger(options);
+    activeLogger.info(this.name, "hitl.resume", {
+      checkpointId,
+      approved: decision.approved,
+      ...(decision.reason ? { reason: decision.reason } : {})
+    }, { runId: options?.runId, sessionId: this.memory.sessionId });
+
+    const store = this.resolveCheckpointStore(options);
+    const saved = store.get(checkpointId);
+
+    if (
+      saved &&
+      saved.systemInstruction === PLAN_CHECKPOINT_MARKER &&
+      saved.pendingToolCalls?.[0]?.name === PLAN_APPROVAL_TOOL
+    ) {
+      if (saved.status !== "paused") {
+        throw new Error(`[Liate HITL]: Plan checkpoint '${checkpointId}' is already '${saved.status}'.`);
+      }
+      if (!decision.approved) {
+        store.save({ ...saved, status: "rejected" });
+        return {
+          text: decision.reason || "Plan execution rejected by reviewer.",
+          steps: [],
+          totalSteps: 0,
+          model: saved.model,
+          agentVersion: this.version,
+          durationMs: 0,
+          finishReason: "stop"
+        };
+      }
+
+      const rawArgs = saved.pendingToolCalls[0].arguments || {};
+      const updatedPlan = decision.updatedArgs?.plan || decision.updatedArgs?.[PLAN_APPROVAL_TOOL];
+      const nextPlan: PlanSpec = {
+        goal: updatedPlan?.goal ?? rawArgs.goal ?? "",
+        steps: updatedPlan?.steps ?? rawArgs.steps ?? [],
+        config: this.planConfig
+      };
+      store.save({ ...saved, status: "completed" });
+      return this.executePlan(nextPlan, { ...options, checkpointStore: store, planApproved: true } as any);
+    }
+
     const baseTools = [
       ...Array.from(this.tools.values()),
       ...(options?.tools || [])
@@ -284,7 +484,9 @@ export class Agent {
         requireApproval: options?.requireApproval ?? this.requireApproval,
         outputSchema: options?.outputSchema ?? this.outputSchema,
         apiKey: options?.apiKey || this.apiKey,
-        ...(options as any)
+        ...(options as any),
+        logger: activeLogger,
+        checkpointStore: store
       }
     );
 
@@ -317,18 +519,89 @@ export class Agent {
     return this.durableStore;
   }
 
-  /**
-   * Executes Layer [A].workflow steps sequentially/in parallel with optional SQLite durability.
-   */
-  public async runWorkflow(
-    input: string,
-    options?: AgentExecutionOptions,
-    stepsOverride?: WorkflowStepSpec[]
-  ): Promise<WorkflowRunResult> {
-    const steps = stepsOverride || this.workflow;
-    if (!steps || steps.length === 0) {
-      throw new Error(`[Liate Workflow Error]: Agent '${this.name}' has no workflow steps defined in Layer [A].workflow.`);
+  public getCheckpointStore(options?: AgentExecutionOptions): CheckpointStore {
+    return this.resolveCheckpointStore(options);
+  }
+
+  public getLogger(): AgentLogger {
+    return this.logger;
+  }
+
+  public getLogs(filter: LogQueryFilter = {}): AgentLogEntry[] {
+    return this.logger.query({
+      agentName: this.name,
+      ...filter
+    });
+  }
+
+  public getWorkflowSpec(): WorkflowStepSpec[] | undefined {
+    return this.workflow;
+  }
+
+  public getDAGSpec(): DAGSpec | undefined {
+    return this.dag;
+  }
+
+  public getGraphSpec(): GraphSpec | undefined {
+    return this.graph;
+  }
+
+  public getTeamSpec(): MultiAgentSpec | undefined {
+    if (!this.team) return undefined;
+    return typeof (this.team as any).toJSON === "function"
+      ? (this.team as any).toJSON()
+      : (this.team as MultiAgentSpec);
+  }
+
+  public getPlanConfig(): { config?: PlanConfig; explicitPlan?: PlanSpec } {
+    return { config: this.planConfig, explicitPlan: this.explicitPlan };
+  }
+
+  private resolveLogger(options?: AgentExecutionOptions): AgentLogger {
+    const logger = options?.logger || this.logger;
+    if (options?.apiKey) {
+      logger.registerSecrets([options.apiKey]);
     }
+    return logger;
+  }
+
+  private async runWithAudit<T extends { runId?: string; durationMs?: number }>(
+    prefix: string,
+    startData: Record<string, any>,
+    endDataFn: (res: T) => Record<string, any>,
+    fn: () => Promise<T>,
+    options?: AgentExecutionOptions,
+    extraErrorData?: Record<string, any>
+  ): Promise<T> {
+    const activeLogger = this.resolveLogger(options);
+    const start = Date.now();
+    const baseMeta = { runId: options?.runId, sessionId: this.memory.sessionId };
+    activeLogger.info(this.name, `${prefix}.start`, startData, baseMeta);
+    try {
+      const res = await fn();
+      activeLogger.info(
+        this.name,
+        `${prefix}.end`,
+        endDataFn(res),
+        {
+          runId: res.runId || options?.runId,
+          sessionId: this.memory.sessionId,
+          durationMs: res.durationMs ?? (Date.now() - start)
+        }
+      );
+      return res;
+    } catch (err: any) {
+      activeLogger.error(
+        this.name,
+        `${prefix}.error`,
+        { ...(extraErrorData || {}), error: err },
+        { ...baseMeta, durationMs: Date.now() - start, message: err?.message }
+      );
+      throw err;
+    }
+  }
+
+  private buildHarnessContextInput(options?: AgentExecutionOptions): BuildHarnessContextInput {
     const baseTools = [
       ...Array.from(this.tools.values()),
       ...(options?.tools || [])
@@ -336,22 +609,52 @@ export class Agent {
     const store = options?.durable && !this.durableStore
       ? new DurableRunStore()
       : this.durableStore;
+    return {
+      agentName: this.name,
+      agentVersion: this.version,
+      model: this.model,
+      baseTools,
+      logger: this.resolveLogger(options),
+      durableStore: store,
+      resolveModel: (tag?: string) => this.resolveModel(tag),
+      apiKey: options?.apiKey || this.apiKey,
+      extraOptions: this.extraOptions,
+      subAgents: Array.from(this.subAgents.values()),
+      runDirect: (p: string, opts?: AgentExecutionOptions) => this.run(p, opts)
+    };
+  }
 
-    return WorkflowRunner.execute(
-      steps,
-      input,
+  private buildOrchestrationContext(options?: AgentExecutionOptions) {
+    return createOrchestrationContext(this.buildHarnessContextInput(options));
+  }
+
+  private buildPlannerContext(options?: AgentExecutionOptions) {
+    return createPlannerContext(this.buildHarnessContextInput(options));
+  }
+
+  /**
+   * Executes Layer [A].workflow steps sequentially/in parallel with optional SQLite durability.
+   */
+  public async runWorkflow(
+    input: string,
+    options?: AgentExecutionOptions,
+    stepsOverride?: WorkflowStepSpec[] | { toJSON(): WorkflowStepSpec[] }
+  ): Promise<WorkflowRunResult> {
+    const steps = stepsOverride || this.workflow;
+    if (!steps || (Array.isArray(steps) && steps.length === 0)) {
+      throw new Error(`[Liate Workflow Error]: Agent '${this.name}' has no workflow steps defined in Layer [A].workflow.`);
+    }
+    const durable = Boolean(options?.durable ?? this.durable);
+    return this.runWithAudit(
+      "workflow",
       {
-        agentName: this.name,
-        agentVersion: this.version,
-        tools: baseTools,
-        runAgent: (p, opts) => this.run(p, { ...opts, bypassWorkflow: true }),
-        runSubAgent: (name, p, opts) => this.run(p, { ...opts, subAgent: name }),
-        durableStore: store
+        runId: options?.runId,
+        stepCount: Array.isArray(steps) ? steps.length : undefined,
+        durable
       },
-      {
-        ...options,
-        durable: Boolean(options?.durable ?? this.durable)
-      }
+      (res) => ({ runId: res.runId, completedSteps: res.steps?.length }),
+      () => WorkflowRunner.execute(steps as any, input, this.buildOrchestrationContext(options), { ...options, durable }),
+      options
     );
   }
 
@@ -362,11 +665,150 @@ export class Agent {
     runId: string,
     options?: AgentExecutionOptions
   ): Promise<WorkflowRunResult> {
-    return this.runWorkflow("", { ...options, durable: true, runId });
+    return this.runWorkflow("", { ...options, durable: true, runId, resumeOnly: true });
+  }
+
+  /**
+   * Executes Layer [A].dag (strict acyclic topological parallel waves) with optional SQLite durability.
+   */
+  public async runDAG(
+    input: string,
+    options?: AgentExecutionOptions,
+    dagOverride?: DAGSpec | { toJSON(): DAGSpec }
+  ): Promise<DAGRunResult> {
+    const dag = dagOverride || this.dag;
+    if (!dag) {
+      throw new Error(`[Liate DAG Error]: Agent '${this.name}' has no DAG defined in Layer [A].dag.`);
+    }
+    const durable = Boolean(options?.durable ?? this.durable);
+    return this.runWithAudit(
+      "dag",
+      { runId: options?.runId, durable },
+      (res) => ({
+        runId: res.runId,
+        waves: res.waves?.length,
+        nodeCount: Object.keys(res.nodeOutputs || {}).length,
+        skippedCount: res.skippedNodes?.length
+      }),
+      () => DAGRunner.execute(dag as any, input, this.buildOrchestrationContext(options), { ...options, durable }),
+      options
+    );
+  }
+
+  /**
+   * Resumes a durable DAG execution from its last persisted node/wave.
+   */
+  public async resumeDAG(
+    runId: string,
+    options?: AgentExecutionOptions
+  ): Promise<DAGRunResult> {
+    return this.runDAG("", { ...options, durable: true, runId, resumeOnly: true });
+  }
+
+  /**
+   * Executes Layer [A].graph (directed/cyclic state graph) with optional per-visit durability.
+   */
+  public async runGraph(
+    input: string,
+    options?: AgentExecutionOptions,
+    graphOverride?: GraphSpec | { toJSON(): GraphSpec }
+  ): Promise<GraphRunResult> {
+    const graph = graphOverride || this.graph;
+    if (!graph) {
+      throw new Error(`[Liate Graph Error]: Agent '${this.name}' has no graph defined in Layer [A].graph.`);
+    }
+    const durable = Boolean(options?.durable ?? this.durable);
+    return this.runWithAudit(
+      "graph",
+      { runId: options?.runId, durable },
+      (res) => ({
+        runId: res.runId,
+        totalSteps: res.totalSteps,
+        visitedNodes: res.visitedNodes
+      }),
+      () => GraphRunner.execute(graph as any, input, this.buildOrchestrationContext(options), { ...options, durable }),
+      options
+    );
+  }
+
+  /**
+   * Resumes a durable state graph execution from its last persisted node visit.
+   */
+  public async resumeGraph(
+    runId: string,
+    options?: AgentExecutionOptions
+  ): Promise<GraphRunResult> {
+    return this.runGraph("", { ...options, durable: true, runId, resumeOnly: true });
+  }
+
+  /**
+   * Executes a multi-agent team orchestration (supervisor, handoff, swarm, broadcast, pipeline).
+   */
+  public async runTeam(
+    input: string,
+    options?: MultiAgentRunOptions,
+    teamOverride?: MultiAgent | MultiAgentSpec
+  ): Promise<MultiAgentResult> {
+    const team = teamOverride || this.team;
+    if (!team) {
+      throw new Error(`[Liate MultiAgent Error]: Agent '${this.name}' has no team defined in Layer [A].team.`);
+    }
+    const activeLogger = this.resolveLogger(options);
+    return MultiAgentRunner.execute(team, input, {
+      ...options,
+      logger: activeLogger,
+      coordinatorAgent: options?.coordinatorAgent || {
+        run: (p: string, opts?: AgentExecutionOptions) =>
+          this.run(p, { ...opts, logger: activeLogger, bypassTeam: true })
+      }
+    });
+  }
+
+  /**
+   * Generates an inspectable Plan of steps from Layer [L] + available Layer [T] tools/subAgents.
+   */
+  public async plan(
+    input: string,
+    options?: AgentExecutionOptions
+  ): Promise<Plan> {
+    return PlannerRunner.generatePlan(
+      input,
+      this.buildPlannerContext(options),
+      this.planConfig,
+      options
+    );
+  }
+
+  /**
+   * Executes a generated or explicit Plan (with optional HITL approval & replanning).
+   */
+  public async executePlan(
+    planInput: Plan | PlanSpec,
+    options?: AgentExecutionOptions & { planApproved?: boolean }
+  ): Promise<PlanRunResult> {
+    const store = this.resolveCheckpointStore(options);
+    const activeLogger = this.resolveLogger(options);
+    const planOpts = {
+      ...options,
+      checkpointStore: store,
+      logger: activeLogger,
+      durable: Boolean(options?.durable ?? this.durable)
+    };
+    return this.runWithAudit(
+      "plan.execute",
+      { runId: options?.runId, durable: planOpts.durable },
+      (res) => ({ finishReason: res.finishReason, totalSteps: res.totalSteps }),
+      () => PlannerRunner.executePlan(planInput, this.buildPlannerContext(planOpts), planOpts),
+      planOpts
+    );
   }
 
   public getMemory(): MemoryProvider {
     return this.memory;
+  }
+
+  public async close(): Promise<void> {
+    this.durableStore?.close();
   }
 }
 

@@ -12,27 +12,29 @@ The **Agent Unified Module (AUM)** is OpenLiate's declarative specification for 
 
 ## Full `agent.json` Schema
 
+Declare layers with standard **`llm`**, **`integration`**, **`agent`**, **`tools`**, **`environment`** keys *(or 1-letter shorthand `L`, `I`, `A`, `T`, `E`)*:
+
 ```json agent.json
 {
-  "L": "sarvam/sarvam-105b",
-  "I": {
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
     "memory": "sessions/identity-agent",
-    "system": "You are a sovereign identity verification agent."
+    "system": "You are an identity verification agent."
   },
-  "A": {
+  "agent": {
     "name": "identity_agent",
     "version": "1.0.0",
     "intent": "Verify Indian identity credentials",
     "maxSteps": 5
   },
-  "T": {
+  "tools": {
     "fetch": {
       "command": "uvx",
       "args": ["mcp-server-fetch"],
       "tools": ["*"]
     }
   },
-  "E": {
+  "environment": {
     "SARVAM_API_KEY": "$SARVAM_API_KEY"
   }
 }
@@ -40,39 +42,62 @@ The **Agent Unified Module (AUM)** is OpenLiate's declarative specification for 
 
 ---
 
-## TypeScript Definition (`AUMSchema`)
+## TypeScript Canonical Structure (`llm · integration · agent · tools · environment`)
+
+Implemented in `src/core/aum-schema.ts` and `src/core/schema.ts` (`liate.schema.json`), `AUM.normalize()` maps canonical lowercase keys (`llm`, `integration`, `agent`, `tools`, `environment`), optional 1-letter shorthand (`L`, `I`, `A`, `T`, `E`), and TitleCase aliases identically before Zod validation:
 
 ```typescript
-export const AUMSchema = z.object({
-  L: z.union([
+import { z } from "zod";
+
+export const CanonicalAgentModuleShape = z.object({
+  $schema: z.string().optional(),
+  specVersion: z.string().optional(),
+  llm: z.union([
     z.string().min(1),
     z.object({
-      provider: z.string(),
+      provider: z.string().optional(),
       model: z.string(),
       temperature: z.number().optional(),
       maxTokens: z.number().optional(),
       endpoint: z.string().optional()
-    })
+    }).passthrough(),
+    z.record(z.string(), z.union([
+      z.string(),
+      z.object({ provider: z.string().optional(), model: z.string() }).passthrough()
+    ]))
   ]),
-  I: z.object({
+  integration: z.object({
     memory: z.string().optional(),
-    system: z.string().optional(),
-    skills: z.union([z.string(), z.array(z.string())]).optional(),
-    database: z.string().optional()
-  }).optional().default({}),
-  A: z.object({
+    knowledge: z.union([z.string(), z.array(z.string()), z.record(z.string(), z.any())]).optional(),
+    context: z.union([z.string(), z.record(z.string(), z.any())]).optional(),
+    state: z.record(z.string(), z.any()).optional()
+  }).passthrough().optional().default({}),
+  agent: z.object({
     name: z.string().min(1),
-    version: z.string().optional().default("1.0.0"),
+    version: z.string().optional().default("0.0.1"),
+    minLiateVersion: z.string().optional(),
     intent: z.string().optional(),
-    author: z.string().optional(),
-    skills: z.union([z.string(), z.array(z.string())]).optional(),
     maxSteps: z.number().optional().default(10),
-    subagents: z.array(z.string()).optional()
-  }),
-  T: z.union([
-    z.array(z.union([z.string(), z.record(z.any())])),
-    z.record(z.any())
+    skills: z.array(z.string()).optional(),
+    subAgents: z.array(z.object({
+      name: z.string().min(1),
+      intent: z.string().optional(),
+      modelTag: z.string().optional(),
+      maxSteps: z.number().optional(),
+      skills: z.array(z.string()).optional()
+    }).passthrough()).optional(),
+    durable: z.union([z.boolean(), z.string()]).optional(),
+    plan: z.union([z.boolean(), z.record(z.string(), z.any())]).optional(),
+    workflow: z.array(z.record(z.string(), z.any())).optional(),
+    dag: z.record(z.string(), z.any()).optional(),
+    graph: z.record(z.string(), z.any()).optional(),
+    team: z.record(z.string(), z.any()).optional(),
+    schedule: z.union([z.string(), z.object({ cron: z.string() }).passthrough()]).optional()
+  }).passthrough(),
+  tools: z.union([
+    z.array(z.union([z.string(), z.record(z.string(), z.any())])),
+    z.record(z.string(), z.any())
   ]).optional().default([]),
-  E: z.record(z.string()).optional().default({})
+  environment: z.record(z.string(), z.any()).optional().default({})
 });
 ```

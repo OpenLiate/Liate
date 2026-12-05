@@ -58,15 +58,28 @@ async function runToolBatch(
   toolMap: Map<string, AgentTool>,
   memory: MemoryProvider,
   context: AgentContext,
-  options: AgentExecutionOptions
+  options: AgentExecutionOptions,
+  stepNumber?: number
 ): Promise<ToolResult[]> {
   const stepResults: ToolResult[] = [];
+  const logger = options.logger;
+  const logMeta = { runId: options.runId, sessionId: context.sessionId };
 
   for (const tc of toolCalls) {
+    const toolStart = Date.now();
+    logger?.info(context.agentName, "tool.call", {
+      ...(stepNumber !== undefined ? { step: stepNumber } : {}),
+      tool: tc.name,
+      toolCallId: tc.id,
+      arguments: tc.arguments
+    }, logMeta);
+
     const tool = toolMap.get(tc.name);
     let resultStr: string;
+    let isError = false;
 
     if (!tool) {
+      isError = true;
       resultStr = `Error: Tool '${tc.name}' not found. Available: ${Array.from(toolMap.keys()).join(", ")}`;
     } else {
       try {
@@ -79,8 +92,27 @@ async function runToolBatch(
           : await tool.execute(tc.arguments, context);
         resultStr = typeof res === "string" ? res : JSON.stringify(res);
       } catch (err: any) {
+        isError = true;
         resultStr = `Error executing tool '${tc.name}': ${err.message}`;
       }
+    }
+
+    const durationMs = Date.now() - toolStart;
+    if (isError) {
+      logger?.error(context.agentName, "tool.error", {
+        ...(stepNumber !== undefined ? { step: stepNumber } : {}),
+        tool: tc.name,
+        toolCallId: tc.id,
+        error: resultStr
+      }, { ...logMeta, durationMs, message: resultStr });
+    } else {
+      logger?.info(context.agentName, "tool.result", {
+        ...(stepNumber !== undefined ? { step: stepNumber } : {}),
+        tool: tc.name,
+        toolCallId: tc.id,
+        resultLength: resultStr.length,
+        resultPreview: resultStr.slice(0, 500)
+      }, { ...logMeta, durationMs });
     }
 
     stepResults.push({
@@ -157,25 +189,65 @@ export class ReActLoop {
         onStep: _ost,
         modelTag: _mt,
         subAgent: _sa,
+        subAgents: _sas,
         context: _ctx,
         skills: _sk,
         tools: _tl,
         maxSteps: _ms,
         systemPrompt: _sp,
+        durable: _dur,
+        runId: _rid,
+        resumeOnly: _ro,
+        bypassWorkflow: _bw,
+        bypassDAG: _bd,
+        bypassGraph: _bg,
+        bypassPlan: _bp,
+        bypassTeam: _bt,
+        planApproved: _pa,
+        workflow: _wf,
+        dag: _dg,
+        graph: _gr,
+        plan: _pl,
+        team: _tm,
+        schedule: _sch,
+        logger: _lg,
+        logs: _lgs,
+        logSecrets: _lsc,
+        sandbox: _sbx,
         ...llmExtraOptions
       } = options as any;
 
-      const response = await llm.chat(messages, {
-        ...llmExtraOptions,
-        model: options.model,
-        maxTokens: options.maxTokens,
-        temperature: options.temperature ?? 0.2,
-        tools: formattedTools,
-        apiKey: options.apiKey,
-        stream: options.stream ?? Boolean(options.onToken || options.onReasoningToken),
-        onToken: options.onToken,
-        onReasoningToken: options.onReasoningToken
-      });
+      const logger = options.logger;
+      const logMeta = { runId: options.runId, sessionId: context.sessionId };
+      const llmStart = Date.now();
+      logger?.debug(context.agentName, "llm.request", {
+        step: currentStep,
+        model: options.model || usedModel,
+        messageCount: messages.length,
+        toolCount: formattedTools?.length || 0
+      }, logMeta);
+
+      let response: LlmChatResponse & { toolCalls?: ToolCall[] };
+      try {
+        response = await llm.chat(messages, {
+          ...llmExtraOptions,
+          model: options.model,
+          maxTokens: options.maxTokens,
+          temperature: options.temperature ?? 0.2,
+          tools: formattedTools,
+          apiKey: options.apiKey,
+          stream: options.stream ?? Boolean(options.onToken || options.onReasoningToken),
+          onToken: options.onToken,
+          onReasoningToken: options.onReasoningToken
+        });
+      } catch (err: any) {
+        logger?.error(context.agentName, "llm.error", {
+          step: currentStep,
+          model: options.model || usedModel,
+          error: err
+        }, { ...logMeta, durationMs: Date.now() - llmStart, message: err?.message });
+        throw err;
+      }
 
       usedModel = response.model || usedModel;
       if (response.audioBase64) finalAudioBase64 = response.audioBase64;
@@ -183,6 +255,13 @@ export class ReActLoop {
       if (thought) finalThought = thought;
 
       const requestedToolCalls: ToolCall[] = response.toolCalls || [];
+      logger?.info(context.agentName, "llm.response", {
+        step: currentStep,
+        model: usedModel,
+        toolCalls: requestedToolCalls.map((t) => t.name),
+        hasThought: Boolean(thought),
+        textLength: response.text?.length || 0
+      }, { ...logMeta, durationMs: Date.now() - llmStart });
 
       if (requestedToolCalls.length > 0) {
         await memory.append({
@@ -213,6 +292,12 @@ export class ReActLoop {
             updatedAt: nowIso
           });
 
+          logger?.warn(context.agentName, "hitl.pause", {
+            checkpointId,
+            step: currentStep,
+            tools: requestedToolCalls.map((t) => t.name)
+          }, logMeta);
+
           return {
             text: `Paused at step ${currentStep} awaiting human approval for tool(s): ${requestedToolCalls.map((t) => t.name).join(", ")}`,
             thought: finalThought,
@@ -231,7 +316,7 @@ export class ReActLoop {
           };
         }
 
-        const stepResults = await runToolBatch(requestedToolCalls, toolMap, memory, context, options);
+        const stepResults = await runToolBatch(requestedToolCalls, toolMap, memory, context, options, currentStep);
 
         const stepObj: AgentStep = {
           step: currentStep,
@@ -271,6 +356,10 @@ export class ReActLoop {
           } else {
             finishReason = "error";
             finalOutput = `Structured output validation failed: ${validation.error}`;
+            logger?.error(context.agentName, "structured_output.error", {
+              step: currentStep,
+              error: validation.error
+            }, { ...logMeta, message: finalOutput });
           }
         }
 
@@ -381,7 +470,7 @@ Follow the ReAct methodology: Reason carefully, invoke tools when needed, observ
         ...tc,
         arguments: decision.updatedArgs?.[tc.id] ?? decision.updatedArgs?.[tc.name] ?? tc.arguments
       }));
-      stepResults = await runToolBatch(resolvedCalls, toolMap, memory, context, options);
+      stepResults = await runToolBatch(resolvedCalls, toolMap, memory, context, options, snap.step);
     } else {
       const rejectMsg = `Human rejected tool execution${decision.reason ? `: ${decision.reason}` : "."}`;
       stepResults = [];

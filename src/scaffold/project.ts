@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { normalizeModelConfig } from "@/layers/llm/normalize";
 import { getProvider, listProviders } from "@/layers/llm/providers/registry";
+import { VERSION } from "@/core/version";
 
 export interface ScaffoldOptions {
   name: string;
@@ -15,6 +16,7 @@ export interface ScaffoldOptions {
   targetDir?: string;
   lang?: "ts" | "py";
   skills?: string[];
+  shorthand?: boolean;
 }
 
 export interface ScaffoldResult {
@@ -120,7 +122,7 @@ version = "0.1.0"
 description = "AI Agent built with Liate"
 requires-python = ">=3.9"
 dependencies = [
-    "liate>=0.1.0"
+    "liate>=${VERSION}"
 ]
 `;
 
@@ -128,26 +130,30 @@ dependencies = [
       .map((k) => `        "${k}": os.environ.get("${k}", "$${k}"),`)
       .join("\n");
 
+    const pyKeys = options.shorthand
+      ? { L: "L", I: "I", A: "A", T: "T", E: "E" }
+      : { L: "llm", I: "integration", A: "agent", T: "tools", E: "environment" };
+
     const agentPyContent = `import os
 import sys
 from liate import liate
 
 class ${className}(liate):
-    """${className} — Sovereign AI Agent (L · I · A · T · E)"""
+    """${className} — OOP AI Agent (llm · integration · agent · tools · environment | shorthand: L · I · A · T · E)"""
 
-    # Layer [L] Model format: "<provider>/<model>" or MultiModelMap {"default": "<provider>/<model>", ...}
+    # Layer [llm / L] format: "<provider>/<model>" or MultiModelMap {"default": "<provider>/<model>", ...}
     # Registered providers: ${availableProviders}
     # ${liveModelsComment}
-    L = "${modelRef}"
-    I = { "memory": "sessions/${cleanName}" }
-    A = {
+    ${pyKeys.L} = "${modelRef}"
+    ${pyKeys.I} = { "memory": "sessions/${cleanName}" }
+    ${pyKeys.A} = {
         "name": "${cleanName}",
         "intent": "AI Agent built with OpenLiate",
         "max_steps": 5,
         "skills": ${JSON.stringify(skills)},
     }
-    T = {}
-    E = {
+    ${pyKeys.T} = {}
+    ${pyKeys.E} = {
 ${pyEnvEntries || '        # Configure provider environment variables'}
     }
 
@@ -155,7 +161,7 @@ def main():
     agent = ${className}()
     prompt = sys.argv[1] if len(sys.argv) > 1 else "Namaste, who are you?"
     result = agent.run(prompt)
-    print(result)
+    print(result.text)
 
 if __name__ == "__main__":
     main()
@@ -178,45 +184,61 @@ if __name__ == "__main__":
         serve: "liate serve agent.json --port 7071",
       },
       dependencies: {
-        "@openliate/liate": "^0.1.0",
+        "@openliate/liate": `^${VERSION}`,
       },
     };
 
-    const agentJson = {
-      L: modelRef,
-      I: { memory: `sessions/${cleanName}` },
-      A: {
-        name: cleanName,
-        intent: "Sovereign AI Agent built with Liate",
-        maxSteps: 5,
-        skills,
-      },
-      T: {},
-      E: envObj,
-    };
+    const agentJson = options.shorthand
+      ? {
+          L: modelRef,
+          I: { memory: `sessions/${cleanName}` },
+          A: {
+            name: cleanName,
+            intent: "AI Agent built with Liate",
+            maxSteps: 5,
+            skills,
+          },
+          T: {},
+          E: envObj,
+        }
+      : {
+          llm: modelRef,
+          integration: { memory: `sessions/${cleanName}` },
+          agent: {
+            name: cleanName,
+            intent: "AI Agent built with Liate",
+            maxSteps: 5,
+            skills,
+          },
+          tools: {},
+          environment: envObj,
+        };
 
     const tsEnvLiteral = JSON.stringify(envObj, null, 2)
       .split("\n")
       .map((line, idx) => (idx === 0 ? line : `  ${line}`))
       .join("\n");
 
+    const tsKeys = options.shorthand
+      ? { L: "L", I: "I", A: "A", T: "T", E: "E" }
+      : { L: "llm", I: "integration", A: "agent", T: "tools", E: "environment" };
+
     const agentTsContent = `import { liate } from "@openliate/liate";
 
 export class ${className} extends liate {
-  // Layer [L] accepts "<provider>/<model>" or a MultiModelMap ({ default: "<provider>/<model>", fast: "..." })
+  // Layer [llm / L] accepts "<provider>/<model>" or a MultiModelMap ({ default: "<provider>/<model>", fast: "..." })
   // Registered providers: ${availableProviders}
   // ${liveModelsComment}
-  // Discover live models dynamically: await LiateLlmClient.fetchModels("${provider}") or GET /models?provider=${provider}
-  L = "${modelRef}";
-  I = { memory: "sessions/${cleanName}" };
-  A = {
+  ${tsKeys.L} = "${modelRef}";
+  ${tsKeys.I} = { memory: "sessions/${cleanName}" };
+  ${tsKeys.A} = {
     name: "${cleanName}",
-    intent: "Sovereign AI Agent built with Liate",
+    intent: "AI Agent built with Liate",
     maxSteps: 5,
     skills: ${JSON.stringify(skills)},
   };
-  T = {};
-  E = ${tsEnvLiteral};
+  ${tsKeys.T} = {};
+  ${tsKeys.E} = ${tsEnvLiteral};
 }
 
 if (import.meta.main) {
@@ -233,7 +255,7 @@ if (import.meta.main) {
       "agent.json": JSON.stringify(agentJson, null, 2) + "\n",
       "agent.ts": agentTsContent,
       ".env.example": envExample,
-      "README.md": `# ${cleanName}\n\nAI Agent scaffolded with **Liate**.\n\n## Layer [L] Model Configuration\n\nSet \`L\` in \`agent.json\` / \`agent.ts\` using \`"<provider>/<model>"\` or a \`MultiModelMap\`.\n\n- **Registered providers**: \`${availableProviders}\`\n- **Dynamic discovery**: \`await LiateLlmClient.fetchModels("${provider}")\` or \`GET /models?provider=${provider}\`\n\n\`\`\`bash\nliate run agent.json "Hello!"\n\`\`\`\n`,
+      "README.md": `# ${cleanName}\n\nAI Agent scaffolded with **Liate**.\n\n## Layer \`${tsKeys.L}\` Model Configuration\n\nSet \`${tsKeys.L}\` (or 1-letter shorthand \`L\`) in \`agent.json\` / \`agent.ts\` using \`"<provider>/<model>"\` or a \`MultiModelMap\`.\n\n- **Registered providers**: \`${availableProviders}\`\n- **Dynamic discovery**: \`await LiateLlmClient.fetchModels("${provider}")\` or \`GET /models?provider=${provider}\`\n\n\`\`\`bash\nliate run agent.json "Hello!"\n\`\`\`\n`,
     };
   }
 

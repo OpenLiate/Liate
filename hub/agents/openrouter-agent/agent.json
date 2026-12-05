@@ -1,16 +1,16 @@
 {
-  "L": "openrouter/nvidia/nemotron-3.5-lightning:free",
-  "I": {
+  "llm": "openrouter/nvidia/nemotron-3.5-lightning:free",
+  "integration": {
     "memory": ":memory:"
   },
-  "A": {
+  "agent": {
     "name": "openrouter-agent",
     "version": "0.2.1",
-    "intent": "OpenRouter Sovereign AI Agent running via OpenRouter Gateway and Liate.",
+    "intent": "OpenRouter AI Agent running via OpenRouter Gateway and Liate.",
     "maxSteps": 5
   },
-  "T": [],
-  "E": {
+  "tools": [],
+  "environment": {
     "OPENROUTER_API_KEY": "$OPENROUTER_API_KEY"
   }
 }
