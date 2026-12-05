@@ -1,15 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap");
 
-/* OpenLiate Brand System (Dark Ink #16171C / Crystal White #FFFFFF + Single Cobalt #3F5AE0) */
+/* OpenLiate Brand System (Matte Obsidian #16171C + Electric Periwinkle #7882F1) */
 :root {
-  --primary: 63 90 224;
-  --primary-light: 63 90 224;
-  --primary-dark: 63 90 224;
-  --liate-brand-primary: #3f5ae0;
-  --liate-brand-light: #3f5ae0;
-  --liate-brand-tint: rgba(63, 90, 224, 0.14);
-  --liate-brand-deep: #3f5ae0;
+  --primary: 120 130 241;
+  --primary-light: 158 166 248;
+  --primary-dark: 76 86 210;
+  --liate-brand-primary: #7882f1;
+  --liate-brand-light: #9ea6f8;
+  --liate-brand-tint: #d5d8fc;
+  --liate-brand-deep: #4c56d2;
   --liate-brand-obsidian: #16171c;
   --liate-brand-surface: #181a25;
 }
@@ -32,23 +32,11 @@ body,
 }
 
 ::selection {
-  background-color: rgba(63, 90, 224, 0.25);
-  color: #ffffff;
-}
-
-html:not(.dark) ::selection {
-  background-color: rgba(63, 90, 224, 0.16);
+  background-color: #d5d8fc;
   color: #16171c;
 }
 
-/* Light (#FFFFFF) & Dark (#16171C) Canvases */
-html:not(.dark),
-html:not(.dark) body,
-html:not(.dark) #almond-background-color,
-html:not(.dark) #background-color {
-  background-color: #ffffff !important;
-}
-
+/* Matte Obsidian (#16171C) Canvas Override */
 html.dark,
 html.dark body,
 html.dark #almond-background-color,
@@ -56,18 +44,18 @@ html.dark #background-color {
   background-color: #16171c !important;
 }
 
-/* Signature OpenLiate Editorial Serif Display Accent on Main Page Titles */
+/* Signature OpenLiate Serif Display Accent on Main Page Titles */
 h1,
 #page-title {
-  font-family: "Newsreader", ui-serif, Georgia, Cambria, serif !important;
+  font-family: "Averia Serif Libre", ui-serif, Georgia, Cambria, serif !important;
   letter-spacing: -0.02em;
 }
 
-/* Left Sidebar Compact Single-Line Active Item (Cobalt #3F5AE0) */
+/* Left Sidebar Compact Single-Line Active Item (Electric Periwinkle) */
 #sidebar-content li > a,
 [data-layout-item="sidebar"] li > a {
   align-items: center !important;
-  border-radius: 0.375rem !important;
+  border-radius: 0.5rem !important;
   padding-top: 0.3rem !important;
   padding-bottom: 0.3rem !important;
   padding-left: 0.75rem !important;
@@ -107,7 +95,7 @@ h1,
 [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a,
 .dark #sidebar-content li[data-active="true"] > a,
 .dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
-  background-color: #3f5ae0 !important;
+  background-color: #7882f1 !important;
   color: #ffffff !important;
   font-weight: 500 !important;
   box-shadow: none !important;
@@ -122,79 +110,58 @@ h1,
 }
 
 /* Right-Side Table of Contents Scroll Rail & Active Heading Indicator */
-[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item-link"],
-[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"] {
-  border-left-color: rgba(63, 90, 224, 0.16);
+.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item-link"],
+.dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"] {
+  border-left-color: rgba(120, 130, 241, 0.16);
 }
 
-[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
-[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
-[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"] {
-  border-color: #3f5ae0 !important;
-  color: #3f5ae0 !important;
+  border-color: #7882f1 !important;
+  color: #9ea6f8 !important;
 }
 
-[data-layout-item="toc-content"][data-marker="dot"] [data-layout-item="toc-indicator"],
-[data-layout-item="toc-content"][data-marker="arrow"] [data-layout-item="toc-item"][data-active]::before {
-  background-color: #3f5ae0 !important;
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active] {
+  border-color: #7882f1 !important;
+  color: #4c56d2 !important;
 }
 
-/* Top Navbar Tabs & Dual Header CTAs */
-.nav-tabs-item[data-active],
-.nav-tabs-item[aria-current="page"],
+.dark [data-layout-item="toc-content"][data-marker="dot"] [data-layout-item="toc-indicator"],
+.dark [data-layout-item="toc-content"][data-marker="arrow"] [data-layout-item="toc-item"][data-active]::before {
+  background-color: #7882f1 !important;
+}
+
+/* Top Navbar Tabs & Dual Header CTAs (npm + GitHub Stars) */
 .dark .nav-tabs-item[data-active],
 .dark .nav-tabs-item[aria-current="page"] {
-  color: #3f5ae0 !important;
+  color: #9ea6f8 !important;
 }
 
 #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
-  border-color: rgba(63, 90, 224, 0.35) !important;
-  background-color: rgba(63, 90, 224, 0.08) !important;
+  border-color: rgba(120, 130, 241, 0.35) !important;
+  background-color: rgba(120, 130, 241, 0.08) !important;
 }
 
 .dark #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
-  border-color: rgba(63, 90, 224, 0.45) !important;
-  background-color: rgba(63, 90, 224, 0.14) !important;
+  border-color: rgba(158, 166, 248, 0.35) !important;
+  background-color: rgba(120, 130, 241, 0.14) !important;
 }
 
-#topbar-cta-button a,
-#topbar-cta-button button,
 .dark #topbar-cta-button a,
 .dark #topbar-cta-button button {
-  background-color: #3f5ae0 !important;
+  background-color: #7882f1 !important;
   color: #ffffff !important;
-  border-color: #3f5ae0 !important;
+  border-color: rgba(158, 166, 248, 0.4) !important;
 }
 
-#topbar-cta-button a:hover,
-#topbar-cta-button button:hover,
 .dark #topbar-cta-button a:hover,
 .dark #topbar-cta-button button:hover {
-  background-color: #354ec9 !important;
+  background-color: #6a74e6 !important;
 }
 
-/* Light Paper Surfaces */
-html:not(.dark) .card,
-html:not(.dark) .code-block,
-html:not(.dark) .code-group {
-  background-color: #f8faff !important;
-  border-color: rgba(22, 23, 28, 0.12) !important;
-}
-
-html:not(.dark) .card:hover {
-  background-color: #ffffff !important;
-  border-color: #3f5ae0 !important;
-}
-
-html:not(.dark) .callout {
-  background-color: #f8faff !important;
-  border-color: rgba(63, 90, 224, 0.28) !important;
-}
-
-/* Dark Obsidian Surfaces (#16171C) */
+/* Neutral Obsidian Glass for Cards & Code Blocks; Brand Accent on Hover & Callouts */
 .dark .card,
 .dark .code-block,
 .dark .code-group {
@@ -207,36 +174,32 @@ html:not(.dark) .callout {
 }
 
 .dark .card:hover {
-  background-color: rgba(63, 90, 224, 0.08) !important;
-  border-color: #3f5ae0 !important;
+  background-color: rgba(120, 130, 241, 0.06) !important;
+  border-color: rgba(120, 130, 241, 0.42) !important;
 }
 
 .dark .callout {
-  background-color: rgba(63, 90, 224, 0.1) !important;
-  border-color: rgba(63, 90, 224, 0.35) !important;
+  background-color: rgba(120, 130, 241, 0.08) !important;
+  border-color: rgba(120, 130, 241, 0.24) !important;
 }
 
-.callout svg,
-[data-component-part="card-icon"],
 .dark .callout svg,
 .dark [data-component-part="card-icon"] {
-  color: #3f5ae0 !important;
+  color: #7882f1 !important;
 }
 
-/* Inline Prose Links & Eyebrows (Exact Cobalt #3F5AE0 in Both Modes) */
-.prose a:not([class*="not-prose"]),
-#content-area .eyebrow,
+/* Subtle Electric Periwinkle Inline Prose Links & Hairlines */
 .dark .prose a:not([class*="not-prose"]),
 .dark #content-area .eyebrow {
-  color: #3f5ae0 !important;
-  border-bottom-color: rgba(63, 90, 224, 0.45) !important;
+  color: #9ea6f8 !important;
+  border-bottom-color: #7882f1 !important;
 }
 
-/* Unified Flat Brand Tooltips (Exact Cobalt #3F5AE0) */
+/* Unified Flat Brand Tooltips (No Glow, Exact Electric Periwinkle #7882F1) */
 [role="tooltip"] {
-  background-color: #3f5ae0 !important;
+  background-color: #7882f1 !important;
   color: #ffffff !important;
-  border-color: #3f5ae0 !important;
+  border-color: #7882f1 !important;
   box-shadow: none !important;
   --tw-shadow: 0 0 #0000 !important;
   --tw-shadow-colored: 0 0 #0000 !important;
@@ -253,10 +216,10 @@ html:not(.dark) .callout {
 }
 
 [role="tooltip"] .h-px {
-  background-color: #3f5ae0 !important;
+  background-color: #7882f1 !important;
 }
 
 [role="tooltip"] svg[viewBox="0 0 16 6"] {
-  color: #3f5ae0 !important;
-  stroke: #3f5ae0 !important;
+  color: #7882f1 !important;
+  stroke: #7882f1 !important;
 }
