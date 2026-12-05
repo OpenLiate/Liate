@@ -1,15 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap");
 
-/* OpenLiate Brand System (Matte Obsidian #16171C + Electric Periwinkle #7882F1) */
+/* OpenLiate Brand System (Crystal White #FFFFFF + Cobalt #3F5AE0 + Ink #16171C) */
 :root {
-  --primary: 120 130 241;
-  --primary-light: 158 166 248;
-  --primary-dark: 76 86 210;
-  --liate-brand-primary: #7882f1;
-  --liate-brand-light: #9ea6f8;
-  --liate-brand-tint: #d5d8fc;
-  --liate-brand-deep: #4c56d2;
+  --primary: 63 90 224;
+  --primary-light: 92 116 236;
+  --primary-dark: 45 70 196;
+  --liate-brand-primary: #3f5ae0;
+  --liate-brand-light: #5c74ec;
+  --liate-brand-tint: #e8ecff;
+  --liate-brand-deep: #2d46c4;
   --liate-brand-obsidian: #16171c;
   --liate-brand-surface: #181a25;
 }
@@ -32,11 +32,18 @@ body,
 }
 
 ::selection {
-  background-color: #d5d8fc;
+  background-color: #e8ecff;
   color: #16171c;
 }
 
-/* Matte Obsidian (#16171C) Canvas Override */
+/* Crystal White (#FFFFFF) Light Mode & Ink (#16171C) Dark Mode Canvas */
+html:not(.dark),
+html:not(.dark) body,
+html:not(.dark) #almond-background-color,
+html:not(.dark) #background-color {
+  background-color: #ffffff !important;
+}
+
 html.dark,
 html.dark body,
 html.dark #almond-background-color,
@@ -44,18 +51,18 @@ html.dark #background-color {
   background-color: #16171c !important;
 }
 
-/* Signature OpenLiate Serif Display Accent on Main Page Titles */
+/* Signature OpenLiate Editorial Serif Display Accent on Main Page Titles */
 h1,
 #page-title {
-  font-family: "Averia Serif Libre", ui-serif, Georgia, Cambria, serif !important;
+  font-family: "Newsreader", ui-serif, Georgia, Cambria, serif !important;
   letter-spacing: -0.02em;
 }
 
-/* Left Sidebar Compact Single-Line Active Item (Electric Periwinkle) */
+/* Left Sidebar Compact Single-Line Active Item (Cobalt #3F5AE0) */
 #sidebar-content li > a,
 [data-layout-item="sidebar"] li > a {
   align-items: center !important;
-  border-radius: 0.5rem !important;
+  border-radius: 0.375rem !important;
   padding-top: 0.3rem !important;
   padding-bottom: 0.3rem !important;
   padding-left: 0.75rem !important;
@@ -95,7 +102,7 @@ h1,
 [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a,
 .dark #sidebar-content li[data-active="true"] > a,
 .dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
-  background-color: #7882f1 !important;
+  background-color: #3f5ae0 !important;
   color: #ffffff !important;
   font-weight: 500 !important;
   box-shadow: none !important;
@@ -110,58 +117,95 @@ h1,
 }
 
 /* Right-Side Table of Contents Scroll Rail & Active Heading Indicator */
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item-link"],
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"] {
+  border-left-color: rgba(63, 90, 224, 0.14);
+}
+
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item-link"],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"] {
-  border-left-color: rgba(120, 130, 241, 0.16);
+  border-left-color: rgba(92, 116, 236, 0.2);
+}
+
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"] {
+  border-color: #3f5ae0 !important;
+  color: #2d46c4 !important;
 }
 
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"] {
-  border-color: #7882f1 !important;
-  color: #9ea6f8 !important;
+  border-color: #5c74ec !important;
+  color: #9bb0ff !important;
 }
 
-[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
-[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active] {
-  border-color: #7882f1 !important;
-  color: #4c56d2 !important;
+[data-layout-item="toc-content"][data-marker="dot"] [data-layout-item="toc-indicator"],
+[data-layout-item="toc-content"][data-marker="arrow"] [data-layout-item="toc-item"][data-active]::before {
+  background-color: #3f5ae0 !important;
 }
 
-.dark [data-layout-item="toc-content"][data-marker="dot"] [data-layout-item="toc-indicator"],
-.dark [data-layout-item="toc-content"][data-marker="arrow"] [data-layout-item="toc-item"][data-active]::before {
-  background-color: #7882f1 !important;
+/* Top Navbar Tabs & Dual Header CTAs */
+.nav-tabs-item[data-active],
+.nav-tabs-item[aria-current="page"] {
+  color: #3f5ae0 !important;
 }
 
-/* Top Navbar Tabs & Dual Header CTAs (npm + GitHub Stars) */
 .dark .nav-tabs-item[data-active],
 .dark .nav-tabs-item[aria-current="page"] {
-  color: #9ea6f8 !important;
+  color: #9bb0ff !important;
 }
 
 #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
-  border-color: rgba(120, 130, 241, 0.35) !important;
-  background-color: rgba(120, 130, 241, 0.08) !important;
+  border-color: rgba(63, 90, 224, 0.3) !important;
+  background-color: rgba(63, 90, 224, 0.06) !important;
 }
 
 .dark #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
-  border-color: rgba(158, 166, 248, 0.35) !important;
-  background-color: rgba(120, 130, 241, 0.14) !important;
+  border-color: rgba(92, 116, 236, 0.38) !important;
+  background-color: rgba(63, 90, 224, 0.16) !important;
 }
 
+#topbar-cta-button a,
+#topbar-cta-button button,
 .dark #topbar-cta-button a,
 .dark #topbar-cta-button button {
-  background-color: #7882f1 !important;
+  background-color: #3f5ae0 !important;
   color: #ffffff !important;
-  border-color: rgba(158, 166, 248, 0.4) !important;
+  border-color: #3f5ae0 !important;
 }
 
+#topbar-cta-button a:hover,
+#topbar-cta-button button:hover,
 .dark #topbar-cta-button a:hover,
 .dark #topbar-cta-button button:hover {
-  background-color: #6a74e6 !important;
+  background-color: #2d46c4 !important;
 }
 
-/* Neutral Obsidian Glass for Cards & Code Blocks; Brand Accent on Hover & Callouts */
+/* Crisp Architectural Surfaces for Light Paper & Dark Ink Modes */
+html:not(.dark) .card,
+html:not(.dark) .code-block,
+html:not(.dark) .code-group {
+  background-color: #f8faff !important;
+  border-color: rgba(22, 23, 28, 0.12) !important;
+}
+
+html:not(.dark) .card:hover {
+  background-color: #ffffff !important;
+  border-color: #3f5ae0 !important;
+}
+
+html:not(.dark) .callout {
+  background-color: #f8faff !important;
+  border-color: rgba(63, 90, 224, 0.28) !important;
+}
+
+html:not(.dark) .callout svg,
+html:not(.dark) [data-component-part="card-icon"] {
+  color: #3f5ae0 !important;
+}
+
 .dark .card,
 .dark .code-block,
 .dark .code-group {
@@ -174,32 +218,38 @@ h1,
 }
 
 .dark .card:hover {
-  background-color: rgba(120, 130, 241, 0.06) !important;
-  border-color: rgba(120, 130, 241, 0.42) !important;
+  background-color: rgba(63, 90, 224, 0.08) !important;
+  border-color: rgba(92, 116, 236, 0.45) !important;
 }
 
 .dark .callout {
-  background-color: rgba(120, 130, 241, 0.08) !important;
-  border-color: rgba(120, 130, 241, 0.24) !important;
+  background-color: rgba(63, 90, 224, 0.09) !important;
+  border-color: rgba(92, 116, 236, 0.28) !important;
 }
 
 .dark .callout svg,
 .dark [data-component-part="card-icon"] {
-  color: #7882f1 !important;
+  color: #5c74ec !important;
 }
 
-/* Subtle Electric Periwinkle Inline Prose Links & Hairlines */
+/* Inline Prose Links & Eyebrows */
+.prose a:not([class*="not-prose"]),
+#content-area .eyebrow {
+  color: #3f5ae0 !important;
+  border-bottom-color: rgba(63, 90, 224, 0.4) !important;
+}
+
 .dark .prose a:not([class*="not-prose"]),
 .dark #content-area .eyebrow {
-  color: #9ea6f8 !important;
-  border-bottom-color: #7882f1 !important;
+  color: #9bb0ff !important;
+  border-bottom-color: #5c74ec !important;
 }
 
-/* Unified Flat Brand Tooltips (No Glow, Exact Electric Periwinkle #7882F1) */
+/* Unified Flat Brand Tooltips (Cobalt #3F5AE0) */
 [role="tooltip"] {
-  background-color: #7882f1 !important;
+  background-color: #3f5ae0 !important;
   color: #ffffff !important;
-  border-color: #7882f1 !important;
+  border-color: #3f5ae0 !important;
   box-shadow: none !important;
   --tw-shadow: 0 0 #0000 !important;
   --tw-shadow-colored: 0 0 #0000 !important;
@@ -216,10 +266,10 @@ h1,
 }
 
 [role="tooltip"] .h-px {
-  background-color: #7882f1 !important;
+  background-color: #3f5ae0 !important;
 }
 
 [role="tooltip"] svg[viewBox="0 0 16 6"] {
-  color: #7882f1 !important;
-  stroke: #7882f1 !important;
+  color: #3f5ae0 !important;
+  stroke: #3f5ae0 !important;
 }

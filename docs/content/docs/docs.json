@@ -3,13 +3,13 @@
   "theme": "almond",
   "name": "OpenLiate",
   "appearance": {
-    "default": "dark",
+    "default": "light",
     "strict": false
   },
   "colors": {
-    "primary": "#7882F1",
-    "light": "#9EA6F8",
-    "dark": "#4C56D2"
+    "primary": "#3F5AE0",
+    "light": "#5C74EC",
+    "dark": "#2D46C4"
   },
   "background": {
     "color": {
