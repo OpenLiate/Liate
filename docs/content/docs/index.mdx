@@ -1,24 +1,24 @@
 ---
 title: "Overview"
-description: "LIATE — Open Source OOP Framework for AI Agents · A Class is an Agent"
+description: "LIATE — Open Source OOP Runtime for AI Agents · A Class is an Agent"
 icon: "compass"
 ---
 
-## Welcome to OpenLiate
+## Welcome to Liate
 
-OpenLiate is an open-source Object-Oriented Programming (OOP) framework and backend layer for AI agents. Using five clear layers — **`llm`**, **`integration`**, **`agent`**, **`tools`**, and **`environment`** *(collectively **LIATE**)* — you can build, orchestrate, and run agents directly in TypeScript or Python, from the CLI, or over HTTP/SSE.
+**Liate** (maintained by the **OpenLiate** open-source foundation organization) is an open-source Object-Oriented Programming (OOP) runtime and backend layer for AI agents. Using five clear layers — **`llm`**, **`integration`**, **`agent`**, **`tools`**, and **`environment`** *(collectively **LIATE**)* — you can declare agents once in TypeScript, Python, or `agent.json`, embed as an SDK or standalone compiled binary, and serve via the CLI, HTTP/SSE, A2A, and Edge WASM.
 
 <Info>
 **Selected for Sarvam AI, Exa.ai & Mintlify OSS Programs**
 
-OpenLiate is officially selected for the **Sarvam AI Startup Program 2026** (Indic AI infrastructure with Sarvam 105B and Bulbul voice across 22+ languages), the **Exa.ai Startup Program** (neural web search and semantic knowledge retrieval), and the **Mintlify OSS Program** (official OSS partner powering OpenLiate documentation).
+OpenLiate (the open-source foundation behind Liate) is officially selected for the **Sarvam AI Startup Program 2026** (Indic AI infrastructure with Sarvam 105B and Bulbul voice across 22+ languages), the **Exa.ai Startup Program** (neural web search and semantic knowledge retrieval), and the **Mintlify OSS Program** (official OSS partner powering Liate documentation).
 </Info>
 
 ---
 
 ## 1. Installation & Distribution
 
-OpenLiate is distributed across multiple language ecosystems and official registries. Choose your preferred package manager or installer:
+Liate is distributed across multiple language ecosystems and official registries. Choose your preferred package manager or installer:
 
 <Tabs>
 
@@ -107,7 +107,7 @@ bun run build
 
 ## 2. OOP Agent in 5 Layers
 
-An autonomous agent in OpenLiate declares five readable layers — **`llm`**, **`integration`**, **`agent`**, **`tools`**, and **`environment`** *(optional 1-letter `L`, `I`, `A`, `T`, `E` shorthand also works)*:
+An autonomous agent in Liate declares five readable layers — **`llm`**, **`integration`**, **`agent`**, **`tools`**, and **`environment`** *(optional 1-letter `L`, `I`, `A`, `T`, `E` shorthand also works)*:
 
 ### Python SDK (`liate` / `openliate`)
 
@@ -244,9 +244,9 @@ In the **NVIDIA Keynote 2026**, NVIDIA CEO Jensen Huang defined the five foundat
 
 > *"AI Factories Produce Intelligence. Agents Put Intelligence to Work... Model, Knowledge, Tools, Sandbox, Harness — These are the five elements of an agent."*
 
-OpenLiate is engineered ground-up with 1-to-1 fidelity to this 5-element architecture:
+Liate is engineered ground-up with 1-to-1 fidelity to this 5-element architecture:
 
-| 5 Elements of an Agent (NVIDIA 2026) | OpenLiate Layer | Production File | Architecture Role |
+| 5 Elements of an Agent (NVIDIA 2026) | Liate Layer | Production File | Architecture Role |
 | :--- | :--- | :--- | :--- |
 | **[1] Model** | **`llm`** — Large Models | `src/layers/llm/model.ts` | Routing across Sarvam 105B, Ollama, and 65+ models |
 | **[2] Knowledge** | **`integration`** — Integration & Memory | `src/layers/integration/knowledge.ts` | Persistent session state, vector storage & graph memory |
@@ -262,7 +262,7 @@ In calculus, the **LIATE Rule** is the universal mnemonic used to break down com
 
 > *"Don't build AI agents. Integrate by parts."*
 
-| Calculus LIATE Rule | OpenLiate Layer | Purpose |
+| Calculus LIATE Rule | Liate Layer | Purpose |
 | :--- | :--- | :--- |
 | **`L`** — **Logarithmic** | **`llm`** — Large Models | Sarvam AI 105B/2B, Exa AI neural search, local Ollama & cloud LLMs |
 | **`I`** — **Inverse Trig** | **`integration`** — Integration & Memory | Sessions, Postgres, state & persistent memory |

@@ -1,5 +1,5 @@
 """
-OpenLiate Python SDK — Open Source OOP Framework for AI Agents
+Liate Python SDK (`openliate` distribution by OpenLiate) — Open Source OOP Runtime for AI Agents
 A Class is an Agent · From India, For India, Beyond India 🇮🇳 🌍
 """
 from liate import (

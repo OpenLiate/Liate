@@ -1,5 +1,5 @@
 // src/core/version.ts
-export const VERSION = "0.5.0";
+export const VERSION = "0.5.1";
 export const PACKAGE_NAME = "@openliate/liate";
 export const LIATE_SPEC_VERSION = "1.0";
 
@@ -249,7 +249,7 @@ export function detectRuntimeEnvironment(): LiateRuntimeVersion {
 }
 
 /**
- * Formats an HTTP User-Agent string carrying framework version and active runtime.
+ * Formats an HTTP User-Agent string carrying Liate version and active runtime.
  */
 export function getUserAgent(component?: string): string {
   const { runtime, runtimeVersion } = detectRuntimeEnvironment();
@@ -259,7 +259,7 @@ export function getUserAgent(component?: string): string {
 }
 
 /**
- * Returns full framework version, parsed SemVer components, active runtime, and protocol versions.
+ * Returns full Liate version, parsed SemVer components, active runtime, and protocol versions.
  */
 export function getVersionInfo(): LiateVersionInfo {
   const semver = parseSemver(VERSION);

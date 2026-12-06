@@ -101,7 +101,7 @@
             ]
           },
           {
-            "group": "Framework",
+            "group": "Orchestration & SDK",
             "pages": [
               "framework/multi-agent",
               "runtime/workflows-cron",

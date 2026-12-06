@@ -8,11 +8,11 @@ icon: "brain"
 
 Layer **`llm`** *(or shorthand `L`)* is modularized under `src/layers/llm/` into `providers/`, `transport/`, `normalize.ts`, `client.ts`, `router.ts`, and `model.ts`.
 
-OpenLiate **never hardcodes silent model defaults** — you explicitly declare your model string (or `MultiModelMap`) and Liate discovers live models dynamically from each provider's `/models` endpoint.
+Liate **never hardcodes silent model defaults** — you explicitly declare your model string (or `MultiModelMap`) and Liate discovers live models dynamically from each provider's `/models` endpoint.
 
 ---
 
-## Supported Providers (v0.5.0)
+## Supported Providers (v0.5.1)
 
 ### 1. Sarvam AI (Indic Primary)
 * **Format:** `sarvam/<model>` (e.g. `sarvam/sarvam-105b`, `sarvam/sarvam-prism`)

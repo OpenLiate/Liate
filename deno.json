@@ -1,6 +1,6 @@
 {
   "name": "@openliate/liate",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "exports": {
     ".": "./src/liate.ts",
     "./wasm": "./src/runtime/wasm.ts"

@@ -1,7 +1,7 @@
 {
   "name": "@openliate/liate",
-  "version": "0.5.0",
-  "description": "LIATE — Open Source OOP Framework for AI Agents · A Class is an Agent",
+  "version": "0.5.1",
+  "description": "LIATE — Open Source OOP Runtime for AI Agents · A Class is an Agent",
   "type": "module",
   "main": "./dist/liate.js",
   "types": "./dist/types/liate.d.ts",
@@ -61,17 +61,17 @@
     "typescript": "^5.7.0"
   },
   "keywords": [
-    "open-source-framework-for-ai-agents",
-    "open-source",
-    "framework",
-    "ai-agents",
-    "oop-framework",
-    "autonomous-agents",
+    "open-source-runtime-for-ai-agents",
+    "oop-runtime",
     "agent-runtime",
-    "agent-platform",
     "runtime",
+    "open-source",
+    "ai-agents",
+    "autonomous-agents",
+    "agent-platform",
     "mcp",
-    "liate"
+    "liate",
+    "openliate"
   ],
   "author": "OpenLiate (https://github.com/OpenLiate)",
   "license": "MIT",

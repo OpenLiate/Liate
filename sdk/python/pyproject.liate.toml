@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "liate"
-version = "0.5.0"
-description = "LIATE — Open Source OOP Framework for AI Agents · A Class is an Agent"
+version = "0.5.1"
+description = "LIATE — Open Source OOP Runtime for AI Agents · A Class is an Agent"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -14,16 +14,16 @@ authors = [
     { name = "Vinod Hatti", email = "vinod@openliate.tech" }
 ]
 keywords = [
-    "open-source-framework-for-ai-agents",
+    "open-source-runtime-for-ai-agents",
+    "oop-runtime",
+    "agent-runtime",
+    "runtime",
     "open-source",
-    "framework",
     "ai-agents",
-    "oop-framework",
     "liate",
     "openliate",
     "agent",
     "autonomous-agents",
-    "agent-runtime",
     "mcp",
     "sarvamai",
     "aum",

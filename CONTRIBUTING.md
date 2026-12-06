@@ -1,6 +1,6 @@
-# Contributing to OpenLiate (`Liate`)
+# Contributing to Liate (`OpenLiate/Liate`)
 
-Welcome to **OpenLiate** — the open-source OOP framework for AI agents (`Agent = L ∘ I ∘ A ∘ T ∘ E`).
+Welcome to **Liate** — the open-source OOP runtime for AI agents (`Agent = L ∘ I ∘ A ∘ T ∘ E`), maintained by the **OpenLiate** open-source foundation organization.
 
 We love clean, focused pull requests. Because Liate is organized cleanly around the 5 mathematical layers (`L · I · A · T · E`), you can contribute new LLM providers, tools, or hub templates without touching core engine files.
 

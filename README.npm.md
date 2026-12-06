@@ -1,7 +1,7 @@
 <div align="center">
 
 # Let's Try Liate
-## Open Source OOP Framework for AI Agents
+## Open Source OOP Runtime for AI Agents
 ### A Class is an Agent
 
 `llm · integration · agent · tools · environment`
@@ -15,8 +15,8 @@
   <a href="https://exa.ai"><img src="https://img.shields.io/badge/Powered_by-Exa.ai_Startup_Program-white?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDU1NCA1MjgiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTQsMzc4IEwyNiw0NDAgTDI2Miw1MjMgTDI5MSw1MjMgTDUyNyw0NDAgTDU0OSwzNzkgTDMxMyw0IEwyNDAsNFogTTEwOCw0MDQgTDExOSwzOTkgTDI3MSwzNDYgTDI4MiwzNDYgTDQ0Miw0MDIgTDQ0Niw0MDUgTDQ0Niw0MTYgTDQ0NCw0MTggTDI4Myw0NzQgTDI3MCw0NzQgTDExMiw0MTkgTDEwOCw0MTZaIE0zMDMsOTggTDMxMCw5NiBMMzE0LDk3IEw0NzEsMzQ2IEw0NzEsMzQ5IEw0NjMsMzU4IEwzMDEsMzAxIEwzMDEsMTAwWiBNMjUwLDk4IEwyNTIsMTAwIEwyNTIsMzAxIEw5MCwzNTggTDgyLDM0OSBMODIsMzQ2IEwyMzksOTcgTDI0Myw5NloiLz48L3N2Zz4%3D&labelColor=black&style=flat-square" alt="Powered by Exa.ai Startup Program"></a>
   <a href="https://mintlify.com"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/mintlify-badge.svg" alt="Powered by Mintlify OSS Program"></a>
   <a href="https://codespaces.new/OpenLiate/Liate"><img src="https://img.shields.io/badge/Codespaces-1--Click_Run-white?logo=github&logoColor=white&labelColor=black&style=flat-square" alt="Open in GitHub Codespaces"></a>
-  <a href="https://www.npmjs.com/package/openliate"><img src="https://img.shields.io/badge/npm-v0.5.0-white?labelColor=black&style=flat-square" alt="npm: v0.5.0"></a>
-  <a href="https://pypi.org/project/liate/"><img src="https://img.shields.io/badge/pypi-v0.5.0-white?logo=pypi&logoColor=FFD43B&labelColor=black&style=flat-square" alt="PyPI: v0.5.0"></a>
+  <a href="https://www.npmjs.com/package/openliate"><img src="https://img.shields.io/badge/npm-v0.5.1-white?labelColor=black&style=flat-square" alt="npm: v0.5.1"></a>
+  <a href="https://pypi.org/project/liate/"><img src="https://img.shields.io/badge/pypi-v0.5.1-white?logo=pypi&logoColor=FFD43B&labelColor=black&style=flat-square" alt="PyPI: v0.5.1"></a>
   <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fvinodhatti%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fdownloads.json&style=flat-square&labelColor=black" alt="Total Downloads">
   <img src="https://img.shields.io/badge/Bun-Supported-white?logo=bun&logoColor=white&labelColor=black&style=flat-square" alt="Bun">
   <img src="https://img.shields.io/badge/Node.js-Supported-white?logo=node.js&logoColor=5FA04E&labelColor=black&style=flat-square" alt="Node.js">
@@ -39,9 +39,9 @@
 > **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Indic AI Infrastructure  
 > **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 > **#3 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify  
-> Built by **[OpenLiate](https://github.com/OpenLiate/Liate)** — Open Source Backend Layer for AI Agents
+> Built by **[OpenLiate](https://github.com/OpenLiate/Liate)** — Open Source Foundation Organization behind Liate
 
-> *Build AI Agents cleanly in 5 layers — `llm`, `integration`, `agent`, `tools`, `environment`.*  
+> *Declare 5 clear layers once in TypeScript, Python, or `agent.json` (`llm`, `integration`, `agent`, `tools`, `environment`) — embed as an SDK, compile to a single executable, or serve via CLI, HTTP/SSE, A2A, and Edge WASM.*  
 > **A Class IS an Agent.**  
 > *Don't build AI agents. Integrate by parts.*
 
@@ -147,7 +147,7 @@ npx openliate run agent.ts "Fetch https://liate.dev and summarize"
 In the **NVIDIA Keynote 2026**, NVIDIA CEO Jensen Huang defined the five foundational elements of an autonomous agent:  
 > *"AI Factories Produce Intelligence. Agents Put Intelligence to Work... Model, Knowledge, Tools, Sandbox, Harness — These are the five elements of an agent."*
 
-OpenLiate maps 1-to-1 to this 5-element architecture:
+Liate maps 1-to-1 to this 5-element architecture:
 
 | 5 Elements of an Agent (NVIDIA Keynote 2026) | Liate Layer (L · I · A · T · E) | Production File | Architecture Role |
 | :--- | :--- | :--- | :--- |
@@ -199,7 +199,7 @@ OpenLiate maps 1-to-1 to this 5-element architecture:
 
 <div align="center">
 
-**LIATE — Open Source OOP Framework for AI Agents · A Class is an Agent**
+**LIATE — Open Source OOP Runtime for AI Agents · A Class is an Agent**
 
 <br>
 

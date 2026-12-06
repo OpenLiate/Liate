@@ -6,7 +6,7 @@ icon: "shapes"
 
 ## Overview
 
-The **Liate Hub** (`hub/agents/`) is OpenLiate's local registry of **production & device agents**. Every hub agent follows the 5-layer specification using lowercase **`llm · integration · agent · tools · environment`** properties (`agent.json` and/or OOP `class extends liate` in `agent.ts` — optional 1-letter `L · I · A · T · E` shorthand also works) and uses real tools, databases, APIs, and hardware — zero simulated mocks.
+The **Liate Hub** (`hub/agents/`) is Liate's local registry of **production & device agents**. Every hub agent follows the 5-layer specification using lowercase **`llm · integration · agent · tools · environment`** properties (`agent.json` and/or OOP `class extends liate` in `agent.ts` — optional 1-letter `L · I · A · T · E` shorthand also works) and uses real tools, databases, APIs, and hardware — zero simulated mocks.
 
 ---
 
@@ -31,7 +31,7 @@ The **Liate Hub** (`hub/agents/`) is OpenLiate's local registry of **production 
 | `supabase-dba-agent` | `SupabaseLibAgent` | Live PostgreSQL (`DATABASE_URL`) & Supabase REST/Auth/Storage administration |
 | `welcome-sms-agent` | `WelcomeSmsAgent` | Live PostgreSQL onboarding + Sarvam `mayura:v1` Indic translation + Twilio REST SMS |
 | `zod-guard-agent` | `ZodLibAgent` | Strict Zod payload, email, and payment validation |
-| `docgyan-agent` | `DocGyanAgent` | OpenLiate docs & code intelligence via `uvx mcp-server-fetch` |
+| `docgyan-agent` | `DocGyanAgent` | Liate docs & code intelligence via `uvx mcp-server-fetch` |
 | `langchain-agent` | `LangChainLibAgent` | Pure-TS recursive text splitting, prompt templates, and RAG document indexing |
 
 ---

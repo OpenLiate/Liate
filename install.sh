@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# OpenLiate macOS / Linux 1-Click Installer (Bun · Node.js · Deno)
-# Open Source OOP Framework for AI Agents (Class = Agent)
+# Liate macOS / Linux 1-Click Installer (Bun · Node.js · Deno)
+# Maintained by OpenLiate (Open Source Foundation Org) · OOP Runtime for AI Agents
 
 set -e
 
 echo "=================================================="
-echo "  OpenLiate — OOP Framework for AI Agents"
-echo "  Class = Agent · MIT License"
+echo "  Liate — Open Source OOP Runtime for AI Agents"
+echo "  Class = Agent · OpenLiate Org · MIT License"
 echo "=================================================="
 
 BUN_DIR="${BUN_INSTALL:-$HOME/.bun}"
@@ -94,7 +94,7 @@ else
 fi
 
 echo ""
-echo "[✓] OpenLiate installed successfully!"
+echo "[✓] Liate installed successfully!"
 if command -v liate >/dev/null 2>&1; then
     liate --version || true
 fi

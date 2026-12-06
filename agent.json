@@ -7,7 +7,7 @@
   "agent": {
     "name": "agentyaan",
     "version": "0.5.0",
-    "intent": "OOP AI Agent built on Liate and selected for India's Sarvam AI Startup Program. Executes tasks across Indian languages and MCP tooling with low framework overhead.",
+    "intent": "OOP AI Agent built on Liate and selected for India's Sarvam AI Startup Program. Executes tasks across Indian languages and MCP tooling with low runtime overhead.",
     "maxSteps": 5
   },
   "tools": {

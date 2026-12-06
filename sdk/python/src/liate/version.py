@@ -1,5 +1,5 @@
 """
-Framework Version, SemVer 2.0.0 Engine, Runtime Introspection, and Protocol Metadata
+Runtime Version, SemVer 2.0.0 Engine, Runtime Introspection, and Protocol Metadata
 for the LIATE Python SDK.
 """
 import platform
@@ -7,7 +7,7 @@ import re
 import sys
 from typing import Any, Dict, List, Optional
 
-__version__ = "0.5.0"
+__version__ = "0.5.1"
 VERSION = __version__
 PACKAGE_NAME = "liate"
 LIATE_SPEC_VERSION = "1.0"

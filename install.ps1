@@ -1,11 +1,11 @@
-﻿# OpenLiate Windows PowerShell 1-Click Installer (Bun · Node.js · Deno)
-# Open Source OOP Framework for AI Agents (Class = Agent)
+# Liate Windows PowerShell 1-Click Installer (Bun · Node.js · Deno)
+# Maintained by OpenLiate (Open Source Foundation Org) · OOP Runtime for AI Agents
 
 $ErrorActionPreference = "Stop"
 
 Write-Host "==================================================" -ForegroundColor DarkGray
-Write-Host "  OpenLiate — OOP Framework for AI Agents" -ForegroundColor Cyan
-Write-Host "  Class = Agent · MIT License" -ForegroundColor DarkGray
+Write-Host "  Liate — Open Source OOP Runtime for AI Agents" -ForegroundColor Cyan
+Write-Host "  Class = Agent · OpenLiate Org · MIT License" -ForegroundColor DarkGray
 Write-Host "==================================================" -ForegroundColor DarkGray
 
 function Add-ToSessionPath([string]$Dir) {
@@ -43,7 +43,7 @@ if (Get-Command bun -ErrorAction SilentlyContinue) {
     if ($LASTEXITCODE -ne 0) { throw "bun add -g openliate failed with exit code $LASTEXITCODE" }
 }
 
-Write-Host "`n[✓] OpenLiate installed successfully!" -ForegroundColor Green
+Write-Host "`n[✓] Liate installed successfully!" -ForegroundColor Green
 if (Get-Command liate -ErrorAction SilentlyContinue) {
     & liate --version
 }

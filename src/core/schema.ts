@@ -107,7 +107,7 @@ export function generateOpenApiSpec(options: OpenApiOptions = {}): Record<string
         tags: ["Discovery"],
         summary: "Runtime health and version metadata",
         responses: {
-          "200": jsonResponse("Runtime status, framework version, host runtime, and protocol versions.", refSchema("HealthResponse"))
+          "200": jsonResponse("Runtime status, Liate version, host runtime, and protocol versions.", refSchema("HealthResponse"))
         }
       }
     },

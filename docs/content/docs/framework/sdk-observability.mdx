@@ -6,7 +6,7 @@ icon: "clipboard-check"
 
 ## Overview
 
-OpenLiate provides API symmetry between **TypeScript (`@openliate/liate` / `openliate`)** and **Python (`liate` / `openliate`)** so agents authored as classes, modules, or orchestrations share identical behavior, log redaction, checkpointing, and versioning.
+Liate provides API symmetry between **TypeScript (`@openliate/liate` / `openliate`)** and **Python (`liate` / `openliate`)** so agents authored as classes, modules, or orchestrations share identical behavior, log redaction, checkpointing, and versioning.
 
 ---
 
@@ -90,7 +90,7 @@ curl -X POST http://localhost:7071/evals/run \
 
 ## 5. Versioning & `minLiateVersion` Guards
 
-`AgentVersionControl` computes deterministic SHA-256 commits over normalized agent definitions (excluding `environment` secrets) under `.liate/versions/`. Agents can also enforce framework compatibility using SemVer 2.0.0 ranges in `agent.minLiateVersion`:
+`AgentVersionControl` computes deterministic SHA-256 commits over normalized agent definitions (excluding `environment` secrets) under `.liate/versions/`. Agents can also enforce runtime compatibility using SemVer 2.0.0 ranges in `agent.minLiateVersion`:
 
 ```json agent.json
 {

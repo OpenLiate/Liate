@@ -1,11 +1,11 @@
-# OpenLiate (`Liate`)
+# Liate (by OpenLiate)
 
-> Open Source OOP Runtime & Framework for AI Agents (`A Class is an Agent`), unifying 5 modular layers — `llm`, `integration`, `agent`, `tools`, and `environment` — via AUM (Agent Unified Module) and OM (Orchestration Module).
+> Open Source OOP Runtime for AI Agents (`A Class is an Agent`), unifying 5 modular layers — `llm`, `integration`, `agent`, `tools`, and `environment` — via AUM (Agent Unified Module) and OM (Orchestration Module). Embed as a TypeScript/Python SDK, compile into standalone binaries, or serve over CLI, HTTP/SSE, A2A, and Edge WASM.
 
 Zero hardcoded model defaults — developers declare `llm`, `integration`, `agent`, `tools`, `environment` explicitly (or optional 1-letter shorthand `L`, `I`, `A`, `T`, `E`) on standard TypeScript (`class extends liate`), Python (`class MyAgent(liate)`), or JSON modules.
 
 ## Agent Skill & Core Documentation
-- [OpenLiate Agent Skill (SKILL.md)](https://raw.githubusercontent.com/OpenLiate/Liate/main/skills/liate/SKILL.md): Portable `agentskills.io` skill (`npx skills add OpenLiate/Liate` or `liate skills add OpenLiate/Liate`) for Claude Code, Cursor, Codex, and Antigravity
+- [Liate Agent Skill (SKILL.md)](https://raw.githubusercontent.com/OpenLiate/Liate/main/skills/liate/SKILL.md): Portable `agentskills.io` skill (`npx skills add OpenLiate/Liate` or `liate skills add OpenLiate/Liate`) for Claude Code, Cursor, Codex, and Antigravity
 - [Repository Overview (README.md)](https://github.com/OpenLiate/Liate/blob/main/README.md): Quickstart, 1-click CLI installers, OOP benchmarks, and multi-registry SDKs (`openliate`, `@openliate/liate`, `liate`)
 - [Contributor & Coding Agent Guide (AGENTS.md)](https://github.com/OpenLiate/Liate/blob/main/AGENTS.md): Repository engineering constraints and build/test commands
 - [Online Documentation Index (docs.openliate.tech/llms.txt)](https://docs.openliate.tech/llms.txt): Full Mintlify Markdown endpoint index
@@ -21,5 +21,5 @@ Zero hardcoded model defaults — developers declare `llm`, `integration`, `agen
 - [A2A v1.0 Protocol](https://docs.openliate.tech/runtime/a2a.md): `/.well-known/agent-card.json` and `POST /a2a` peer orchestration
 
 ## Optional
-- [OpenLiate Website](https://openliate.tech): Open-source org homepage and 1-click installers (`install.sh` / `install.ps1`)
-- [Liate Platform (`liate.dev`)](https://liate.dev): Developer workspaces (`liate.dev/@username`), BYOC OAuth 2.1, and Enterprise (`SWAGAT`)
+- [OpenLiate Organization](https://openliate.tech): Open-source foundation org homepage and 1-click installers (`install.sh` / `install.ps1`)
+- [Liate Platform (`liate.dev`)](https://liate.dev): Developer workspaces and platform powered by the Liate runtime

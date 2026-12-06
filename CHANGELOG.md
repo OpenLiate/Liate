@@ -1,6 +1,15 @@
 # Changelog — Liate
 
-All notable changes to Liate: Open Source Backend Layer for AI Agents — From India, For India, Beyond India 🇮🇳 🌍
+All notable changes to Liate: Open Source OOP Runtime for AI Agents — Maintained by OpenLiate · From India, For India, Beyond India 🇮🇳 🌍
+
+---
+
+## v0.5.1 (Dec 6, 2026) — Open Source OOP Runtime Positioning & Brand Alignment
+
+### v0.5.1 (Dec 6, 2026)
+- **Open Source OOP Runtime Positioning (`README*`, `package.json`, PyPI & Docs MDX):** Standardized package descriptions, keywords, headers, CLI help output, installers, `SKILL.md`, `llms.txt`, and documentation copy around **Open Source OOP Runtime for AI Agents** (`A Class is an Agent`).
+- **Clear Brand Separation (`Liate` Runtime vs. `OpenLiate` Organization):** Updated repository documentation, MDX guides, and code headers so **Liate** consistently names the runtime and SDK product, while **OpenLiate** designates the open-source foundation organization, package scope (`@openliate/liate`), and GitHub repository (`OpenLiate/Liate`).
+- **Synchronized Sequential SemVer Release (`v0.5.1`):** Synchronized npm (`openliate`, `@openliate/liate`), PyPI (`liate`, `openliate`), Deno, skill metadata, and documentation versions cleanly to `v0.5.1` without skipping patch increments.
 
 ---
 

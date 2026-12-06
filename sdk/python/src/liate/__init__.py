@@ -1,5 +1,5 @@
 """
-LIATE Python SDK — Open Source OOP Framework for AI Agents
+LIATE Python SDK — Open Source OOP Runtime for AI Agents
 A Class is an Agent · From India, For India, Beyond India 🇮🇳 🌍
 """
 from .om import liate

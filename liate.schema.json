@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openliate.tech/schemas/agent.schema.json",
   "title": "OpenLiate Agent Unified Module (AUM)",
-  "description": "Declarative 5-layer agent specification (L·I·A·T·E spec v1.0, runtime v0.5.0).",
+  "description": "Declarative 5-layer agent specification (L·I·A·T·E spec v1.0, runtime v0.5.1).",
   "type": "object",
   "properties": {
     "$schema": {

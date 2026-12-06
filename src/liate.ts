@@ -1,8 +1,8 @@
 /**
- * Liate — Open Source AI Agents Framework
+ * Liate — Open Source OOP Runtime for AI Agents
  * Modular OOP Agent Architecture — From India to the World.
  *
- * Universal Framework Entrypoint & SDK Exports
+ * Universal Runtime Entrypoint & SDK Exports
  *
  * Usage:
  *   import { liate } from "@openliate/liate";

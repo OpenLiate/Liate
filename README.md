@@ -1,7 +1,7 @@
 <div align="center">
 
 # Let's Try Liate
-## Open Source OOP Framework for AI Agents
+## Open Source OOP Runtime for AI Agents
 ### A Class is an Agent
 
 `llm · integration · agent · tools · environment`
@@ -15,7 +15,7 @@
   <a href="https://exa.ai"><img src="https://img.shields.io/badge/Powered_by-Exa.ai_Startup_Program-white?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDU1NCA1MjgiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTQsMzc4IEwyNiw0NDAgTDI2Miw1MjMgTDI5MSw1MjMgTDUyNyw0NDAgTDU0OSwzNzkgTDMxMyw0IEwyNDAsNFogTTEwOCw0MDQgTDExOSwzOTkgTDI3MSwzNDYgTDI4MiwzNDYgTDQ0Miw0MDIgTDQ0Niw0MDUgTDQ0Niw0MTYgTDQ0NCw0MTggTDI4Myw0NzQgTDI3MCw0NzQgTDExMiw0MTkgTDEwOCw0MTZaIE0zMDMsOTggTDMxMCw5NiBMMzE0LDk3IEw0NzEsMzQ2IEw0NzEsMzQ5IEw0NjMsMzU4IEwzMDEsMzAxIEwzMDEsMTAwWiBNMjUwLDk4IEwyNTIsMTAwIEwyNTIsMzAxIEw5MCwzNTggTDgyLDM0OSBMODIsMzQ2IEwyMzksOTcgTDI0Myw5NloiLz48L3N2Zz4%3D&labelColor=black&style=flat-square" alt="Powered by Exa.ai Startup Program"></a>
   <a href="https://mintlify.com"><img src="https://raw.githubusercontent.com/OpenLiate/Liate/main/assets/mintlify-badge.svg" alt="Powered by Mintlify OSS Program"></a>
   <a href="https://codespaces.new/OpenLiate/Liate"><img src="https://img.shields.io/badge/Codespaces-1--Click_Run-white?logo=github&logoColor=white&labelColor=black&style=flat-square" alt="Open in GitHub Codespaces"></a>
-  <a href="https://github.com/OpenLiate/Liate/releases"><img src="https://img.shields.io/badge/version-v0.5.0-white?labelColor=black&style=flat-square" alt="v0.5.0"></a>
+  <a href="https://github.com/OpenLiate/Liate/releases"><img src="https://img.shields.io/badge/version-v0.5.1-white?labelColor=black&style=flat-square" alt="v0.5.1"></a>
   <img src="https://img.shields.io/badge/Bun-Supported-white?logo=bun&logoColor=white&labelColor=black&style=flat-square" alt="Bun">
   <img src="https://img.shields.io/badge/Node.js-Supported-white?logo=node.js&logoColor=5FA04E&labelColor=black&style=flat-square" alt="Node.js">
 </p>
@@ -25,9 +25,9 @@
   &nbsp;
   <a href="https://www.npmjs.com/package/@openliate/liate"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fvinodhatti%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fnpm-scoped.json&logo=npm&logoColor=CB3837&labelColor=black&style=flat-square" alt="npm @openliate/liate"></a>
   &nbsp;&bull;&nbsp;
-  <a href="https://pypi.org/project/liate/"><img src="https://img.shields.io/badge/liate-v0.5.0-white?logo=pypi&logoColor=FFD43B&label=liate&labelColor=black&color=white&style=flat-square" alt="PyPI liate"></a>
+  <a href="https://pypi.org/project/liate/"><img src="https://img.shields.io/badge/liate-v0.5.1-white?logo=pypi&logoColor=FFD43B&label=liate&labelColor=black&color=white&style=flat-square" alt="PyPI liate"></a>
   &nbsp;
-  <a href="https://pypi.org/project/openliate/"><img src="https://img.shields.io/badge/openliate-v0.5.0-white?logo=pypi&logoColor=FFD43B&label=openliate&labelColor=black&color=white&style=flat-square" alt="PyPI openliate"></a>
+  <a href="https://pypi.org/project/openliate/"><img src="https://img.shields.io/badge/openliate-v0.5.1-white?logo=pypi&logoColor=FFD43B&label=openliate&labelColor=black&color=white&style=flat-square" alt="PyPI openliate"></a>
   &nbsp;&bull;&nbsp;
   <a href="#traction"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fvinodhatti%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fdownloads.json&style=flat-square&labelColor=black" alt="Total Downloads"></a>
 </p>
@@ -43,12 +43,12 @@
 > **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Indic AI Infrastructure  
 > **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 > **#3 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify  
-> Built by **[OpenLiate](https://github.com/OpenLiate/Liate)** — Open Source Backend Layer for AI Agents
+> Built by **[OpenLiate](https://github.com/OpenLiate/Liate)** — Open Source Foundation Organization · Backend Runtime for AI Agents
 
 <br>
 
-> ### *Build AI Agents cleanly in 5 layers — `llm`, `integration`, `agent`, `tools`, `environment`.*  
-> **BaaA — Backend-as-an-Agent.**  
+> ### *Declare 5 clear layers once in TypeScript, Python, or `agent.json` — `llm`, `integration`, `agent`, `tools`, `environment`.*  
+> **Embed as an SDK, compile to a standalone executable, or serve via CLI, HTTP/SSE, A2A, and Edge WASM · BaaA (Backend-as-an-Agent).**  
 > *From India, For India, Beyond India. Let's Try Liate.*
 
 </div>
@@ -97,11 +97,11 @@ liate serve --port 7071
 ```
 
 > **Prefer 1-Click in Browser?**  
-> Run OpenLiate instantly inside [GitHub Codespaces](https://codespaces.new/openliate/openliate) with zero local setup.
+> Run Liate instantly inside [GitHub Codespaces](https://codespaces.new/OpenLiate/Liate) with zero local setup.
 
 
 > **Why 5 Layers? The AI Agent Architecture:**  
-> Every AI Agent in OpenLiate declares 5 readable layers — **`llm`**, **`integration`**, **`agent`**, **`tools`**, and **`environment`** *(optional 1-letter `L`, `I`, `A`, `T`, `E` shorthand also works)*:
+> Every AI Agent in Liate declares 5 readable layers — **`llm`**, **`integration`**, **`agent`**, **`tools`**, and **`environment`** *(optional 1-letter `L`, `I`, `A`, `T`, `E` shorthand also works)*:
 
 ```jsonc
 {
@@ -137,7 +137,7 @@ liate run agent.json "Introduce Mission AgentYaan and explain how modular OOP AI
 > - **CLI & Runtime Engine:** `npm install -g openliate` or `bun add -g openliate`  
 > - **Python SDK:** `pip install liate`  
 > - **TypeScript SDK:** `npm install @openliate/liate` (or `openliate`)  
-> OpenLiate natively executes declarative **`agent.json`** agents directly via the `liate` CLI.
+> Liate natively executes declarative **`agent.json`** agents directly via the `liate` CLI.
 
 <br>
 
@@ -145,25 +145,25 @@ liate run agent.json "Introduce Mission AgentYaan and explain how modular OOP AI
 
 ## <a id="benchmarks"></a>[1] High-Performance Runtime & Benchmarks (v0.2.0)
 
-OpenLiate is engineered from the ground up on native **Object-Oriented Programming (OOP)** classes instead of heavy directed acyclic graph (DAG) pipelines and chain polyfills.
+Liate is engineered from the ground up on native **Object-Oriented Programming (OOP)** classes instead of heavy directed acyclic graph (DAG) pipelines and chain polyfills.
 
-### #1 Real Hardware Benchmark: OpenLiate vs. Legacy Frameworks
+### #1 Real Hardware Benchmark: Liate vs. Legacy Frameworks
 
 Measured on real hardware with zero mocks (`bun benchmark_runtime.ts`):
 
-| Metric | OpenLiate (Liate OOP) | LangChain (AgentExecutor) | CrewAI (Python) |
+| Metric | Liate (OOP Runtime) | LangChain (AgentExecutor) | CrewAI (Python) |
 | :--- | :--- | :--- | :--- |
 | **Language** | **TypeScript (Bun / Node)** | TypeScript | Python |
-| **Framework Boot Overhead** | **31.86 µs – 45.70 µs (0.03 ms)** | ~85,000 µs (85 ms) | ~210,000 µs (210 ms) |
+| **Runtime Boot Overhead** | **31.86 µs – 45.70 µs (0.03 ms)** | ~85,000 µs (85 ms) | ~210,000 µs (210 ms) |
 | **Throughput (Agents / sec)** | **Up to 31,386 ops/sec** | ~12 ops/sec | ~5 ops/sec |
 | **Cold Start Footprint** | **< 25 KB** | > 18 MB | > 45 MB |
 | **Architecture** | **Zero-Dependency OOP (L.I.A.T.E)** | Chained Graphs & Polyfills | Multi-threaded Process Pool |
 
-> **Result:** OpenLiate is **over 1,860x to 2,668x FASTER** in framework boot overhead than LangChain, enabling **31,000+ autonomous agent instances** to spin up per second on consumer hardware. See full reproducible benchmark report in [`benchmark/README.md`](./benchmark/README.md).
+> **Result:** Liate is **over 1,860x to 2,668x FASTER** in runtime boot overhead than LangChain, enabling **31,000+ autonomous agent instances** to spin up per second on consumer hardware. See full reproducible benchmark report in [`benchmark/README.md`](./benchmark/README.md).
 
-### #2 The 7 Classical OOP Paradigms in OpenLiate (`benchmark_oop.ts`)
+### #2 The 7 Classical OOP Paradigms in Liate (`benchmark_oop.ts`)
 
-OpenLiate is the first agent runtime to formally map autonomous AI agents to all 7 classical Object-Oriented Programming (OOP) paradigms:
+Liate is the first agent runtime to formally map autonomous AI agents to all 7 classical Object-Oriented Programming (OOP) paradigms:
 
 1. **Class:** `class MyAgent extends liate { llm; integration; agent; tools; environment; }` *(or 1-letter `L; I; A; T; E;`)* — Declarative agent blueprint.
 2. **Object:** `new MyAgent()` — Independent instance with co-located session memory & identity.
@@ -200,7 +200,7 @@ Verified multi-registry telemetry across npm and official PyPI statistics (`pypi
 
 <br>
 
-## **Open Source OOP Framework for AI Agents**
+## **Open Source OOP Runtime for AI Agents**
 
 #### *Agent Protocol Interface (Liate API) Architecture*
 
@@ -208,7 +208,7 @@ Verified multi-registry telemetry across npm and official PyPI statistics (`pypi
 
 <br>
 
-Write your agent directly in code. OpenLiate maps the 5 **LIATE** layers directly onto clean class properties (**`llm`, `integration`, `agent`, `tools`, `environment`** by default, with optional 1-letter **`L, I, A, T, E`** shorthand for power users):
+Write your agent directly in code. Liate maps the 5 **LIATE** layers directly onto clean class properties (**`llm`, `integration`, `agent`, `tools`, `environment`** by default, with optional 1-letter **`L, I, A, T, E`** shorthand for power users):
 
 <br>
 
@@ -385,7 +385,7 @@ liate serve --port 7071
 
 ### #2 Local Edge Runtime Server (Port 7071)
 
-OpenLiate includes a lightweight edge runtime server powered by Hono on port `7071`:
+Liate includes a lightweight edge runtime server powered by Hono on port `7071`:
 
 ```bash
 # Start edge server:
@@ -423,7 +423,7 @@ curl -X POST http://localhost:7071/chat \
 In the **NVIDIA Keynote 2026**, NVIDIA CEO Jensen Huang defined the five foundational elements of an autonomous agent:  
 > *"AI Factories Produce Intelligence. Agents Put Intelligence to Work... Model, Knowledge, Tools, Sandbox, Harness — These are the five elements of an agent."*
 
-OpenLiate is engineered ground-up with 1-to-1 fidelity to this 5-element architecture:
+Liate is engineered ground-up with 1-to-1 fidelity to this 5-element architecture:
 
 | 5 Elements of an Agent (NVIDIA Keynote 2026) | Liate Layer (L · I · A · T · E) | Production File | Architecture Role |
 | :--- | :--- | :--- | :--- |
@@ -467,7 +467,7 @@ Every agent implements the **Agent Unified Module (AUM)** across 5 modular layer
 
 <div align="center">
 
-**LIATE — Open Source OOP Framework for AI Agents · A Class is an Agent**
+**LIATE — Open Source OOP Runtime for AI Agents · A Class is an Agent**
 
 <br>
 
