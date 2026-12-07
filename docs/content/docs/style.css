@@ -1,15 +1,16 @@
 @import url("https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap");
 
-/* OpenLiate Brand System (Matte Carbon #111010 + Electric Periwinkle #7882F1) */
+/* OpenLiate Brand System (Matte Carbon #111010 + Acid Lime #B8F25A) */
 :root {
-  --primary: 120 130 241;
-  --primary-light: 158 166 248;
-  --primary-dark: 76 86 210;
-  --liate-brand-primary: #7882f1;
-  --liate-brand-light: #9ea6f8;
-  --liate-brand-tint: #d5d8fc;
-  --liate-brand-deep: #4c56d2;
+  --primary: 184 242 90;
+  --primary-light: 212 250 148;
+  --primary-dark: 11 53 38;
+  --liate-brand-primary: #b8f25a;
+  --liate-brand-light: #d4fa94;
+  --liate-brand-tint: #e2ffae;
+  --liate-brand-deep: #0b3526;
+  --liate-brand-moss: #68c92b;
   --liate-brand-carbon: #111010;
   --liate-brand-shell: #1f1e1f;
   --liate-brand-surface: #181717;
@@ -35,7 +36,7 @@ body,
 }
 
 ::selection {
-  background-color: #d5d8fc;
+  background-color: #b8f25a;
   color: #111010;
 }
 
@@ -54,7 +55,25 @@ h1,
   letter-spacing: -0.02em;
 }
 
-/* Left Sidebar Compact Single-Line Active Item (Electric Periwinkle) */
+/* Announcement Banner (Acid Lime #B8F25A + Matte Carbon #111010 Ink) */
+#banner,
+[id*="banner"] {
+  background-color: #b8f25a !important;
+  color: #111010 !important;
+  border-bottom: 1px solid rgba(17, 16, 16, 0.14) !important;
+}
+
+#banner a,
+#banner span,
+#banner button,
+[id*="banner"] a,
+[id*="banner"] span,
+[id*="banner"] button {
+  color: #111010 !important;
+  font-weight: 600 !important;
+}
+
+/* Left Sidebar Compact Single-Line Active Item (Acid Lime + Matte Carbon Ink) */
 #sidebar-content li > a,
 [data-layout-item="sidebar"] li > a {
   align-items: center !important;
@@ -98,9 +117,9 @@ h1,
 [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a,
 .dark #sidebar-content li[data-active="true"] > a,
 .dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
-  background-color: #7882f1 !important;
-  color: #ffffff !important;
-  font-weight: 500 !important;
+  background-color: #b8f25a !important;
+  color: #111010 !important;
+  font-weight: 600 !important;
   box-shadow: none !important;
 }
 
@@ -108,84 +127,84 @@ h1,
 [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg,
 .dark #sidebar-content li[data-active="true"] > a svg,
 .dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg {
-  background-color: #ffffff !important;
-  color: #ffffff !important;
+  background-color: transparent !important;
+  color: #111010 !important;
 }
 
 /* Right-Side Table of Contents Scroll Rail & Active Heading Indicator */
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item-link"],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"] {
-  border-left-color: rgba(120, 130, 241, 0.16);
+  border-left-color: rgba(184, 242, 90, 0.16);
 }
 
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"] {
-  border-color: #7882f1 !important;
-  color: #9ea6f8 !important;
+  border-color: #b8f25a !important;
+  color: #b8f25a !important;
 }
 
 [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
 [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active] {
-  border-color: #7882f1 !important;
-  color: #4c56d2 !important;
+  border-color: #68c92b !important;
+  color: #0b3526 !important;
 }
 
 .dark [data-layout-item="toc-content"][data-marker="dot"] [data-layout-item="toc-indicator"],
 .dark [data-layout-item="toc-content"][data-marker="arrow"] [data-layout-item="toc-item"][data-active]::before {
-  background-color: #7882f1 !important;
+  background-color: #b8f25a !important;
 }
 
-/* Top Navbar Tabs & Dual Header CTAs (npm + GitHub Stars) */
+/* Top Navbar Tabs & Dual Header CTAs (Join Platform + npm) */
 .dark .nav-tabs-item[data-active],
 .dark .nav-tabs-item[aria-current="page"] {
-  color: #9ea6f8 !important;
+  color: #b8f25a !important;
 }
 
 #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
-  border-color: rgba(120, 130, 241, 0.35) !important;
-  background-color: rgba(120, 130, 241, 0.08) !important;
+  border-color: rgba(11, 53, 38, 0.28) !important;
+  background-color: rgba(184, 242, 90, 0.22) !important;
 }
 
 .dark #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
-  border-color: rgba(158, 166, 248, 0.35) !important;
-  background-color: rgba(120, 130, 241, 0.14) !important;
+  border-color: rgba(184, 242, 90, 0.35) !important;
+  background-color: rgba(184, 242, 90, 0.1) !important;
 }
 
 #navbar nav li.navbar-link:has(a[href*="liate.dev"]),
 .dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]) {
   border-style: solid !important;
   border-width: 1px !important;
-  border-color: rgba(158, 166, 248, 0.45) !important;
-  background-color: #7882f1 !important;
+  border-color: rgba(184, 242, 90, 0.65) !important;
+  background-color: #b8f25a !important;
 }
 
 #navbar nav li.navbar-link:has(a[href*="liate.dev"]):hover,
 .dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]):hover {
-  background-color: #6a74e6 !important;
+  background-color: #d4fa94 !important;
 }
 
 #navbar nav li.navbar-link:has(a[href*="liate.dev"]) a,
 #navbar nav li.navbar-link:has(a[href*="liate.dev"]) a span,
 .dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]) a,
 .dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]) a span {
-  color: #ffffff !important;
+  color: #111010 !important;
   font-weight: 600 !important;
 }
 
 .dark #topbar-cta-button a,
 .dark #topbar-cta-button button {
-  background-color: #7882f1 !important;
-  color: #ffffff !important;
-  border-color: rgba(158, 166, 248, 0.4) !important;
+  background-color: #b8f25a !important;
+  color: #111010 !important;
+  border-color: rgba(184, 242, 90, 0.5) !important;
 }
 
 .dark #topbar-cta-button a:hover,
 .dark #topbar-cta-button button:hover {
-  background-color: #6a74e6 !important;
+  background-color: #d4fa94 !important;
 }
 
-/* Neutral Matte Carbon Surfaces for Cards & Recessed Code Wells; Electric Periwinkle on Hover */
+/* Neutral Matte Carbon Surfaces for Cards & Recessed Code Wells; Acid Lime on Hover */
 .dark .card {
   background-color: #181717 !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
@@ -200,31 +219,31 @@ h1,
 
 .dark .card:hover {
   background-color: #242324 !important;
-  border-color: rgba(120, 130, 241, 0.45) !important;
+  border-color: rgba(184, 242, 90, 0.45) !important;
 }
 
 .dark .callout {
-  background-color: rgba(120, 130, 241, 0.08) !important;
-  border-color: rgba(120, 130, 241, 0.24) !important;
+  background-color: rgba(184, 242, 90, 0.07) !important;
+  border-color: rgba(184, 242, 90, 0.25) !important;
 }
 
 .dark .callout svg,
 .dark [data-component-part="card-icon"] {
-  color: #7882f1 !important;
+  color: #b8f25a !important;
 }
 
-/* Subtle Electric Periwinkle Inline Prose Links & Hairlines */
+/* Subtle Acid Lime Inline Prose Links & Hairlines */
 .dark .prose a:not([class*="not-prose"]),
 .dark #content-area .eyebrow {
-  color: #9ea6f8 !important;
-  border-bottom-color: #7882f1 !important;
+  color: #b8f25a !important;
+  border-bottom-color: #b8f25a !important;
 }
 
-/* Unified Flat Brand Tooltips (No Glow, Exact Electric Periwinkle #7882F1) */
+/* Unified Flat Brand Tooltips (Acid Lime #B8F25A + Matte Carbon #111010 Ink) */
 [role="tooltip"] {
-  background-color: #7882f1 !important;
-  color: #ffffff !important;
-  border-color: #7882f1 !important;
+  background-color: #b8f25a !important;
+  color: #111010 !important;
+  border-color: #b8f25a !important;
   box-shadow: none !important;
   --tw-shadow: 0 0 #0000 !important;
   --tw-shadow-colored: 0 0 #0000 !important;
@@ -232,24 +251,24 @@ h1,
 
 [role="tooltip"] p,
 [role="tooltip"] span {
-  color: #ffffff !important;
+  color: #111010 !important;
 }
 
 [role="tooltip"] span.font-mono {
-  background-color: rgba(255, 255, 255, 0.22) !important;
-  color: #ffffff !important;
+  background-color: rgba(17, 16, 16, 0.14) !important;
+  color: #111010 !important;
 }
 
 [role="tooltip"] .h-px {
-  background-color: #7882f1 !important;
+  background-color: #b8f25a !important;
 }
 
 [role="tooltip"] svg[viewBox="0 0 16 6"] {
-  color: #7882f1 !important;
-  stroke: #7882f1 !important;
+  color: #b8f25a !important;
+  stroke: #b8f25a !important;
 }
 
-/* Zod-style Centered Poster Header on Overview (Strictly OpenLiate Brand Colors) */
+/* Zod-style Centered Poster Header on Overview (Matte Carbon + Acid Lime) */
 .liate-poster {
   display: flex;
   flex-direction: column;
@@ -270,23 +289,24 @@ h1,
   gap: 0.5rem;
   padding: 0.25rem 0.75rem 0.25rem 0.3rem;
   border-radius: 9999px;
-  border: 1px solid rgba(120, 130, 241, 0.38);
-  background-color: rgba(120, 130, 241, 0.1);
+  border: 1px solid rgba(104, 201, 43, 0.4);
+  background-color: rgba(184, 242, 90, 0.18);
   font-size: 0.78rem;
   font-weight: 500;
-  color: #4c56d2;
+  color: #0b3526;
   text-decoration: none !important;
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .dark .liate-pill {
-  color: #d5d8fc;
-  background-color: rgba(120, 130, 241, 0.14);
+  color: #d4fa94;
+  border-color: rgba(184, 242, 90, 0.35);
+  background-color: rgba(184, 242, 90, 0.1);
 }
 
 .liate-pill:hover {
-  border-color: #7882f1;
-  background-color: rgba(120, 130, 241, 0.22);
+  border-color: #b8f25a;
+  background-color: rgba(184, 242, 90, 0.22);
 }
 
 .liate-pill-tag {
@@ -294,18 +314,20 @@ h1,
   align-items: center;
   padding: 0.1rem 0.45rem;
   border-radius: 9999px;
-  background-color: #7882f1;
-  color: #ffffff;
+  background-color: #b8f25a;
+  color: #111010;
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 .liate-poster-mark {
-  width: 6.75rem;
-  height: 6.75rem;
-  margin: 1.5rem auto 0.65rem;
-  display: block;
+  width: 6.75rem !important;
+  height: 6.75rem !important;
+  margin: 1.5rem auto 0.65rem !important;
+  display: block !important;
+  pointer-events: none;
+  border-radius: 0 !important;
 }
 
 .liate-poster-name {
@@ -346,14 +368,16 @@ h1,
 }
 
 .liate-poster-sub a {
-  color: #4c56d2;
+  color: #0b3526;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgba(120, 130, 241, 0.45);
+  text-decoration-color: rgba(104, 201, 43, 0.55);
 }
 
 .dark .liate-poster-sub a {
-  color: #9ea6f8;
+  color: #b8f25a;
+  font-weight: 500;
 }
 
 .liate-poster-badges {
@@ -397,15 +421,20 @@ h1,
   color: #111010;
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgba(120, 130, 241, 0.55);
+  text-decoration-color: rgba(104, 201, 43, 0.6);
 }
 
 .dark .liate-poster-links a {
   color: #ffffff;
+  text-decoration-color: rgba(184, 242, 90, 0.55);
 }
 
 .liate-poster-links a:hover {
-  color: #7882f1;
+  color: #0b3526;
+}
+
+.dark .liate-poster-links a:hover {
+  color: #b8f25a;
 }
 
 .liate-poster-foot {
@@ -419,12 +448,13 @@ h1,
 }
 
 .liate-poster-foot a {
-  color: #4c56d2;
+  color: #0b3526;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .dark .liate-poster-foot a {
-  color: #9ea6f8;
+  color: #b8f25a;
+  font-weight: 500;
 }
-

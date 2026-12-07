@@ -1,10 +1,10 @@
 <svg width="256" height="256" viewBox="24 24 208 208" fill="none" xmlns="http://www.w3.org/2000/svg">
   <style>
-    .mark { stroke: #FFFFFF; }
+    .mark { stroke: #B8F25A; }
     @media (prefers-color-scheme: light) {
-      .mark { stroke: #4C56D2; }
+      .mark { stroke: #111010; }
     }
   </style>
-  <line class="mark" x1="50" y1="196" x2="206" y2="196" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" />
-  <path class="mark" d="M 76 54 C 76 140, 108 196, 198 196" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+  <line class="mark" x1="50" y1="196" x2="206" y2="196" stroke="#B8F25A" stroke-width="28" stroke-linecap="butt" />
+  <path class="mark" d="M 76 54 C 76 140, 108 196, 206 196" fill="none" stroke="#B8F25A" stroke-width="28" stroke-linecap="butt" stroke-linejoin="miter" />
 </svg>
