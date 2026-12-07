@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246 36" width="246" height="36" fill="none">
   <!-- OpenLiate 03 Formal L Mark (Light Mode) -->
   <g transform="translate(-1.04 0.5) scale(0.14)">
-    <line x1="50" y1="196" x2="206" y2="196" stroke="#4C56D2" stroke-width="28" stroke-linecap="round" />
-    <path d="M 76 54 C 76 140, 108 196, 198 196" fill="none" stroke="#4C56D2" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="50" y1="196" x2="206" y2="196" stroke="#4C56D2" stroke-width="28" stroke-linecap="butt" />
+    <path d="M 76 54 C 76 140, 108 196, 206 196" fill="none" stroke="#4C56D2" stroke-width="28" stroke-linecap="butt" stroke-linejoin="miter" />
   </g>
   <text
     x="41"
     y="23.5"
-    fill="#16171C"
+    fill="#111010"
     font-family="'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
     font-size="15.5"
     font-weight="700"

@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap");
 
-/* OpenLiate Brand System (Matte Obsidian #16171C + Electric Periwinkle #7882F1) */
+/* OpenLiate Brand System (Matte Carbon #111010 + Electric Periwinkle #7882F1) */
 :root {
   --primary: 120 130 241;
   --primary-light: 158 166 248;
@@ -10,8 +10,11 @@
   --liate-brand-light: #9ea6f8;
   --liate-brand-tint: #d5d8fc;
   --liate-brand-deep: #4c56d2;
-  --liate-brand-obsidian: #16171c;
-  --liate-brand-surface: #181a25;
+  --liate-brand-carbon: #111010;
+  --liate-brand-shell: #1f1e1f;
+  --liate-brand-surface: #181717;
+  --liate-brand-inset: #131212;
+  --liate-brand-capsule: #2b2a2b;
 }
 
 html {
@@ -33,15 +36,15 @@ body,
 
 ::selection {
   background-color: #d5d8fc;
-  color: #16171c;
+  color: #111010;
 }
 
-/* Matte Obsidian (#16171C) Canvas Override */
+/* Matte Carbon (#111010) Canvas Override */
 html.dark,
 html.dark body,
 html.dark #almond-background-color,
 html.dark #background-color {
-  background-color: #16171c !important;
+  background-color: #111010 !important;
 }
 
 /* Signature OpenLiate Serif Display Accent on Main Page Titles */
@@ -182,21 +185,22 @@ h1,
   background-color: #6a74e6 !important;
 }
 
-/* Neutral Obsidian Glass for Cards & Code Blocks; Brand Accent on Hover & Callouts */
-.dark .card,
-.dark .code-block,
-.dark .code-group {
-  background-color: rgba(255, 255, 255, 0.025) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-}
-
+/* Neutral Matte Carbon Surfaces for Cards & Recessed Code Wells; Electric Periwinkle on Hover */
 .dark .card {
+  background-color: #181717 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
+.dark .code-block,
+.dark .code-group {
+  background-color: #131212 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
 .dark .card:hover {
-  background-color: rgba(120, 130, 241, 0.06) !important;
-  border-color: rgba(120, 130, 241, 0.42) !important;
+  background-color: #242324 !important;
+  border-color: rgba(120, 130, 241, 0.45) !important;
 }
 
 .dark .callout {
