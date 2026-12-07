@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 36" width="154" height="36" fill="none">
-  <!-- OpenLiate Formal Tangent L Mark (Light Mode · Carbon + Acid Lime) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 206 36" width="206" height="36" fill="none">
+  <!-- OpenLiate Formal Tangent L Mark (Light Mode · Matte Carbon + Acid Lime) -->
   <g transform="translate(-1.04 0.5) scale(0.14)">
     <line x1="50" y1="196" x2="206" y2="196" stroke="#111010" stroke-width="28" stroke-linecap="butt" />
     <path d="M 76 54 C 76 140, 108 196, 206 196" fill="none" stroke="#111010" stroke-width="28" stroke-linecap="butt" stroke-linejoin="miter" />
   </g>
   <text
-    x="37"
+    x="36"
     y="24"
     fill="#111010"
     font-family="'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
     font-size="19.5"
     font-weight="700"
     letter-spacing="-0.03em"
-  >liate</text>
-  <rect x="88" y="8.5" width="56" height="19" rx="6" fill="#B8F25A" stroke="#111010" stroke-opacity="0.25" stroke-width="1" />
+  >OpenLiate</text>
+  <rect x="142" y="8.5" width="56" height="19" rx="6" fill="#B8F25A" stroke="#111010" stroke-opacity="0.28" stroke-width="1" />
   <text
-    x="116"
+    x="170"
     y="21.5"
     text-anchor="middle"
     fill="#111010"
