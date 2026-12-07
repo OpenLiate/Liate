@@ -48,9 +48,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://liate.dev"
+Homepage = "https://openliate.tech"
 Repository = "https://github.com/OpenLiate/Liate"
-Documentation = "https://liate.dev"
+Documentation = "https://docs.openliate.tech"
 Issues = "https://github.com/OpenLiate/Liate/issues"
 
 [tool.hatch.build.targets.wheel]

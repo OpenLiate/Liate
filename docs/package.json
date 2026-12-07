@@ -11,7 +11,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://liate.dev",
+  "homepage": "https://openliate.tech",
   "exports": {
     "./docs/*": "./content/docs/*",
     "./blog/*": "./content/blog/*",

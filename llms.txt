@@ -21,5 +21,5 @@ Zero hardcoded model defaults — developers declare `llm`, `integration`, `agen
 - [A2A v1.0 Protocol](https://docs.openliate.tech/runtime/a2a.md): `/.well-known/agent-card.json` and `POST /a2a` peer orchestration
 
 ## Optional
-- [OpenLiate Organization](https://openliate.tech): Open-source foundation org homepage and 1-click installers (`install.sh` / `install.ps1`)
-- [Liate Platform (`liate.dev`)](https://liate.dev): Developer workspaces and platform powered by the Liate runtime
+- [OpenLiate Website](https://openliate.tech): Open-source homepage and 1-click CLI installers (`install.sh` / `install.ps1`)
+- [Online Documentation](https://docs.openliate.tech): Guides, architecture specs, and SDK/CLI references

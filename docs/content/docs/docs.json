@@ -49,8 +49,8 @@
   "navbar": {
     "links": [
       {
-        "label": "Join Platform",
-        "href": "https://liate.dev/@"
+        "label": "Website",
+        "href": "https://openliate.tech"
       },
       {
         "label": "npm",

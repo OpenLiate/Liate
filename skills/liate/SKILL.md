@@ -150,5 +150,4 @@ HTTP runtime endpoints on `liate serve`: `POST /run`, `POST /stream`, `POST /cha
 
 ## 6. Authoritative Links
 - Docs: `https://docs.openliate.tech` (`https://docs.openliate.tech/llms.txt`, `https://docs.openliate.tech/llms-full.txt`)
-- Open Source Org & CLI Installer: `https://openliate.tech` (`https://github.com/OpenLiate/Liate`)
-- Commercial Platform & Developer Workspaces (`/@username`): `https://liate.dev`
+- Open Source Website & CLI Installer: `https://openliate.tech` (`https://github.com/OpenLiate/Liate`)

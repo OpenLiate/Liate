@@ -59,12 +59,12 @@
 
 ```powershell
 # Windows (PowerShell)
-powershell -c "irm https://liate.dev/install.ps1 | iex"
+powershell -c "irm https://openliate.tech/install.ps1 | iex"
 ```
 
 ```bash
 # macOS / Linux (Bash)
-curl -fsSL https://liate.dev/install.sh | bash
+curl -fsSL https://openliate.tech/install.sh | bash
 ```
 
 ```bash

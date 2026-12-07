@@ -9,7 +9,7 @@ function resolveOpenRouterBaseUrl(): string {
 }
 
 function openRouterAttributionHeaders(): Record<string, string> {
-  const referer = (typeof process !== "undefined" && process.env?.OPENROUTER_REFERER) || "https://liate.dev";
+  const referer = (typeof process !== "undefined" && process.env?.OPENROUTER_REFERER) || "https://openliate.tech";
   const title = (typeof process !== "undefined" && process.env?.OPENROUTER_TITLE) || "Liate";
   return {
     "HTTP-Referer": referer,

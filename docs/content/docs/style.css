@@ -178,23 +178,23 @@ html.dark #banner[data-layout-item="banner"] svg {
   background-color: rgba(184, 242, 90, 0.1) !important;
 }
 
-#navbar nav li.navbar-link:has(a[href*="liate.dev"]),
-.dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]) {
+#navbar nav li.navbar-link:has(a[href*="openliate.tech"]),
+.dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]) {
   border-style: solid !important;
   border-width: 1px !important;
   border-color: rgba(184, 242, 90, 0.65) !important;
   background-color: #b8f25a !important;
 }
 
-#navbar nav li.navbar-link:has(a[href*="liate.dev"]):hover,
-.dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]):hover {
+#navbar nav li.navbar-link:has(a[href*="openliate.tech"]):hover,
+.dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]):hover {
   background-color: #d4fa94 !important;
 }
 
-#navbar nav li.navbar-link:has(a[href*="liate.dev"]) a,
-#navbar nav li.navbar-link:has(a[href*="liate.dev"]) a span,
-.dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]) a,
-.dark #navbar nav li.navbar-link:has(a[href*="liate.dev"]) a span {
+#navbar nav li.navbar-link:has(a[href*="openliate.tech"]) a,
+#navbar nav li.navbar-link:has(a[href*="openliate.tech"]) a span,
+.dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]) a,
+.dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]) a span {
   color: #111010 !important;
   font-weight: 600 !important;
 }

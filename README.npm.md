@@ -135,7 +135,7 @@ console.log(result.text);
 Run any agent directly without installation using `npx`:
 
 ```bash
-npx openliate run agent.ts "Fetch https://liate.dev and summarize"
+npx openliate run agent.ts "Fetch https://openliate.tech and summarize"
 ```
 
 ---

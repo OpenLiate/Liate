@@ -130,7 +130,7 @@ All notable changes to Liate: Open Source OOP Runtime for AI Agents — Maintain
 - **Hub Reference Agents**: Reference implementations added in `hub/agents/neon-agent/` and `hub/agents/gnani-agent/`.
 
 ### v0.1.3 (Nov 14, 2026 — Mintlify Documentation Suite & Clean Architecture Specification)
-- **Mintlify Documentation Engine**: Configured complete `docs/` suite (`docs.json`) ready for `docs.openliate.tech` / `liate.dev`.
+- **Mintlify Documentation Engine**: Configured complete `docs/` suite (`docs.json`) for `docs.openliate.tech`.
 - **Accurate API References**: Aligned `POST /run`, `GET /health`, and `/skills` with real Hono edge runtime contracts on port `7071`.
 - **Eliminated Outdated Terminology**: Stripped legacy cluster references, port discrepancies, and multi-cloud marketing claims in favor of real, verified architecture.
 - **Unified Branding**: Ensured 100% synchronization across `docs/`, `README.md`, `package.json`, and Python SDK specs.
