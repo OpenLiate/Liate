@@ -3,8 +3,8 @@
 
 /* OpenLiate Brand System (Matte Carbon #111010 + Acid Lime #B8F25A) */
 :root {
-  --primary: 184 242 90;
-  --primary-light: 212 250 148;
+  --primary: 45 122 24;
+  --primary-light: 184 242 90;
   --primary-dark: 11 53 38;
   --liate-brand-primary: #b8f25a;
   --liate-brand-light: #d4fa94;
@@ -53,50 +53,6 @@ h1,
 #page-title {
   font-family: "Averia Serif Libre", ui-serif, Georgia, Cambria, serif !important;
   letter-spacing: -0.02em;
-}
-
-/* Announcement Banner & Primary Acid Lime Surfaces (#B8F25A + Matte Carbon #111010 Ink) */
-#banner,
-[id*="banner"],
-[class*="banner"],
-[data-component-part*="banner"],
-div:has(+ #navbar),
-div:has(+ * #navbar),
-.bg-primary {
-  background-color: #b8f25a !important;
-  color: #111010 !important;
-}
-
-#banner,
-[id*="banner"],
-[class*="banner"],
-[data-component-part*="banner"],
-div:has(+ #navbar),
-div:has(+ * #navbar) {
-  border-bottom: 1px solid rgba(17, 16, 16, 0.14) !important;
-}
-
-#banner *,
-[id*="banner"] *,
-[class*="banner"] *,
-[data-component-part*="banner"] *,
-div:has(+ #navbar) *,
-div:has(+ * #navbar) *,
-.bg-primary,
-.bg-primary * {
-  color: #111010 !important;
-  border-color: rgba(17, 16, 16, 0.45) !important;
-}
-
-#banner svg,
-[id*="banner"] svg,
-[class*="banner"] svg,
-[data-component-part*="banner"] svg,
-div:has(+ #navbar) svg,
-div:has(+ * #navbar) svg,
-.bg-primary svg {
-  color: #111010 !important;
-  stroke: #111010 !important;
 }
 
 /* Left Sidebar Compact Single-Line Active Item (Acid Lime + Matte Carbon Ink) */
