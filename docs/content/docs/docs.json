@@ -7,14 +7,14 @@
     "strict": false
   },
   "colors": {
-    "primary": "#68C92B",
+    "primary": "#B8F25A",
     "light": "#B8F25A",
-    "dark": "#0B3526"
+    "dark": "#000000"
   },
   "background": {
     "color": {
       "light": "#FFFFFF",
-      "dark": "#111010"
+      "dark": "#000000"
     }
   },
   "fonts": {
@@ -30,7 +30,7 @@
     "href": "https://openliate.tech"
   },
   "banner": {
-    "content": "Liate v0.5.1 is live — Open-Source OOP Runtime for AI Agents. [Read the release notes.](/changelog/release-history)",
+    "content": "Liate v0.5.1 is live — Any Framework. Build Your Own AI Agent. [Read the release notes.](/changelog/release-history)",
     "dismissible": true
   },
   "icons": {

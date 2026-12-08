@@ -20,8 +20,8 @@ import { runLogsCommand } from "@/cli/commands/logs";
 
 function printHelp(): void {
   console.log(`
-LIATE — Open Source OOP Runtime for AI Agents (v${VERSION})
-Where Classes Are AI Agents · From India, For India, Beyond India 🇮🇳 🌍
+LIATE — Any Framework. Build Your Own AI Agent. (v${VERSION})
+Open Source 5-Layer Agent Unified Module (AUM) · Class = Agent · L·I·A·T·E
 
 Usage:
   liate <command> [options]

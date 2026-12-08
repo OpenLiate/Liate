@@ -1,8 +1,8 @@
 <div align="center">
 
-# Let's Try Liate
-## Open Source OOP Runtime for AI Agents
-### A Class is an Agent
+# Any Framework. Build Your Own AI Agent.
+## Open Source 5-Layer Agent Unified Module (AUM)
+### Integrate Your AI Agent by Parts · Class = Agent
 
 `L[llm] · I[integration] · A[agent] · T[tools] · E[environment]`
 
@@ -40,11 +40,11 @@
 > **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Indic AI Infrastructure  
 > **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 > **#3 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify  
-> Built by **[OpenLiate](https://github.com/OpenLiate/OpenLiate)** — Open Source Foundation Organization behind Liate
+> Built by **[OpenLiate](https://github.com/OpenLiate/OpenLiate)** — Open Source 5-Layer Agent Unified Module (`AUM`) & `OM` Runtime
 
-> *Declare 5 clear layers once in TypeScript, Python, or `agent.json` (`llm`, `integration`, `agent`, `tools`, `environment`) — embed as an SDK, compile to a single executable, or serve via CLI, HTTP/SSE, A2A, and Edge WASM.*  
-> **A Class IS an Agent.**  
-> *Don't build AI agents. Integrate by parts.*
+> *Integrate your AI agent by parts across five clean layers in TypeScript, Python, or `agent.json` (`llm`, `integration`, `agent`, `tools`, `environment`) — keep your favorite framework or build with `Class = Agent`.*  
+> **Any Framework. Build Your Own AI Agent.**  
+> *Let's Try Liate.*
 
 </div>
 
@@ -208,7 +208,7 @@ Liate maps 1-to-1 to this 5-element architecture:
 
 <div align="center">
 
-**LIATE — Open Source OOP Runtime for AI Agents · A Class is an Agent**
+**LIATE — Any Framework. Build Your Own AI Agent · Class = Agent**
 
 <br>
 
@@ -216,6 +216,6 @@ Liate maps 1-to-1 to this 5-element architecture:
 
 <br>
 
-*From India, For India, Beyond India 🇮🇳 🌍*
+*Integrate your AI agent by parts — Let's Try Liate.*
 
 </div>

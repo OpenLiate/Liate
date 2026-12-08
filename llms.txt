@@ -1,6 +1,6 @@
 # Liate (by OpenLiate)
 
-> Open Source OOP Runtime for AI Agents (`A Class is an Agent`), unifying 5 modular layers — `llm`, `integration`, `agent`, `tools`, and `environment` — via AUM (Agent Unified Module) and OM (Orchestration Module). Embed as a TypeScript/Python SDK, compile into standalone binaries, or serve over CLI, HTTP/SSE, A2A, and Edge WASM.
+> **Any Framework. Build Your Own AI Agent.** Open Source 5-Layer Agent Unified Module (`AUM`) — integrate your AI agent by parts across five clean layers (`llm`, `integration`, `agent`, `tools`, and `environment`) with `Class = Agent` on the `OM` (Orchestration Module) runtime. Embed as a TypeScript/Python SDK, compile into standalone binaries, or serve over CLI, HTTP/SSE, A2A, and Edge WASM.
 
 Zero hardcoded model defaults — developers declare `llm`, `integration`, `agent`, `tools`, `environment` explicitly (or optional 1-letter shorthand `L`, `I`, `A`, `T`, `E`) on standard TypeScript (`class extends liate`), Python (`class MyAgent(liate)`), or JSON modules.
 

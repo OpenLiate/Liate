@@ -1,6 +1,6 @@
 /**
- * Liate — Open Source OOP Runtime for AI Agents
- * Modular 5-Layer OOP Architecture — From India to the World.
+ * Liate — Any Framework. Build Your Own AI Agent.
+ * Open Source 5-Layer Agent Unified Module (AUM) · Integrate by Parts across L·I·A·T·E.
  * 
  * The 5 Layers:
  * L[LM]         — Large Language Models & Reasoning

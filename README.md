@@ -1,8 +1,8 @@
 <div align="center">
 
-# Let's Try Liate
-## Open Source OOP Runtime for AI Agents
-### A Class is an Agent
+# Any Framework. Build Your Own AI Agent.
+## Open Source 5-Layer Agent Unified Module (AUM)
+### Integrate Your AI Agent by Parts · Class = Agent
 
 `L[llm] · I[integration] · A[agent] · T[tools] · E[environment]`
 
@@ -44,13 +44,13 @@
 > **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Indic AI Infrastructure  
 > **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 > **#3 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify  
-> Built by **[OpenLiate](https://github.com/OpenLiate/OpenLiate)** — Open Source Foundation Organization · Backend Runtime for AI Agents
+> Built by **[OpenLiate](https://github.com/OpenLiate/OpenLiate)** — Open Source 5-Layer Agent Unified Module (`AUM`) & `OM` Runtime
 
 <br>
 
-> ### *Declare 5 clear layers once in TypeScript, Python, or `agent.json` — `llm`, `integration`, `agent`, `tools`, `environment`.*  
-> **Embed as an SDK, compile to a standalone executable, or serve via CLI, HTTP/SSE, A2A, and Edge WASM · BaaA (Backend-as-an-Agent).**  
-> *From India, For India, Beyond India. Let's Try Liate.*
+> ### *Integrate your AI agent by parts across five clean layers (`llm`, `integration`, `agent`, `tools`, `environment`).*  
+> **Keep your favorite framework or build with `Class = Agent` (`AUM`) on the `OM` runtime — TypeScript, Python, `agent.json`, CLI, HTTP/SSE, A2A, and Edge WASM.**  
+> *Any Framework. Build Your Own AI Agent. Let's Try Liate.*
 
 </div>
 
@@ -479,10 +479,10 @@ Every agent implements the **Agent Unified Module (AUM)** across 5 modular layer
 
 <div align="center">
 
-**LIATE — Open Source OOP Runtime for AI Agents · A Class is an Agent**
+**LIATE — Any Framework. Build Your Own AI Agent · Class = Agent**
 
 <br>
 
-*From India, For India, Beyond India 🇮🇳 🌍*
+*Integrate your AI agent by parts — Let's Try Liate.*
 
 </div>

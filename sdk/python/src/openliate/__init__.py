@@ -1,6 +1,6 @@
 """
-Liate Python SDK (`openliate` distribution by OpenLiate) — Open Source OOP Runtime for AI Agents
-A Class is an Agent · From India, For India, Beyond India 🇮🇳 🌍
+Liate Python SDK (`openliate` distribution by OpenLiate) — Any Framework. Build Your Own AI Agent.
+Open Source 5-Layer Agent Unified Module (AUM) · Integrate by Parts across L·I·A·T·E
 """
 from liate import (
     liate,

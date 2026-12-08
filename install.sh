@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Liate macOS / Linux 1-Click Installer (Bun · Node.js · Deno)
-# Maintained by OpenLiate (Open Source Foundation Org) · OOP Runtime for AI Agents
+# Maintained by OpenLiate · Any Framework. Build Your Own AI Agent.
 
 set -e
 
 echo "=================================================="
-echo "  Liate — Open Source OOP Runtime for AI Agents"
-echo "  Class = Agent · OpenLiate Org · MIT License"
+echo "  Liate — Any Framework. Build Your Own AI Agent."
+echo "  5-Layer AUM · Class = Agent · MIT License"
 echo "=================================================="
 
 BUN_DIR="${BUN_INSTALL:-$HOME/.bun}"

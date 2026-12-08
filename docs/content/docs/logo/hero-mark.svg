@@ -1,11 +1,4 @@
 <svg width="256" height="256" viewBox="24 24 208 208" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="liateLimeGrad" x1="50" y1="54" x2="206" y2="196" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#D4FA94" />
-      <stop offset="48%" stop-color="#B8F25A" />
-      <stop offset="100%" stop-color="#68C92B" />
-    </linearGradient>
-  </defs>
-  <line x1="50" y1="196" x2="206" y2="196" stroke="url(#liateLimeGrad)" stroke-width="28" stroke-linecap="butt" />
-  <path d="M 76 54 C 76 140, 108 196, 206 196" fill="none" stroke="url(#liateLimeGrad)" stroke-width="28" stroke-linecap="butt" stroke-linejoin="miter" />
+  <line x1="50" y1="196" x2="206" y2="196" stroke="#B8F25A" stroke-width="28" stroke-linecap="butt" />
+  <path d="M 76 54 C 76 140, 108 196, 206 196" fill="none" stroke="#B8F25A" stroke-width="28" stroke-linecap="butt" stroke-linejoin="miter" />
 </svg>

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "openliate"
 version = "0.5.1"
-description = "Liate — Open Source OOP Runtime for AI Agents · A Class is an Agent (by OpenLiate)"
+description = "Liate — Any Framework. Build Your Own AI Agent. Open Source 5-Layer Agent Unified Module (AUM)"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

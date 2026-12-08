@@ -1,6 +1,6 @@
 # Contributing to Liate (`OpenLiate/OpenLiate`)
 
-Welcome to **Liate** — the open-source OOP runtime for AI agents (`Agent = L ∘ I ∘ A ∘ T ∘ E`), maintained by the **OpenLiate** open-source foundation organization.
+Welcome to **Liate** — the open-source 5-layer Agent Unified Module (`AUM`) and `OM` runtime (**Any Framework. Build Your Own AI Agent.** · `Agent = L ∘ I ∘ A ∘ T ∘ E`), maintained by **OpenLiate**.
 
 We love clean, focused pull requests. Because Liate is organized cleanly around the 5 mathematical layers (`L · I · A · T · E`), you can contribute new LLM providers, tools, or hub templates without touching core engine files.
 

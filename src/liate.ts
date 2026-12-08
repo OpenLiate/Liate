@@ -1,6 +1,6 @@
 /**
- * Liate — Open Source OOP Runtime for AI Agents
- * Modular OOP Agent Architecture — From India to the World.
+ * Liate — Any Framework. Build Your Own AI Agent.
+ * Open Source 5-Layer Agent Unified Module (AUM) & OM Runtime.
  *
  * Universal Runtime Entrypoint & SDK Exports
  *

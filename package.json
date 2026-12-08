@@ -1,7 +1,7 @@
 {
   "name": "@openliate/liate",
   "version": "0.5.1",
-  "description": "LIATE — Open Source OOP Runtime for AI Agents · A Class is an Agent",
+  "description": "LIATE — Any Framework. Build Your Own AI Agent. Open Source 5-Layer Agent Unified Module (AUM)",
   "type": "module",
   "main": "./dist/liate.js",
   "types": "./dist/types/liate.d.ts",
