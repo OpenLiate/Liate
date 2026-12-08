@@ -12,7 +12,7 @@ class BenchAgent extends liate {
 async function runRuntimeFrameworkBenchmark() {
   console.log("================================================================================");
   console.log("⚡  OPENLIATE (LIATE) — REAL RUNTIME & FRAMEWORK BENCHMARK SUITE");
-  console.log("    Repository: OpenLiate/Liate (Core Framework & OM Runtime)");
+  console.log("    Repository: OpenLiate/OpenLiate (Core Framework & OM Runtime)");
   console.log("    Mode: 100% REAL HARDWARE & REAL INFERENCE (NO MOCKS, NO SIMULATION)");
   console.log("================================================================================\n");
 

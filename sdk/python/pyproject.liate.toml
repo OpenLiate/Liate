@@ -49,9 +49,9 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://openliate.tech"
-Repository = "https://github.com/OpenLiate/Liate"
+Repository = "https://github.com/OpenLiate/OpenLiate"
 Documentation = "https://docs.openliate.tech"
-Issues = "https://github.com/OpenLiate/Liate/issues"
+Issues = "https://github.com/OpenLiate/OpenLiate/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/liate", "src/openliate"]

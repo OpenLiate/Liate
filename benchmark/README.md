@@ -1,6 +1,6 @@
 # OpenLiate Runtime & Framework Benchmark Report (2026)
 **Official Hardware Verification, Latency Analysis & Industry Baseline Comparison**  
-**Repository:** [OpenLiate/Liate](https://github.com/OpenLiate/Liate)  
+**Repository:** [OpenLiate/OpenLiate](https://github.com/OpenLiate/OpenLiate)  
 **Date:** November 19, 2026  
 **Execution Environment:** Windows 11 · AMD/Intel x86_64 · Bun v1.3+ / Node 26 LTS  
 **Target Model:** Sarvam AI 105B Indic Foundation Model (`sarvam/sarvam-105b`)
@@ -25,7 +25,7 @@ These results were produced by running `bun benchmark_runtime.ts` on live consum
 ```
 ================================================================================
 ⚡  OPENLIATE (LIATE) — REAL RUNTIME & FRAMEWORK BENCHMARK SUITE
-    Repository: OpenLiate/Liate (Core Framework & OM Runtime)
+    Repository: OpenLiate/OpenLiate (Core Framework & OM Runtime)
     Mode: 100% REAL HARDWARE & REAL INFERENCE (NO MOCKS, NO SIMULATION)
 ================================================================================
 
@@ -99,8 +99,7 @@ Any developer can independently verify these numbers on their own terminal:
 
 ```bash
 # Clone the repository
-git clone https://github.com/OpenLiate/Liate.git
-cd Liate
+ OpenLiate
 
 # Run the live benchmark suite
 bun benchmark_runtime.ts

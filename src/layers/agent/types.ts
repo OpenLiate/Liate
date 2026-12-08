@@ -195,6 +195,7 @@ export interface AgentConfig {
   logs?: boolean | string | LogsConfig;
   logger?: AgentLogger;
   logSecrets?: string[];
+  env?: Record<string, string>;
   sandbox?: Partial<SandboxConfig>;
 }
 

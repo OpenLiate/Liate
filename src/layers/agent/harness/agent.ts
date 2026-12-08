@@ -39,6 +39,9 @@ import type { MemoryProvider } from "@/layers/integration/types";
 import { Session } from "@/layers/integration/memory/session";
 import { ContextManager } from "@/layers/integration/context/context";
 import { LLMRouter } from "@/layers/llm/model";
+import { normalizeModelConfig } from "@/layers/llm/normalize";
+import { getProvider } from "@/layers/llm/providers/registry";
+import { resolveProviderApiKey } from "@/layers/llm/providers/openai-compat";
 import { isMultiModelMap, resolveModelTag } from "@/core/spec";
 import { createOrchestrationContext, createPlannerContext, type BuildHarnessContextInput } from "@/layers/agent/harness/context";
 import type { SandboxConfig } from "@/layers/environment/types";
@@ -96,6 +99,7 @@ export class Agent {
   private checkpointStore?: CheckpointStore;
   private logger: AgentLogger;
   private sandbox?: Partial<SandboxConfig>;
+  private env: Record<string, string>;
 
   constructor(options: AgentOptions = { name: "agent" }) {
     const rawL = options.layerL ?? options.model;
@@ -110,6 +114,7 @@ export class Agent {
     this.maxSteps = options.maxSteps ?? 10;
     this.skills = options.skills || [];
     this.apiKey = options.apiKey;
+    this.env = options.env || {};
     const {
       layerL: _layerL,
       modelTag: _modelTag,
@@ -134,6 +139,7 @@ export class Agent {
       logs: _logs,
       logger: _logger,
       logSecrets: _logSecrets,
+      env: _env,
       sandbox: _sandbox,
       ...restOptions
     } = options as any;
@@ -255,6 +261,25 @@ export class Agent {
     return this.model;
   }
 
+  private resolveApiKey(modelStr: string, modelTag?: string, explicitKey?: string): string | undefined {
+    if (explicitKey) return explicitKey;
+    if (isMultiModelMap(this.layerL)) {
+      const entry = resolveModelTag(this.layerL, modelTag);
+      if (entry && typeof entry === "object" && (entry as any).apiKey) {
+        return (entry as any).apiKey;
+      }
+    }
+    if (this.apiKey) return this.apiKey;
+    if (Object.keys(this.env).length === 0) return undefined;
+    try {
+      const normalized = normalizeModelConfig(modelStr);
+      const providerDef = getProvider(normalized.provider);
+      return resolveProviderApiKey(providerDef ?? normalized.provider, undefined, this.env);
+    } catch {
+      return undefined;
+    }
+  }
+
   /**
    * Executes the agent on a user prompt via the autonomous ReAct reasoning loop.
    * options.modelTag — select a named model from a MultiModelMap L
@@ -275,7 +300,7 @@ export class Agent {
       defaultMaxSteps: this.maxSteps,
       tools: baseTools,
       resolveModel: (tag?: string) => this.resolveModel(tag),
-      apiKey: this.apiKey,
+      apiKey: this.resolveApiKey(this.resolveModel(options?.modelTag), options?.modelTag, options?.apiKey),
       extraOptions: this.extraOptions
     };
 
@@ -359,6 +384,7 @@ export class Agent {
     const combinedTools = [...baseTools, ...subAgentTools];
 
     const activeModel = options?.model || this.resolveModel(options?.modelTag);
+    const resolvedKey = this.resolveApiKey(activeModel, options?.modelTag, options?.apiKey);
 
     const result = await this.runWithAudit(
       "agent",
@@ -392,8 +418,8 @@ export class Agent {
             systemPrompt: options?.systemPrompt
               ? options.systemPrompt + contextPromptBlock + skillPromptBlock
               : undefined,
-            apiKey: options?.apiKey || this.apiKey,
             ...(options as any),
+            apiKey: resolvedKey,
             logger: activeLogger,
             checkpointStore: this.resolveCheckpointStore(options)
           }
@@ -483,8 +509,8 @@ export class Agent {
         maxSteps: options?.maxSteps ?? this.maxSteps,
         requireApproval: options?.requireApproval ?? this.requireApproval,
         outputSchema: options?.outputSchema ?? this.outputSchema,
-        apiKey: options?.apiKey || this.apiKey,
         ...(options as any),
+        apiKey: this.resolveApiKey(activeModel, options?.modelTag, options?.apiKey),
         logger: activeLogger,
         checkpointStore: store
       }
@@ -617,7 +643,7 @@ export class Agent {
       logger: this.resolveLogger(options),
       durableStore: store,
       resolveModel: (tag?: string) => this.resolveModel(tag),
-      apiKey: options?.apiKey || this.apiKey,
+      apiKey: this.resolveApiKey(this.resolveModel(options?.modelTag), options?.modelTag, options?.apiKey),
       extraOptions: this.extraOptions,
       subAgents: Array.from(this.subAgents.values()),
       runDirect: (p: string, opts?: AgentExecutionOptions) => this.run(p, opts)

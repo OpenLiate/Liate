@@ -5,12 +5,38 @@ import { activeSessions, getOrLoadAgent } from "@/runtime/state";
 
 export const executionRouter = new Hono();
 
+const INLINE_LAYER_KEYS = [
+  "L", "LLM", "llm",
+  "I", "Integration", "integration",
+  "A", "Agent", "agent",
+  "T", "Tools", "tools",
+  "E", "Environment", "environment"
+] as const;
+
+function resolveRequestSpec(body: Record<string, any>): any {
+  if (body?.spec || body?.module) {
+    return body.spec || body.module;
+  }
+  if (!body || typeof body !== "object") {
+    return undefined;
+  }
+  const extracted: Record<string, any> = {};
+  let hasLayer = false;
+  for (const key of INLINE_LAYER_KEYS) {
+    if (body[key] !== undefined) {
+      extracted[key] = body[key];
+      hasLayer = true;
+    }
+  }
+  return hasLayer ? extracted : undefined;
+}
+
 executionRouter.post("/run", async (c) => {
   const start = Date.now();
   try {
     const body = await c.req.json();
     const input = body.input || body.prompt;
-    const spec = body.spec || body.module;
+    const spec = resolveRequestSpec(body);
 
     if (!input || typeof input !== "string") {
       return c.json({ success: false, error: "Missing or invalid 'input' parameter in request body" }, 400);
@@ -67,7 +93,7 @@ executionRouter.post("/chat", async (c) => {
       activeSessions.set(sessionId, memory);
     }
 
-    const agent = await getOrLoadAgent(body.spec || body.module, body.path, body.keys);
+    const agent = await getOrLoadAgent(resolveRequestSpec(body), body.path, body.keys);
     const runner = await agent.getRunner();
     (runner as any).memory = memory;
 
@@ -111,7 +137,7 @@ executionRouter.post("/stream", async (c) => {
         data: JSON.stringify({ status: "started", timestamp: new Date().toISOString() })
       });
 
-      const agent = await getOrLoadAgent(body.spec || body.module, body.path, body.keys);
+      const agent = await getOrLoadAgent(resolveRequestSpec(body), body.path, body.keys);
       const streamedSteps = new Set<number>();
 
       const result = await agent.run(input, {

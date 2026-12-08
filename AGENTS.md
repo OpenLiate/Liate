@@ -1,4 +1,4 @@
-# Liate (`OpenLiate/Liate`) — Agent & Contributor Instructions
+# Liate (`OpenLiate/OpenLiate`) — Agent & Contributor Instructions
 
 **Doctrine:** `A Class is an Agent` · 5 **LIATE** layers: standard properties **`llm` · `integration` · `agent` · `tools` · `environment`** *(1-letter shorthand `L` · `I` · `A` · `T` · `E` equally supported)*.
 

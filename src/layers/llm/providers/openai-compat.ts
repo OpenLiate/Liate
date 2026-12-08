@@ -12,18 +12,20 @@ export function cleanUrl(raw: string): string {
  */
 export function resolveProviderApiKey(
   provider: ProviderDefinition | string,
-  explicitKey?: string
+  explicitKey?: string,
+  envMap?: Record<string, string | undefined>
 ): string | undefined {
   let key = explicitKey;
+  const source = envMap ?? (typeof process !== "undefined" ? process.env : undefined);
 
-  if (!key && typeof process !== "undefined" && process.env) {
+  if (!key && source) {
     if (typeof provider === "string") {
       const upper = provider.replace(/[^a-z0-9]/gi, "_").toUpperCase();
-      key = process.env[`${upper}_API_KEY`];
+      key = source[`${upper}_API_KEY`];
     } else {
       for (const envVar of provider.envKeys) {
-        if (process.env[envVar]) {
-          key = process.env[envVar];
+        if (source[envVar]) {
+          key = source[envVar];
           break;
         }
       }

@@ -110,6 +110,8 @@ export class liate {
         schedule: (module.A as any)?.schedule,
         logs: (module.A as any)?.logs ?? (module.E as any)?.logs,
         logSecrets: Object.values(resolvedEnv),
+        env: resolvedEnv,
+        ...(typeof rawL === "object" && !isMM && (rawL as any)?.apiKey ? { apiKey: (rawL as any).apiKey } : {}),
         sandbox: (module.E as any)?.sandbox ?? (module.A as any)?.sandbox,
         ...modelExtra
       } as any);

@@ -4,5 +4,5 @@ contact_links:
     url: https://docs.openliate.tech
     about: Read guides, L·I·A·T·E architecture, and CLI/SDK references
   - name: Security Vulnerability Disclosure
-    url: https://github.com/OpenLiate/Liate/security/advisories/new
+    url: https://github.com/OpenLiate/OpenLiate/security/advisories/new
     about: Please report security issues privately here instead of opening a public issue

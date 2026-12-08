@@ -21,4 +21,4 @@ Examples of unacceptable behavior:
 
 Project maintainers have the right and responsibility to remove, edit, or reject comments, commits, code, issues, and other contributions that are not aligned with this Code of Conduct.
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the OpenLiate maintainers via https://github.com/OpenLiate/Liate/issues or https://github.com/OpenLiate/Liate/security/advisories/new.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the OpenLiate maintainers via https://github.com/OpenLiate/OpenLiate/issues or https://github.com/OpenLiate/OpenLiate/security/advisories/new.

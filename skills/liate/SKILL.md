@@ -27,15 +27,23 @@ Every agent declares the 5 **LIATE** layers using readable properties (**`llm`**
 
 ## 1. Quick Installation
 
+| Role | TypeScript / JavaScript | Python |
+| :--- | :--- | :--- |
+| **CLI & Global Install** | `npm install -g openliate` | `pip install openliate` |
+| **Agentic App / Product SDK** *(Build on Top of Liate)* | `npm install @openliate/liate` | `pip install liate` |
+
 ```bash
 # 1-Click CLI (macOS / Linux / Windows)
 curl -fsSL https://openliate.tech/install.sh | bash
 # Windows PowerShell: irm https://openliate.tech/install.ps1 | iex
 
-# SDKs & CLI via package managers
+# Global CLI (`liate`)
+npm install -g openliate
+pip install openliate
+
+# Agentic App or Product SDK (Build inside your app)
 npm install @openliate/liate        # TypeScript / Node / Bun SDK
-npm install -g openliate            # CLI (`liate`)
-pip install liate                   # Python SDK (also published as `openliate`)
+pip install liate                   # Python SDK
 ```
 
 ---
@@ -150,4 +158,4 @@ HTTP runtime endpoints on `liate serve`: `POST /run`, `POST /stream`, `POST /cha
 
 ## 6. Authoritative Links
 - Docs: `https://docs.openliate.tech` (`https://docs.openliate.tech/llms.txt`, `https://docs.openliate.tech/llms-full.txt`)
-- Open Source Website & CLI Installer: `https://openliate.tech` (`https://github.com/OpenLiate/Liate`)
+- Open Source Website & CLI Installer: `https://openliate.tech` (`https://github.com/OpenLiate/OpenLiate`)

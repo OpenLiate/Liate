@@ -5,9 +5,9 @@
 Zero hardcoded model defaults — developers declare `llm`, `integration`, `agent`, `tools`, `environment` explicitly (or optional 1-letter shorthand `L`, `I`, `A`, `T`, `E`) on standard TypeScript (`class extends liate`), Python (`class MyAgent(liate)`), or JSON modules.
 
 ## Agent Skill & Core Documentation
-- [Liate Agent Skill (SKILL.md)](https://raw.githubusercontent.com/OpenLiate/Liate/main/skills/liate/SKILL.md): Portable `agentskills.io` skill (`npx skills add OpenLiate/Liate` or `liate skills add OpenLiate/Liate`) for Claude Code, Cursor, Codex, and Antigravity
-- [Repository Overview (README.md)](https://github.com/OpenLiate/Liate/blob/main/README.md): Quickstart, 1-click CLI installers, OOP benchmarks, and multi-registry SDKs (`openliate`, `@openliate/liate`, `liate`)
-- [Contributor & Coding Agent Guide (AGENTS.md)](https://github.com/OpenLiate/Liate/blob/main/AGENTS.md): Repository engineering constraints and build/test commands
+- [Liate Agent Skill (SKILL.md)](https://raw.githubusercontent.com/OpenLiate/OpenLiate/main/skills/liate/SKILL.md): Portable `agentskills.io` skill (`npx skills add OpenLiate/OpenLiate` or `liate skills add OpenLiate/OpenLiate`) for Claude Code, Cursor, Codex, and Antigravity
+- [Repository Overview (README.md)](https://github.com/OpenLiate/OpenLiate/blob/main/README.md): Quickstart, 1-click CLI installers, OOP benchmarks, and multi-registry SDKs (`openliate`, `@openliate/liate`, `liate`)
+- [Contributor & Coding Agent Guide (AGENTS.md)](https://github.com/OpenLiate/OpenLiate/blob/main/AGENTS.md): Repository engineering constraints and build/test commands
 - [Online Documentation Index (docs.openliate.tech/llms.txt)](https://docs.openliate.tech/llms.txt): Full Mintlify Markdown endpoint index
 
 ## Core Architecture & Runtimes

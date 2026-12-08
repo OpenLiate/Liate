@@ -64,7 +64,7 @@
     ],
     "primary": {
       "type": "github",
-      "href": "https://github.com/OpenLiate/Liate"
+      "href": "https://github.com/OpenLiate/OpenLiate"
     }
   },
   "navigation": {
@@ -170,7 +170,7 @@
   "footer": {
     "socials": {
       "x": "https://x.com/openliate",
-      "github": "https://github.com/OpenLiate/Liate"
+      "github": "https://github.com/OpenLiate/OpenLiate"
     }
   }
 }

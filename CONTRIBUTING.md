@@ -1,4 +1,4 @@
-# Contributing to Liate (`OpenLiate/Liate`)
+# Contributing to Liate (`OpenLiate/OpenLiate`)
 
 Welcome to **Liate** — the open-source OOP runtime for AI agents (`Agent = L ∘ I ∘ A ∘ T ∘ E`), maintained by the **OpenLiate** open-source foundation organization.
 
@@ -25,8 +25,7 @@ We love clean, focused pull requests. Because Liate is organized cleanly around 
 **Prerequisites**: [Bun](https://bun.sh) (`>= 1.2`) and Git.
 
 ```bash
-git clone https://github.com/OpenLiate/Liate.git
-cd Liate
+ OpenLiate
 bun install
 ```
 

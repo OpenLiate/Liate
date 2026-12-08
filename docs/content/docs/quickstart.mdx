@@ -17,6 +17,16 @@ bun --version
 
 ## 1. Installation
 
+| Role | TypeScript / JavaScript | Python |
+| :--- | :--- | :--- |
+| **CLI & Global Install** | `npm install -g openliate` | `pip install openliate` |
+| **Agentic App / Product SDK** *(Build on Top of Liate)* | `npm install @openliate/liate` | `pip install liate` |
+
+<Tip>
+**Run & Deploy:** Install `openliate` globally (`npm` or `pip`).  
+**Build Agentic Apps & Products:** Import `@openliate/liate` (TypeScript) or `liate` (Python) directly inside your codebase.
+</Tip>
+
 <CodeGroup>
 ```powershell 1-Click (Windows)
 powershell -c "irm https://openliate.tech/install.ps1 | iex"
@@ -26,21 +36,28 @@ powershell -c "irm https://openliate.tech/install.ps1 | iex"
 curl -fsSL https://openliate.tech/install.sh | bash
 ```
 
-```bash npm (Global)
+```bash npm CLI (Global)
 npm install -g openliate
+```
+
+```bash npm SDK (App)
+npm install @openliate/liate
 ```
 
 ```bash Bun (Global)
 bun add -g openliate
 ```
 
-```bash Python (PyPI)
+```bash Python CLI (PyPI)
+pip install openliate
+```
+
+```bash Python SDK (App)
 pip install liate
 ```
 
 ```bash Local Clone
-git clone https://github.com/OpenLiate/Liate.git
-cd Liate
+ OpenLiate
 bun install
 ```
 </CodeGroup>

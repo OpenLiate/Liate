@@ -77,10 +77,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OpenLiate/Liate.git"
+    "url": "git+https://github.com/OpenLiate/OpenLiate.git"
   },
   "bugs": {
-    "url": "https://github.com/OpenLiate/Liate/issues"
+    "url": "https://github.com/OpenLiate/OpenLiate/issues"
   },
   "homepage": "https://openliate.tech"
 }

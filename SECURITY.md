@@ -19,7 +19,7 @@ OpenLiate is built with strict secret hygiene:
 Please **do not** open a public GitHub Issue for security vulnerabilities, exposed credentials, or sandbox bypasses.
 
 Instead, report privately via:
-- **GitHub Security Advisories**: https://github.com/OpenLiate/Liate/security/advisories/new
+- **GitHub Security Advisories**: https://github.com/OpenLiate/OpenLiate/security/advisories/new
 - Or reach out to the **OpenLiate** organization maintainers via https://github.com/OpenLiate.
 
 Please include:

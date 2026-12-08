@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Want to add it yourself? See [CONTRIBUTING.md](https://github.com/OpenLiate/Liate/blob/main/CONTRIBUTING.md) — adding an OpenAI-compatible provider takes **1 file** in `src/layers/llm/providers/` + **1 line** in `registry.ts`.
+        Want to add it yourself? See [CONTRIBUTING.md](https://github.com/OpenLiate/OpenLiate/blob/main/CONTRIBUTING.md) — adding an OpenAI-compatible provider takes **1 file** in `src/layers/llm/providers/` + **1 line** in `registry.ts`.
   - type: input
     id: provider_name
     attributes:

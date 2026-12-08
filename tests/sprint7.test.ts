@@ -231,4 +231,68 @@ describe("Sprint 7 Pillar 4: Typed Structured Output Parity", () => {
       expect(check.data.version).toBe(4);
     }
   });
+
+  test("POST /run accepts top-level L/I/A/T/E fields without spec wrapper", async () => {
+    const res = await app.request("/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: "ping",
+        L: "sarvam/sarvam-105b",
+        I: { memory: ":memory:" },
+        A: {
+          name: "inline_top_level_agent",
+          workflow: [{ id: "step1", type: "sleep", sleepMs: 1 }]
+        },
+        T: [],
+        E: {}
+      })
+    });
+    expect(res.status).toBe(200);
+    const json: any = await res.json();
+    expect(json.success).toBe(true);
+    expect(json.output).toBe("ping");
+  });
+
+  test("POST /run forwards per-request Layer [E] / keys provider credentials to Layer [L]", async () => {
+    const originalFetch = globalThis.fetch;
+    let capturedHeaders: Record<string, string> = {};
+    globalThis.fetch = (async (_url: any, init?: any) => {
+      capturedHeaders = Object.fromEntries(new Headers(init?.headers).entries());
+      return new Response(
+        JSON.stringify({
+          model: "sarvam-105b",
+          choices: [{ finish_reason: "stop", message: { role: "assistant", content: "ok" } }]
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }) as any;
+
+    try {
+      const prevKey = process.env.SARVAM_API_KEY;
+      delete process.env.SARVAM_API_KEY;
+      try {
+        const res = await app.request("/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: "hi",
+            L: "sarvam/sarvam-105b",
+            I: { memory: ":memory:" },
+            A: { name: "sarvam_key_test", maxSteps: 1 },
+            T: [],
+            E: { SARVAM_API_KEY: "$SARVAM_API_KEY" },
+            keys: { SARVAM_API_KEY: "test_sarvam_per_request_key" }
+          })
+        });
+        expect(res.status).toBe(200);
+        expect(capturedHeaders["api-subscription-key"]).toBe("test_sarvam_per_request_key");
+        expect(capturedHeaders["authorization"]).toBe("Bearer test_sarvam_per_request_key");
+      } finally {
+        if (prevKey !== undefined) process.env.SARVAM_API_KEY = prevKey;
+      }
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });

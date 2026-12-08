@@ -27,10 +27,10 @@ icon: "compass"
   </p>
 
   <div className="liate-poster-badges">
-    <a href="https://github.com/OpenLiate/Liate/blob/main/LICENSE">
+    <a href="https://github.com/OpenLiate/OpenLiate/blob/main/LICENSE">
       <img src="https://img.shields.io/badge/license-MIT-B8F25A?labelColor=181717&style=flat-square" alt="License: MIT" />
     </a>
-    <a href="https://github.com/OpenLiate/Liate/releases">
+    <a href="https://github.com/OpenLiate/OpenLiate/releases">
       <img src="https://img.shields.io/badge/version-v0.5.1-B8F25A?labelColor=181717&style=flat-square" alt="v0.5.1" />
     </a>
     <a href="https://www.npmjs.com/package/@openliate/liate">
@@ -55,7 +55,7 @@ icon: "compass"
     <span>•</span>
     <a href="/quickstart">Quickstart</a>
     <span>•</span>
-    <a href="https://github.com/OpenLiate/Liate">GitHub</a>
+    <a href="https://github.com/OpenLiate/OpenLiate">GitHub</a>
     <span>•</span>
     <a href="/api-reference/introduction">API Reference</a>
     <span>•</span>
@@ -81,7 +81,17 @@ OpenLiate (the open-source foundation behind Liate) is officially selected for t
 
 ## 1. Installation & Distribution
 
-Liate is distributed across multiple language ecosystems and official registries. Choose your preferred package manager or installer:
+Liate is distributed across multiple language ecosystems and official registries. Choose the right package for running the CLI vs building products on top of the SDK:
+
+| Role | TypeScript / JavaScript | Python |
+| :--- | :--- | :--- |
+| **CLI & Global Install** | `npm install -g openliate` | `pip install openliate` |
+| **Agentic App / Product SDK** *(Build on Top of Liate)* | `npm install @openliate/liate` | `pip install liate` |
+
+<Tip>
+**Run & Deploy:** Install `openliate` globally (`npm` or `pip`).  
+**Build Agentic Apps & Products:** Import `@openliate/liate` (TypeScript) or `liate` (Python) directly inside your codebase.
+</Tip>
 
 <Tabs>
 
@@ -89,18 +99,15 @@ Liate is distributed across multiple language ecosystems and official registries
 
 ### Node.js & Bun
 
-Install the CLI globally or add the library to your project:
+Install the CLI globally or add the org-scoped SDK to your application:
 
 ```bash
-# Global CLI runner (liate)
+# CLI & Global Install (`liate` runner)
 npm install -g openliate
-# or with bun:
+# or with Bun:
 bun add -g openliate
 
-# Project dependency (direct package)
-npm install openliate
-
-# Project dependency (org-scoped package)
+# Agentic App / Product SDK (build in TypeScript / Node / Bun apps)
 npm install @openliate/liate
 
 # Run instantly without installation
@@ -111,16 +118,16 @@ npx openliate run agent.json "Analyze trends in autonomous systems"
 
 <Tab title="PyPI (Python)">
 
-### Python SDK
+### Python CLI & SDK
 
-Available on PyPI under both package names:
+Available on PyPI with clear separation between global CLI and app SDK:
 
 ```bash
-# Direct core package
-pip install liate
-
-# Alternative package distribution
+# CLI & Global Install
 pip install openliate
+
+# Agentic App / Product SDK (import directly inside Python apps)
+pip install liate
 ```
 
 Verify your Python installation:
@@ -156,8 +163,7 @@ curl -fsSL https://openliate.tech/install.sh | bash
 Clone the repository and run locally with Bun:
 
 ```bash
-git clone https://github.com/OpenLiate/Liate.git
-cd Liate
+ OpenLiate
 bun install
 bun run build
 ```
