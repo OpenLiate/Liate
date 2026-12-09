@@ -49,14 +49,14 @@
 
 ## [0] Installation
 
-### #1 Direct Package
-```bash
-pip install liate
-```
-
-### #2 Alternative Package
+### #1 Primary Package
 ```bash
 pip install openliate
+```
+
+### #2 SDK Alias Package
+```bash
+pip install liate
 ```
 
 ---
