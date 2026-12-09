@@ -1,6 +1,6 @@
 /**
- * Liate — Any Framework. Build Your Own AI Agent.
- * Open Source 5-Layer Agent Unified Module (AUM) & OM Runtime.
+ * Liate — Runtime Infrastructure for FDEs & AI Agent Builders.
+ * 5-Layer Architecture (AUM & OM Runtime) · Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud.
  *
  * Universal Runtime Entrypoint & SDK Exports
  *

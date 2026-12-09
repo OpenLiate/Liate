@@ -1,6 +1,6 @@
 /**
- * Liate — Any Framework. Build Your Own AI Agent.
- * Open Source 5-Layer Agent Unified Module (AUM) · Integrate by Parts across L·I·A·T·E.
+ * Liate — Runtime Infrastructure for FDEs & AI Agent Builders.
+ * Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud · L·I·A·T·E.
  * 
  * The 5 Layers:
  * L[LM]         — Large Language Models & Reasoning

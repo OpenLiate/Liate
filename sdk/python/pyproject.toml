@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "liate"
 version = "0.5.1"
-description = "LIATE — Any Framework. Build Your Own AI Agent. Open Source 5-Layer Agent Unified Module (AUM)"
+description = "LIATE — Runtime Infrastructure for FDEs & AI Agent Builders. Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -14,6 +14,9 @@ authors = [
     { name = "Vinod Hatti", email = "vinod@openliate.tech" }
 ]
 keywords = [
+    "runtime-infrastructure",
+    "fde",
+    "ai-agent-builders",
     "open-source-runtime-for-ai-agents",
     "oop-runtime",
     "agent-runtime",

@@ -30,7 +30,7 @@
     "href": "https://openliate.tech"
   },
   "banner": {
-    "content": "Liate v0.5.1 is live — Any Framework. Build Your Own AI Agent. [Read the release notes.](/changelog/release-history)",
+    "content": "Liate v0.5.1 is live — Runtime Infrastructure for FDEs & AI Agent Builders. [Read the release notes.](/changelog/release-history)",
     "dismissible": true
   },
   "icons": {

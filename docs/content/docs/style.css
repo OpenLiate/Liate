@@ -232,9 +232,9 @@ div:has(> div > #chat-assistant-textarea):focus-within {
 [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg,
 .dark #sidebar-content li[data-active="true"] > a svg,
 .dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg {
-  background-color: transparent !important;
+  background-color: #FFFFFF !important;
   color: #FFFFFF !important;
-  stroke: #FFFFFF !important;
+  fill: #FFFFFF !important;
 }
 
 /* Right-Side Table of Contents Scroll Rail & Active Heading Indicator */

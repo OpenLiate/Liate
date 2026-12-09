@@ -1,8 +1,8 @@
 <div align="center">
 
-# Any Framework. Build Your Own AI Agent.
-## Open Source 5-Layer Agent Unified Module (AUM)
-### Integrate Your AI Agent by Parts · Class = Agent
+# Runtime Infrastructure for FDEs & AI Agent Builders.
+## Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud.
+### 5-Layer Architecture · Class = Agent
 
 `L[llm] · I[integration] · A[agent] · T[tools] · E[environment]`
 
@@ -40,11 +40,11 @@
 > **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Indic AI Infrastructure  
 > **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 > **#3 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify  
-> Built by **[OpenLiate](https://github.com/OpenLiate/OpenLiate)** — Open Source 5-Layer Agent Unified Module (`AUM`) & `OM` Runtime
+> Built by **[OpenLiate](https://github.com/OpenLiate/OpenLiate)** — 5-Layer Architecture (`AUM` & `OM` Runtime) · Class = Agent
 
-> *Integrate your AI agent by parts across five clean layers in TypeScript, Python, or `agent.json` (`llm`, `integration`, `agent`, `tools`, `environment`) — keep your favorite framework or build with `Class = Agent`.*  
-> **Any Framework. Build Your Own AI Agent.**  
-> *Let's Try Liate.*
+> *5-Layer Architecture across models, integration, agents, tools, and environment — wire client databases, SOP runbooks, and MCP servers onto any cloud (`Class = Agent`).*  
+> **Runtime Infrastructure for FDEs & AI Agent Builders.**  
+> *Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud.*
 
 </div>
 
@@ -208,7 +208,7 @@ Liate maps 1-to-1 to this 5-element architecture:
 
 <div align="center">
 
-**LIATE — Any Framework. Build Your Own AI Agent · Class = Agent**
+**LIATE — Runtime Infrastructure for FDEs & AI Agent Builders · Class = Agent**
 
 <br>
 
@@ -216,6 +216,6 @@ Liate maps 1-to-1 to this 5-element architecture:
 
 <br>
 
-*Integrate your AI agent by parts — Let's Try Liate.*
+*Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud — Built for Developers. By Developers.*
 
 </div>

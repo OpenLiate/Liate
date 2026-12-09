@@ -1,7 +1,7 @@
 {
   "name": "@openliate/liate",
   "version": "0.5.1",
-  "description": "LIATE — Any Framework. Build Your Own AI Agent. Open Source 5-Layer Agent Unified Module (AUM)",
+  "description": "LIATE — Runtime Infrastructure for FDEs & AI Agent Builders. Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud.",
   "type": "module",
   "main": "./dist/liate.js",
   "types": "./dist/types/liate.d.ts",
@@ -61,6 +61,9 @@
     "typescript": "^5.7.0"
   },
   "keywords": [
+    "runtime-infrastructure",
+    "fde",
+    "ai-agent-builders",
     "open-source-runtime-for-ai-agents",
     "oop-runtime",
     "agent-runtime",

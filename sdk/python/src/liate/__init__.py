@@ -1,6 +1,6 @@
 """
-LIATE Python SDK — Any Framework. Build Your Own AI Agent.
-Open Source 5-Layer Agent Unified Module (AUM) · Integrate by Parts across L·I·A·T·E
+LIATE Python SDK — Runtime Infrastructure for FDEs & AI Agent Builders.
+Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud · L·I·A·T·E
 """
 from .om import liate
 from .client import LiateApiClient, AgentRunResult

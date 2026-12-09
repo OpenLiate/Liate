@@ -1,12 +1,12 @@
-﻿# Liate Windows PowerShell 1-Click Installer (Bun · Node.js · Deno)
-# Maintained by OpenLiate · Any Framework. Build Your Own AI Agent.
+# Liate Windows PowerShell 1-Click Installer (Bun · Node.js · Deno)
+# Maintained by OpenLiate · Runtime Infrastructure for FDEs & AI Agent Builders.
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "==================================================" -ForegroundColor DarkGray
-Write-Host "  Liate — Any Framework. Build Your Own AI Agent." -ForegroundColor Cyan
-Write-Host "  5-Layer AUM · Class = Agent · MIT License" -ForegroundColor DarkGray
-Write-Host "==================================================" -ForegroundColor DarkGray
+Write-Host "============================================================" -ForegroundColor DarkGray
+Write-Host "  Liate — Runtime Infrastructure for FDEs & AI Agent Builders." -ForegroundColor Cyan
+Write-Host "  Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud" -ForegroundColor DarkGray
+Write-Host "============================================================" -ForegroundColor DarkGray
 
 function Add-ToSessionPath([string]$Dir) {
     if ($Dir -and (Test-Path $Dir) -and -not (($env:PATH -split ';') -contains $Dir)) {

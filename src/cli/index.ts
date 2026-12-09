@@ -20,8 +20,8 @@ import { runLogsCommand } from "@/cli/commands/logs";
 
 function printHelp(): void {
   console.log(`
-LIATE — Any Framework. Build Your Own AI Agent. (v${VERSION})
-Open Source 5-Layer Agent Unified Module (AUM) · Class = Agent · L·I·A·T·E
+LIATE — Runtime Infrastructure for FDEs & AI Agent Builders. (v${VERSION})
+Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud · L·I·A·T·E
 
 Usage:
   liate <command> [options]
