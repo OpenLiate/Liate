@@ -3,18 +3,18 @@
   "theme": "almond",
   "name": "OpenLiate",
   "appearance": {
-    "default": "dark",
+    "default": "light",
     "strict": false
   },
   "colors": {
-    "primary": "#B8F25A",
-    "light": "#B8F25A",
-    "dark": "#000000"
+    "primary": "#081FF6",
+    "light": "#081FF6",
+    "dark": "#0A0A0A"
   },
   "background": {
     "color": {
       "light": "#FFFFFF",
-      "dark": "#000000"
+      "dark": "#0A0A0A"
     }
   },
   "fonts": {

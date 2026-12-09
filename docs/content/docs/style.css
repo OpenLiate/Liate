@@ -1,32 +1,35 @@
 @import url("https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap");
 
-/* OpenLiate Brand System (Pure Carbon Black #000000 + Acid Lime #B8F25A + Crisp White #FFFFFF) */
+/* OpenLiate Locked Theme System (Cold-Pressed Frontier White #FFFFFF + Obsidian #0A0A0A + Electric Cobalt #081FF6) */
 :root {
-  --primary: 184 242 90;
-  --primary-light: 184 242 90;
-  --primary-dark: 0 0 0;
+  --primary: 8 31 246;
+  --primary-light: 8 31 246;
+  --primary-dark: 10 10 10;
   --background-light: 255 255 255;
-  --background-dark: 0 0 0;
+  --background-dark: 10 10 10;
 
-  /* Neutral grayscale override (zero green tint) */
+  /* Strictly Achromatic Neutral Monochrome Scale (R = G = B — zero green or blue-grey cast) */
   --gray-50: 250 250 250;
-  --gray-100: 244 244 245;
-  --gray-200: 228 228 231;
-  --gray-300: 212 212 216;
-  --gray-400: 161 161 170;
-  --gray-500: 113 113 122;
-  --gray-600: 82 82 91;
-  --gray-700: 63 63 70;
-  --gray-800: 39 39 42;
-  --gray-900: 20 20 20;
+  --gray-100: 245 245 245;
+  --gray-200: 229 229 229;
+  --gray-300: 212 212 212;
+  --gray-400: 163 163 163;
+  --gray-500: 115 115 115;
+  --gray-600: 82 82 82;
+  --gray-700: 64 64 64;
+  --gray-800: 38 38 38;
+  --gray-900: 23 23 23;
   --gray-950: 10 10 10;
 
-  --liate-brand-lime: #b8f25a;
-  --liate-brand-black: #000000;
-  --liate-brand-surface: #0d0d0d;
-  --liate-brand-elevated: #141414;
-  --liate-brand-code: #0a0a0a;
+  --liate-brand-paper-white: #FFFFFF;
+  --liate-brand-blue: #081FF6;
+  --liate-brand-obsidian: #0A0A0A;
+  --liate-brand-muted: #525252;
+  --liate-brand-surface: #F5F5F5;
+  --liate-brand-elevated: #171717;
+  --liate-brand-code: #0A0A0A;
+  --liate-brand-primary: #081FF6;
 }
 
 html {
@@ -47,11 +50,22 @@ body,
 }
 
 ::selection {
-  background-color: #b8f25a;
-  color: #000000;
+  background-color: #081FF6;
+  color: #FFFFFF;
 }
 
-/* Pure Black (#000000) Canvas & Header Matching openliate.tech */
+/* Frontier White (#FFFFFF) Light Canvas & Obsidian (#0A0A0A) Dark Canvas Matching openliate.tech */
+html:not(.dark),
+html:not(.dark) body,
+html:not(.dark) #almond-background-color,
+html:not(.dark) #background-color,
+html:not(.dark) [data-docs-theme="almond"],
+html:not(.dark) #navbar,
+html:not(.dark) [data-layout-item="topbar"] {
+  background-color: #FFFFFF !important;
+  color: #0A0A0A;
+}
+
 html.dark,
 html.dark body,
 html.dark #almond-background-color,
@@ -59,7 +73,7 @@ html.dark #background-color,
 html.dark [data-docs-theme="almond"],
 html.dark #navbar,
 html.dark [data-layout-item="topbar"] {
-  background-color: #000000 !important;
+  background-color: #0A0A0A !important;
 }
 
 /* Signature OpenLiate Serif Display Accent on Main Page Titles */
@@ -79,45 +93,54 @@ h1,
   #banner#banner[data-layout-item="banner"] *,
   html.dark #banner#banner[data-layout-item="banner"],
   html.dark #banner#banner[data-layout-item="banner"] * {
-    color: #000000 !important;
-    stroke: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-    text-decoration-color: rgba(0, 0, 0, 0.55) !important;
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    text-decoration-color: rgba(255, 255, 255, 0.7) !important;
     font-weight: 600 !important;
   }
 
-  .chat-assistant-send-button,
-  html.dark .chat-assistant-send-button {
-    background-color: #000000 !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    color: #ffffff !important;
+  .chat-assistant-send-button {
+    background-color: #081FF6 !important;
+    border: 1px solid #081FF6 !important;
+    color: #FFFFFF !important;
     opacity: 1 !important;
   }
 
-  .chat-assistant-send-button svg,
-  html.dark .chat-assistant-send-button svg {
-    color: #ffffff !important;
-    stroke: #ffffff !important;
+  .chat-assistant-send-button svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
   }
 
-  .chat-assistant-send-button:not(:disabled):hover,
+  .chat-assistant-send-button:not(:disabled):hover {
+    background-color: #0A0A0A !important;
+    border-color: #0A0A0A !important;
+  }
+
+  html.dark .chat-assistant-send-button {
+    background-color: #0A0A0A !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+  }
+
   html.dark .chat-assistant-send-button:not(:disabled):hover {
-    background-color: #171717 !important;
-    border-color: #b8f25a !important;
+    background-color: #081FF6 !important;
+    border-color: #081FF6 !important;
   }
 }
 
-/* Announcement Banner Container: Solid Acid Lime + Black Ink */
+/* Announcement Banner Container: Solid Electric Cobalt + Crisp White Ink */
 html #banner[data-layout-item="banner"],
 html.dark #banner[data-layout-item="banner"] {
-  background-color: #b8f25a !important;
-  color: #000000 !important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.14) !important;
+  background-color: #081FF6 !important;
+  color: #FFFFFF !important;
+  border-bottom: 1px solid #0A0A0A !important;
 }
 
 html #banner[data-layout-item="banner"] button:hover,
 html.dark #banner[data-layout-item="banner"] button:hover {
-  background-color: rgba(0, 0, 0, 0.1) !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 /* Hide Star Count Number Next to GitHub Link (Consistent with openliate.tech) */
@@ -126,26 +149,40 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
   display: none !important;
 }
 
-/* Floating Assistant Input Frame (Pure Black + Crisp Lime Focus) */
+/* Floating Assistant Input Frame (Frontier White / Obsidian + Electric Cobalt Focus) */
+#chat-assistant-textarea,
+[data-layout-item="assistant-entry"] {
+  color: #0A0A0A;
+}
+
+div:has(> div > #chat-assistant-textarea) {
+  background-color: #FFFFFF !important;
+  border-color: rgba(10, 10, 10, 0.24) !important;
+}
+
+div:has(> div > #chat-assistant-textarea):focus-within {
+  border-color: #081FF6 !important;
+}
+
 .dark #chat-assistant-textarea,
 .dark [data-layout-item="assistant-entry"] {
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .dark div:has(> div > #chat-assistant-textarea) {
-  background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  background-color: #0A0A0A !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
 .dark div:has(> div > #chat-assistant-textarea):focus-within {
-  border-color: #b8f25a !important;
+  border-color: #081FF6 !important;
 }
 
-/* Left Sidebar Compact Single-Line Active Item (Solid Acid Lime + Black Ink) */
+/* Left Sidebar Compact Single-Line Active Item (Solid Electric Cobalt + Crisp White Ink) */
 #sidebar-content li > a,
 [data-layout-item="sidebar"] li > a {
   align-items: center !important;
-  border-radius: 0.5rem !important;
+  border-radius: 0.25rem !important;
   padding-top: 0.3rem !important;
   padding-bottom: 0.3rem !important;
   padding-left: 0.75rem !important;
@@ -185,8 +222,8 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
 [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a,
 .dark #sidebar-content li[data-active="true"] > a,
 .dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a {
-  background-color: #b8f25a !important;
-  color: #000000 !important;
+  background-color: #081FF6 !important;
+  color: #FFFFFF !important;
   font-weight: 600 !important;
   box-shadow: none !important;
 }
@@ -195,131 +232,215 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
 [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg,
 .dark #sidebar-content li[data-active="true"] > a svg,
 .dark [data-layout-item="sidebar"] li[data-active-nav-item="true"] > a svg {
-  background-color: #000000 !important;
-  color: #000000 !important;
-  fill: #000000 !important;
+  background-color: transparent !important;
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
 }
 
 /* Right-Side Table of Contents Scroll Rail & Active Heading Indicator */
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
+[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"] {
+  border-color: #081FF6 !important;
+  color: #081FF6 !important;
+  font-weight: 600;
+}
+
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item-link"],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"] {
-  border-left-color: rgba(255, 255, 255, 0.12);
+  border-left-color: rgba(255, 255, 255, 0.14);
 }
 
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active],
 .dark [data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active-deepest] > [data-layout-item="toc-item-link"] {
-  border-color: #b8f25a !important;
-  color: #b8f25a !important;
+  border-color: #081FF6 !important;
+  color: #FFFFFF !important;
 }
 
-[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"][data-active] > [data-layout-item="toc-item-link"],
-[data-layout-item="toc-content"][data-marker="rail"] [data-layout-item="toc-item"] [data-layout-item="toc-item"][data-active] {
-  border-color: #000000 !important;
-  color: #000000 !important;
-}
-
+[data-layout-item="toc-content"][data-marker="dot"] [data-layout-item="toc-indicator"],
+[data-layout-item="toc-content"][data-marker="arrow"] [data-layout-item="toc-item"][data-active]::before,
 .dark [data-layout-item="toc-content"][data-marker="dot"] [data-layout-item="toc-indicator"],
 .dark [data-layout-item="toc-content"][data-marker="arrow"] [data-layout-item="toc-item"][data-active]::before {
-  background-color: #b8f25a !important;
+  background-color: #081FF6 !important;
 }
 
-/* Top Navbar Tabs & Solid Header CTAs (Website + npm) */
+/* Top Navbar Tabs & Solid Header CTAs (Website + npm + GitHub) */
+.nav-tabs-item[data-active],
+.nav-tabs-item[aria-current="page"] {
+  color: #081FF6 !important;
+  border-bottom-color: #081FF6 !important;
+}
+
 .dark .nav-tabs-item[data-active],
 .dark .nav-tabs-item[aria-current="page"] {
-  color: #b8f25a !important;
+  color: #FFFFFF !important;
+  border-bottom-color: #081FF6 !important;
 }
 
 #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
-  border-color: rgba(0, 0, 0, 0.16) !important;
-  background-color: #f4f4f5 !important;
+  border-color: rgba(10, 10, 10, 0.2) !important;
+  background-color: #EAEAEA !important;
+}
+
+#navbar nav li.navbar-link:has(a[href*="npmjs.com"]):hover {
+  border-color: #0A0A0A !important;
+  background-color: #0A0A0A !important;
+}
+
+#navbar nav li.navbar-link:has(a[href*="npmjs.com"]):hover a,
+#navbar nav li.navbar-link:has(a[href*="npmjs.com"]):hover svg {
+  color: #FFFFFF !important;
 }
 
 .dark #navbar nav li.navbar-link:has(a[href*="npmjs.com"]) {
-  border-color: #2a2a2a !important;
-  background-color: #141414 !important;
+  border-color: #262626 !important;
+  background-color: #171717 !important;
 }
 
 .dark #navbar nav li.navbar-link:has(a[href*="npmjs.com"]):hover {
-  border-color: #b8f25a !important;
-  background-color: #1c1c1c !important;
+  border-color: #081FF6 !important;
+  background-color: #262626 !important;
 }
 
 #navbar nav li.navbar-link:has(a[href*="openliate.tech"]),
 .dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]) {
   border-style: solid !important;
   border-width: 1px !important;
-  border-color: #b8f25a !important;
-  background-color: #b8f25a !important;
+  border-color: #081FF6 !important;
+  background-color: #081FF6 !important;
 }
 
-#navbar nav li.navbar-link:has(a[href*="openliate.tech"]):hover,
+#navbar nav li.navbar-link:has(a[href*="openliate.tech"]):hover {
+  background-color: #0A0A0A !important;
+  border-color: #0A0A0A !important;
+}
+
 .dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]):hover {
-  background-color: #ffffff !important;
-  border-color: #ffffff !important;
+  background-color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
 }
 
 #navbar nav li.navbar-link:has(a[href*="openliate.tech"]) a,
 #navbar nav li.navbar-link:has(a[href*="openliate.tech"]) a span,
 .dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]) a,
 .dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]) a span {
-  color: #000000 !important;
+  color: #FFFFFF !important;
   font-weight: 600 !important;
+}
+
+.dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]):hover a,
+.dark #navbar nav li.navbar-link:has(a[href*="openliate.tech"]):hover a span {
+  color: #0A0A0A !important;
+}
+
+#topbar-cta-button a,
+#topbar-cta-button button {
+  background-color: #0A0A0A !important;
+  color: #FFFFFF !important;
+  border-color: #0A0A0A !important;
+}
+
+#topbar-cta-button a:hover,
+#topbar-cta-button button:hover {
+  background-color: #081FF6 !important;
+  border-color: #081FF6 !important;
 }
 
 .dark #topbar-cta-button a,
 .dark #topbar-cta-button button {
-  background-color: #b8f25a !important;
-  color: #000000 !important;
-  border-color: #b8f25a !important;
+  background-color: #081FF6 !important;
+  color: #FFFFFF !important;
+  border-color: #081FF6 !important;
 }
 
 .dark #topbar-cta-button a:hover,
 .dark #topbar-cta-button button:hover {
-  background-color: #ffffff !important;
-  border-color: #ffffff !important;
+  background-color: #FFFFFF !important;
+  color: #0A0A0A !important;
+  border-color: #FFFFFF !important;
 }
 
-/* Neutral Black Surfaces for Cards, Callouts & Code Wells (Zero Green Tint) */
+/* Neutral Monochrome Surfaces for Cards, Callouts & Code Wells */
+.card {
+  background-color: #F5F5F5 !important;
+  border-color: rgba(10, 10, 10, 0.16) !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.card:hover {
+  background-color: #FFFFFF !important;
+  border-color: #081FF6 !important;
+}
+
+.callout {
+  background-color: #F5F5F5 !important;
+  border-color: rgba(10, 10, 10, 0.16) !important;
+}
+
+.callout svg,
+[data-component-part="card-icon"] {
+  color: #081FF6 !important;
+}
+
 .dark .card {
-  background-color: #0d0d0d !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #171717 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .dark .code-block,
 .dark .code-group {
-  background-color: #0a0a0a !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #0A0A0A !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 .dark .card:hover {
-  background-color: #161616 !important;
-  border-color: #b8f25a !important;
+  background-color: #262626 !important;
+  border-color: #081FF6 !important;
 }
 
 .dark .callout {
-  background-color: #0d0d0d !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  background-color: #171717 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 .dark .callout svg,
 .dark [data-component-part="card-icon"] {
-  color: #b8f25a !important;
+  color: #FFFFFF !important;
 }
 
 /* Inline Prose Links & Eyebrows */
-.dark .prose a:not([class*="not-prose"]),
-.dark #content-area .eyebrow {
-  color: #b8f25a !important;
-  border-bottom-color: #b8f25a !important;
+.prose a:not([class*="not-prose"]) {
+  color: #081FF6 !important;
+  text-decoration-color: rgba(8, 31, 246, 0.55) !important;
 }
 
-/* Unified Flat Brand Tooltips (Acid Lime #B8F25A + Pure Black #000000 Ink) */
+#content-area .eyebrow {
+  color: #081FF6 !important;
+  border-bottom-color: #081FF6 !important;
+}
+
+.dark .prose a:not([class*="not-prose"]) {
+  color: #FFFFFF !important;
+  text-decoration-color: #081FF6 !important;
+}
+
+.dark .prose a:not([class*="not-prose"]):hover {
+  background-color: #081FF6;
+  color: #FFFFFF !important;
+}
+
+.dark #content-area .eyebrow {
+  color: #FFFFFF !important;
+  border-bottom-color: #081FF6 !important;
+}
+
+/* Unified Flat Brand Tooltips (Electric Cobalt #081FF6 + Crisp White Ink) */
 [role="tooltip"] {
-  background-color: #b8f25a !important;
-  color: #000000 !important;
-  border-color: #b8f25a !important;
+  background-color: #081FF6 !important;
+  color: #FFFFFF !important;
+  border-color: #081FF6 !important;
   box-shadow: none !important;
   --tw-shadow: 0 0 #0000 !important;
   --tw-shadow-colored: 0 0 #0000 !important;
@@ -327,24 +448,24 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
 
 [role="tooltip"] p,
 [role="tooltip"] span {
-  color: #000000 !important;
+  color: #FFFFFF !important;
 }
 
 [role="tooltip"] span.font-mono {
-  background-color: rgba(0, 0, 0, 0.14) !important;
-  color: #000000 !important;
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
 }
 
 [role="tooltip"] .h-px {
-  background-color: #b8f25a !important;
+  background-color: rgba(255, 255, 255, 0.35) !important;
 }
 
 [role="tooltip"] svg[viewBox="0 0 16 6"] {
-  color: #b8f25a !important;
-  stroke: #b8f25a !important;
+  color: #081FF6 !important;
+  stroke: #081FF6 !important;
 }
 
-/* Centered Poster Header on Overview (Solid Black + Acid Lime + White) */
+/* Centered Poster Header on Overview (Frontier White + Obsidian + Electric Cobalt) */
 .liate-poster {
   display: flex;
   flex-direction: column;
@@ -352,11 +473,11 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
   text-align: center;
   padding: 1.25rem 0 2.25rem;
   margin-bottom: 2rem;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 1px dashed rgba(10, 10, 10, 0.28);
 }
 
 .dark .liate-poster {
-  border-bottom-color: rgba(255, 255, 255, 0.1);
+  border-bottom-color: rgba(255, 255, 255, 0.2);
 }
 
 .liate-pill {
@@ -364,47 +485,48 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
   align-items: center;
   gap: 0.5rem;
   padding: 0.25rem 0.75rem 0.25rem 0.3rem;
-  border-radius: 6px;
-  border: 1px solid #d4d4d8;
-  background-color: #f4f4f5;
+  border-radius: 0;
+  border: 2px solid #0A0A0A;
+  background-color: #FFFFFF;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #000000;
+  color: #0A0A0A;
   text-decoration: none !important;
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .dark .liate-pill {
-  color: #ffffff;
-  border-color: #2a2a2a;
-  background-color: #141414;
+  color: #FFFFFF;
+  border: 1px solid #262626;
+  background-color: #171717;
 }
 
 .liate-pill:hover {
-  border-color: #000000;
+  border-color: #081FF6;
+  background-color: #F5F5F5;
 }
 
 .dark .liate-pill:hover {
-  border-color: #b8f25a;
-  background-color: #1a1a1a;
+  border-color: #081FF6;
+  background-color: #262626;
 }
 
 .liate-pill-tag {
   display: inline-flex;
   align-items: center;
-  padding: 0.12rem 0.45rem;
-  border-radius: 4px;
-  background-color: #b8f25a;
-  color: #000000;
+  padding: 0.14rem 0.5rem;
+  border-radius: 0;
+  background-color: #081FF6;
+  color: #FFFFFF;
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 .liate-poster-mark {
-  width: 6.75rem !important;
-  height: 6.75rem !important;
-  margin: 1.5rem auto 0.65rem !important;
+  width: 6.25rem !important;
+  height: 6.25rem !important;
+  margin: 1.5rem auto 0.75rem !important;
   display: block !important;
   pointer-events: none;
   border-radius: 0 !important;
@@ -416,12 +538,12 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.035em;
-  color: #000000;
+  color: #0A0A0A;
   margin: 0;
 }
 
 .dark .liate-poster-name {
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .liate-poster-acronym {
@@ -429,67 +551,73 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   margin-top: 0.9rem;
-  padding: 0.4rem 0.9rem;
-  border-radius: 6px;
-  background-color: #000000;
-  color: #ffffff;
-  font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
-  font-size: 0.8rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 0;
+  border: 2px solid #0A0A0A;
+  background-color: #FFFFFF;
+  color: #0A0A0A;
+  font-family: ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.82rem;
   line-height: 1.4;
 }
 
 .dark .liate-poster-acronym {
-  background-color: #111111;
+  background-color: #171717;
   border: 1px solid #262626;
+  color: #FFFFFF;
 }
 
 .liate-acronym-key {
-  font-weight: 700;
-  color: #b8f25a;
+  display: inline-block;
+  padding: 0 0.28rem;
+  margin-right: 0.12rem;
+  background-color: #081FF6;
+  font-weight: 800;
+  color: #FFFFFF;
 }
 
 .liate-acronym-sep {
-  color: #737373;
+  color: #A3A3A3;
   user-select: none;
 }
 
 .liate-poster-rule {
   width: 100%;
   max-width: 28rem;
-  height: 1px;
+  height: 0;
   margin: 1.15rem auto 1.15rem;
-  background-color: rgba(0, 0, 0, 0.12);
+  border-top: 1px dashed rgba(10, 10, 10, 0.28);
 }
 
 .dark .liate-poster-rule {
-  background-color: rgba(255, 255, 255, 0.12);
+  border-top-color: rgba(255, 255, 255, 0.2);
 }
 
 .liate-poster-sub {
   margin: 0;
   font-size: 0.92rem;
   line-height: 1.65;
-  color: #52525b;
+  color: #404040;
 }
 
 .dark .liate-poster-sub {
-  color: #a1a1aa;
+  color: #D4D4D4;
 }
 
 .liate-poster-sub a {
-  color: #000000;
+  color: #081FF6;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgba(0, 0, 0, 0.45);
+  text-decoration-color: rgba(8, 31, 246, 0.55);
 }
 
 .dark .liate-poster-sub a {
-  color: #b8f25a;
-  font-weight: 500;
-  text-decoration-color: rgba(184, 242, 90, 0.55);
+  color: #FFFFFF;
+  font-weight: 600;
+  text-decoration-color: #081FF6;
 }
 
 .liate-poster-badges {
@@ -510,7 +638,7 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
   height: 20px !important;
   width: auto !important;
   margin: 0 !important;
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .liate-poster-links {
@@ -522,51 +650,53 @@ a[title="OpenLiate/OpenLiate"] div.ml-1 > span {
   margin-top: 1.1rem;
   font-size: 0.92rem;
   font-weight: 500;
-  color: #71717a;
+  color: #525252;
 }
 
 .dark .liate-poster-links {
-  color: #a1a1aa;
+  color: #A3A3A3;
 }
 
 .liate-poster-links a {
-  color: #000000;
+  color: #0A0A0A;
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgba(0, 0, 0, 0.45);
+  text-decoration-color: rgba(8, 31, 246, 0.55);
 }
 
 .dark .liate-poster-links a {
-  color: #ffffff;
-  text-decoration-color: rgba(184, 242, 90, 0.55);
+  color: #FFFFFF;
+  text-decoration-color: #081FF6;
 }
 
 .liate-poster-links a:hover {
-  color: #000000;
+  color: #081FF6;
 }
 
 .dark .liate-poster-links a:hover {
-  color: #b8f25a;
+  background-color: #081FF6;
+  color: #FFFFFF;
 }
 
 .liate-poster-foot {
   margin: 1.65rem 0 0;
   font-size: 0.875rem;
-  color: #52525b;
+  color: #525252;
 }
 
 .dark .liate-poster-foot {
-  color: #a1a1aa;
+  color: #A3A3A3;
 }
 
 .liate-poster-foot a {
-  color: #000000;
+  color: #081FF6;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .dark .liate-poster-foot a {
-  color: #b8f25a;
-  font-weight: 500;
+  color: #FFFFFF;
+  font-weight: 600;
+  text-decoration-color: #081FF6;
 }
